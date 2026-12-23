@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;b
 <input id="otaUrl" placeholder="https://…/update.json">
 <button class="ghost" onclick="saveOta()">保存更新源</button>
 <button class="act" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
-<p class="muted" id="otaMsg">未配置更新源时不联网。配置后可热更新界面功能，或下载新版 APK 安装。</p>
+<p class="muted" id="otaMsg">更新源已内置，打开应用会自动检查更新；也可手动点检查更新。</p>
 <button class="ghost" onclick="rollback()">恢复内置版界面</button></div>
 <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div></section>
 </main>
@@ -142,9 +142,11 @@ function stepSim(d){simI=(simI+d+STEPS.length)%STEPS.length;drawSim();}
 function togglePlay(){playing=!playing;playBtn.textContent=playing?'⏸ 暂停':'▶ 播放';
 clearInterval(timer);if(playing)timer=setInterval(()=>stepSim(1),1600/+document.getElementById('speed').value);}
 /* OTA */
+const DEFAULT_OTA_URL='https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json';
 function bridge(){return window.AndroidBridge||null}
 function initSet(){const b=bridge();ver.textContent=b?b.getVersion():'网页预览';
-otaUrl.value=store.get('otaUrl','');lastCheck.textContent=store.get('lastCheck','从未');
+otaUrl.value=store.get('otaUrl','')||DEFAULT_OTA_URL;store.set('otaUrl',otaUrl.value);
+lastCheck.textContent=store.get('lastCheck','从未');
 if(b&&otaUrl.value)setTimeout(checkUpdate,1500);}
 function saveOta(){store.set('otaUrl',otaUrl.value.trim());otaMsg.textContent='更新源已保存';}
 function checkUpdate(){const url=otaUrl.value.trim();const b=bridge();
