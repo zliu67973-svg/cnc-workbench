@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CNC 工作台</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f9;color:#1c2733;padding-bottom:76px}
+header{background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;padding:18px 16px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{padding:14px;max-width:760px;margin:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.card h2{margin:0 0 10px;font-size:17px}.muted{color:#68707a;font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entry{background:#eef4fb;border-radius:12px;padding:16px;text-align:center;font-size:16px;font-weight:600;color:#0d47a1;border:none;width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dde3ea;z-index:9}
+nav button{flex:1;background:none;border:none;padding:10px 0 12px;font-size:13px;color:#68707a}nav button.on{color:#1565c0;font-weight:700}
+.page{display:none}.page.on{display:block}.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid #c9d4e2;background:#fff;font-size:14px}.seg button.on{background:#1565c0;color:#fff;border-color:#1565c0}
+.tool{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5}.badge{width:46px;height:46px;border-radius:50%;background:#1565c0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.tool b{font-size:15px}.tool .muted{font-size:12px}.tool button{margin-left:auto;align-self:center}
+button.act{background:#1565c0;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:15px}
+button.ghost{background:#fff;border:1px solid #c9d4e2;border-radius:10px;padding:10px 14px;font-size:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c9d4e2;border-radius:10px;font-size:15px;margin:5px 0 10px;background:#fff}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:300px;white-space:pre}
+label{font-size:13px;color:#68707a}.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:26px;font-weight:700;color:#0d47a1}.warn{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:10px;font-size:13px}
+canvas{width:100%;background:#fbfcfe;border:1px solid #dde3ea;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid #eef1f5;text-align:left}
+</style></head><body>
+<header><h1>CNC 工作台</h1><p>ST_7X Sowin-SZ-325F · 无导套 · 双通道</p></header>
+<main>
+<section class="page on" id="p-home">
+<div class="card"><h2>机床概览</h2><p class="muted">系统：FANUC / 三菱 / 新代 SYNTEC，MAIN/SUB 双通道，背轴与动力刀具。常用材料不锈钢 304 / 316L，车床与加工中心。</p>
+<p class="muted"><b>实机布局</b>：排刀 1–6 在主轴夹头正上方（1号最右）；动力头 11–16 在排刀上方；下挂 21–27 在主轴左侧（X1/Y1 移动）；背轴固定刀位 31–35 在主轴与背轴之间（刀位固定，背轴夹料 Z2/X2 移动）；背轴最右、夹头朝左；接料盒右侧前方；主轴夹料 Z1 前后移动；无导套。</p></div>
+<div class="grid">
+<button class="entry" onclick="go('tools')">🔪 刀具</button><button class="entry" onclick="go('prog')">📄 程序</button>
+<button class="entry" onclick="go('sim')">▶️ 模拟</button><button class="entry" onclick="go('calc')">🧮 计算</button>
+<button class="entry" onclick="go('rec')">📋 记录</button><button class="entry" onclick="go('set')">⚙️ 设置/更新</button></div>
+<div class="card"><h2>产品</h2><p class="muted">030-020（SUS304，φ26）与 1Q401-C0380N（304，φ20，六角分度逐面铣，不刻字）。程序均为草稿待核对，不能直接连续切削。</p></div>
+</section>
+
+<section class="page" id="p-tools"><div class="seg" id="prodSeg">
+<button class="on" onclick="setProd('030',this)">030-020</button><button onclick="setProd('1Q',this)">1Q401-C0380N</button></div>
+<div class="card"><h2>主轴刀具 MAIN</h2><div id="toolsMain"></div></div>
+<div class="card"><h2>背轴刀具 SUB</h2><div id="toolsSub"></div></div>
+<p class="muted">点「编辑」可改规格，保存在本机。</p></section>
+
+<section class="page" id="p-prog"><div class="card"><h2>程序档案</h2>
+<select id="progSel" onchange="loadProg()"></select>
+<div class="warn">草稿待核对：上机前单段确认零点、刀补与等待码，不能直接连续切削。</div>
+<textarea id="progText"></textarea>
+<div class="row"><button class="act" onclick="saveProg()">保存</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
+<p class="muted" id="progMsg"></p></div></section>
+
+<section class="page" id="p-sim"><div class="card"><h2>双通道工序模拟（2D 剖面）</h2>
+<canvas id="cv" width="700" height="360"></canvas>
+<p><b id="simStep">—</b></p>
+<p class="muted">主轴 <span class="big" id="simS1">S0</span> <span id="simF1">F—</span>　背轴 <span class="big" id="simS2">S0</span> <span id="simF2">F—</span></p>
+<div class="row"><button class="act" id="playBtn" onclick="togglePlay()">▶ 播放</button>
+<button class="ghost" onclick="stepSim(1)">单步</button>
+<select id="speed" style="margin:0"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="4">4倍</option></select></div>
+<p class="muted">示意模拟，尺寸不按比例。主轴做新一件、背轴同时做上一件，对接切断时汇合。</p></div></section>
+
+<section class="page" id="p-calc"><div class="card"><h2>切削参数计算</h2>
+<label>材料</label><select id="mat" onchange="preset()"><option value="110">不锈钢 304</option><option value="90">不锈钢 316L</option><option value="180">碳钢</option><option value="400">铝合金</option></select>
+<div class="row"><div><label>直径 mm</label><input id="dia" type="number" value="20"></div>
+<div><label>线速度 Vc m/min</label><input id="vc" type="number" value="110"></div></div>
+<div class="row"><div><label>进给 mm/rev</label><input id="feed" type="number" step="0.01" value="0.08"></div>
+<div><label>刃数（铣削）</label><input id="teeth" type="number" value="1"></div></div>
+<button class="act" style="width:100%" onclick="calc()">计算</button>
+<p>转速 <span class="big" id="outS">—</span> rpm</p>
+<p>进给速度 <span class="big" id="outF">—</span> mm/min</p>
+<p class="muted">推荐线速度为参考值，按刀具厂商建议与实际工况调整。</p></div></section>
+
+<section class="page" id="p-rec"><div class="card"><h2>生产记录</h2>
+<div class="row"><input id="rDate" type="date"><input id="rProd" placeholder="产品"></div>
+<div class="row"><input id="rQty" type="number" placeholder="数量"><input id="rNote" placeholder="备注/报警"></div>
+<button class="act" style="width:100%" onclick="addRec()">添加记录</button>
+<table id="recTable"></table></div></section>
+
+<section class="page" id="p-set"><div class="card"><h2>设置与更新</h2>
+<p class="muted">当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
+<label>更新源地址（update.json 的 HTTPS 地址）</label>
+<input id="otaUrl" placeholder="https://…/update.json">
+<button class="ghost" onclick="saveOta()">保存更新源</button>
+<button class="act" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
+<p class="muted" id="otaMsg">未配置更新源时不联网。配置后可热更新界面功能，或下载新版 APK 安装。</p>
+<button class="ghost" onclick="rollback()">恢复内置版界面</button></div>
+<div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div></section>
+</main>
+<nav id="nav"></nav>
+<script>
+const PROGS={"030-020 主轴 O3201 V2": "%\nO3201 ;\n(030-020 MAIN V2 - FANUC SWISS SZ-325F SOWIN)\n(SUS304 BAR D26 - NO ENGRAVING)\n(PART OD25.3 ID13.1 BOSS OD14.84 TOTAL T2.66 FLANGE T1.66)\n(REVISED 2026-12-23 AFTER COLLISION REVIEW)\n(Z0 = BOSS FRONT FACE ASSUMED - VERIFY ON MACHINE)\n(SAFE RETRACTS ADDED - SINGLE BLOCK FIRST RUN)\n\n(N1 BAR FEED - PHOTO)\nM093202 ;\nM8 ;\n/GOTO101 ;\nG40 G21 G18 G99 G80 ;\nG266 A26. B-0.5 M03 S1500 P1 T0101 F0.03 ;\nM61 ;\nM93 ; (BAR CHECK MACRO 9003)\nM92 ; (BAR CHANGE MACRO 9002)\nM11 ;\nG04 U1.5 ;\nM3 S30 ;\nG300 X-0.5 Z10. T0101 ;\nG150 Z14. ;\nG04 U0.5 ;\nM10 ;\nG04 U0.5 ;\nG00 Z-15. ;\nM01 ;\n\n(N2 SPOT DRILL D6 T2121 UNDERHANG - CHECK TOOL LENGTH)\nT2121 ;\nM03 S1500 ;\nG99 G97 G18 ;\nG00 X0. Y0. ;\nZ3. ;\nG01 Z-1. F0.03 ;\nG00 Z3. ;\nM01 ;\n\n(N3 DRILL D12.7 T2727 PECK - CHECK DEPTH AND BAR STICKOUT)\nT2727 ;\nM03 S1500 ;\nG99 G97 G18 ;\nG00 X0. Y0. ;\nZ3. ;\nG01 Z-2. F0.04 ;\nG00 Z3. ;\nG01 Z-4. F0.04 ;\nG00 Z3. ;\nG01 Z-5.2 F0.04 ;\nG00 Z3. ;\nM01 ;\n\n(N4 BORE ID13.1 T2525 R0.2)\n(ENTER AT X12.4 - CLEAR OF D12.7 DRILLED HOLE)\nT2525 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X12.4 ;\nZ3. ;\nG01 Z-3. F0.05 ;\nX12.2 ;\nG00 Z3. ;\nX12.934 ;\nZ0.5 ;\nG01 X13.102 Z-0.226 F0.03 ;\nZ-3. ;\nX12.2 ;\nG00 Z3. ;\nX27.1 ;\nM01 ;\n\n(N5 ROUGH STEP T0303 - BOSS FIRST THEN FLANGE)\nT0303 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X26.5 ;\nZ0.5 ;\nG01 X13.6 F0.05 ; (FACE BAR END)\nG00 Z0.5 ;\nX15.4 ;\nG01 Z-0.8 F0.05 ; (ROUGH BOSS OD)\nG01 X26.5 F0.05 ; (ROUGH FLANGE FRONT FACE)\nG00 Z0.5 ;\nX25.5 ;\nG01 Z-2.5 F0.05 ; (ROUGH FLANGE OD - STOP BEFORE CUTOFF ZONE)\nG00 X26.5 ;\nZ0.5 ;\nM01 ;\n\n(N6 FINISH STEP T0404 R0.15)\nT0404 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X26.5 ;\nZ0.5 ;\nG01 X13.6 F0.03 ; (FINISH FRONT FACE)\nG00 Z0.5 ;\nX14.44 ;\nG01 X14.84 Z0. F0.03 ; (BOSS FRONT CHAMFER)\nZ-1.0 ; (BOSS OD14.84)\nG01 X25.3 F0.03 ; (FLANGE FRONT FACE)\nZ-2.46 ; (FLANGE OD25.3)\nG01 X25.7 Z-2.66 F0.03 ; (BACK CHAMFER - CHECK TOOL SIDE)\nG00 X26.5 ;\nZ0.5 ;\nM05 ;\nT00 ;\nM01 ;\n\n(N101 DOCKING + CUTOFF - PHOTO)\nM511 ;\nG69.1 ;\nG18 ;\nG99 ;\nT0101 ;\nM03 S2000 ;\nG00 X70. ;\nZ19. ;\nM56 ;\nM54 ;\nM512 ;\nM513 ;\nM64 ;\nM66 ;\nM91 ; (CUTOFF MACRO 9001 T0101)\nG00 X70. ;\nM514 ;\nM55 ;\nM57 ;\nM05 ;\nM09 ;\nT00 ;\nM515 ;\nM30 ;\n%\n", "030-020 背轴 O3202 V2": "%\nO3202 ;\n(030-020 SUB V2 - FANUC SWISS SZ-325F SOWIN)\n(SUS304 - NO ENGRAVING)\n(REVISED 2026-12-23 AFTER COLLISION REVIEW)\n(CHECK GRIP POSITION AND ALL POSITIONS BEFORE CUTTING)\n\n(START - PHOTO)\nG28 W0.0 ;\nM10 ;\nM8 ;\n/GOTO101 ;\n\n(N13 SUB BORE + CHAMFER + FACE T3131 - PHOTO)\nM273 ;\nT3131 ;\nM103 S2000 ;\nG99 G97 G18 ;\nG00 X27.1 ;\nZ0.7 ;\nX12.1 ;\nZ-0.608 ;\nG01 X12.766 F0.03 ;\nX12.904 Z-0.213 ;\nG03 Z0.1 X13.6 R0.35 ;\nG01 X25.4 ;\nZ0.504 ;\nG00 X12.1 ;\nZ-0.708 ;\nG01 X12.934 F0.03 ;\nX13.102 Z-0.226 ;\nG03 Z0. X13.6 R0.25 ;\nG01 X25.6 ;\nZ0.504 ;\nG00 Z0.506 ;\nX27.1 ;\nM01 ;\n\n(N14 SUB OD + BACK FACE FINISH - PHOTO FRAGMENTS)\n(CHECK NEGATIVE X TOOL SIDE AND CHUCK CLEARANCE)\nM104 S1000 ;\nG99 G97 G18 ;\nG00 X-27.3 ;\nZ1.006 ;\nZ-0.669 ;\nX-27.298 ;\nG01 X-25.54 F0.05 ;\nX-25.284 Z-0.186 ;\nG03 Z0. X-24.8 R0.25 ;\nG01 X-10.8 ;\nZ0.902 ;\nG00 Z1. ;\nX-27.3 ;\nM01 ;\nT00 ;\nM274 ;\nG28 W0. ;\n\n(UNLOADING - PHOTO)\nM51 ;\nT6000 G0 X0.0 ;\nM117 ; (PARTS CATCHER FORWARD)\nM68 ; (OPEN - UNLOADING ONLY)\nM273 ;\nG04 X0.5 ;\nM11 ;\nG04 X1. ;\nM104 S80 ;\nM26 ;\nM69 ; (CLOSE)\nM118 ; (PARTS CATCHER BACK)\nM274 ;\nM105 ;\nT00 ;\nG28 W0. ;\nM01 ;\n\n(N101 SUB DOCKING - PHOTO - NO M68 M69 HERE)\nM511 ;\nM512 ;\nM273 ;\nT5000 ;\nG0 X0.0 ;\nG00 Z100. ;\nG98 G01 Z9. F1000. ;\nG04 X0.5 ;\nM10 ;\nM274 ;\nM513 ;\nM514 ;\nM274 ;\nG98 G1 W10. F1000. ; (FEED WAS CROPPED IN PHOTO - VERIFY)\nG28 W0. ;\nM105 ;\nM27 ;\nM515 ;\nM30 ;\n%\n", "1Q401 主轴草稿": "%\nO4382 (1Q401-C0380N MAIN DRAFT)\nM8;\n/GOTO101;\nG40 G21 G18 G99 G80;\nM93;\nM92;\n(--- N1 FACE + OD ROUGH T0202 S1500 ---)\nT0202;\nM03 S1500;\nG00 X21. Z2.;\nG01 Z0. F0.08;\nG01 X-1. F0.05;\nG00 Z2.;\nG00 X18.;\nG01 Z-28. F0.10;\nG00 X21.;\nG00 Z2.;\nG00 X16.2;\nG01 Z-28.4 F0.08;\nG00 X21.;\n(--- N2 DRILL D7.1 T9191 S1400 PECK ---)\nT9191;\nM03 S1400;\nG00 X0. Z3.;\nG01 Z-12. F0.06;\nG00 Z3.;\nG01 Z-24. F0.05;\nG00 Z3.;\nG01 Z-36. F0.04;\nG00 Z3.;\nG01 Z-44. F0.04;\nG00 Z5.;\n(--- N3 ID ROUGH T9393 S1500 ---)\nT9393;\nM03 S1500;\nG00 X7.0 Z3.;\nG01 Z-28. F0.06;\nG01 X9.6 F0.05;\nG00 Z3.;\nG00 X10.8;\nG01 Z-5.4 F0.05;\nG00 X7.0;\nG00 Z5.;\n(--- N4 OD FINISH D15.40 T0202 S2000 ---)\nT0202;\nM03 S2000;\nG00 X16.5 Z2.;\nG01 X15.4 Z0. F0.04;\nG01 Z-26.5 F0.04;\nG00 X21.;\n(--- N5 GROOVE T0303/T0505 ---)\nT0303;\nM03 S1600;\nG00 X17. Z-20.7;\nG01 X13.5 F0.03;\nG01 X17. F0.08;\nT0505;\nM03 S2000;\nG00 X17. Z-16.1;\nG01 X14.2 F0.03;\nG01 X17. F0.08;\n(--- N6 HEX MILL INDEX T1313 ROUGH / T1414 FINISH ---)\n(HEX ACROSS FLATS 17, INDEX 60 DEG x6, C-AXIS CODE PER MACHINE TABLE - VERIFY)\nT1313;\nM03 S4000;\n(ROUGH EACH FACE, THEN INDEX)\nT1414;\nM03 S3000;\n(FINISH EACH FACE, THEN INDEX)\n(--- N101 DOCKING + CUTOFF M91 ---)\nN101;\nM511;\nG18 G99;\nT0101;\nM03 S2000;\nG00 X30. Z-47.5;\nM56;\nM54;\nM512;\nM513;\nM91;\nM514;\nM55;\nM57;\nM515;\nM30;\n%\n", "1Q401 副轴草稿": "%\nO4383 (1Q401-C0380N SUB DRAFT)\nM8;\n/GOTO101;\nG40 G21 G18 G99 G80;\n(--- N13 DRILL D9.7 T31 S1400 ---)\nT3131;\nM103 S1400;\nG00 X0. Z3.;\nG01 Z-20. F0.05;\nG00 Z3.;\nG01 Z-34. F0.04;\nG00 Z5.;\n(--- N14 BORE D10.66 T38 ---)\nT3838;\nM103 S1800;\nG00 X9.8 Z3.;\nG01 Z-2. F0.04;\nG01 X10.66 F0.04;\nG00 Z5.;\n(--- N15 ID GROOVE T33 ---)\nT3333;\nM103 S1400;\nG00 X10.2 Z-3.8;\nG01 X11.4 F0.03;\nG01 X10.2 F0.08;\nG00 Z5.;\n(--- N16 OD + THREAD PREP T34 S2000 ---)\nT3434;\nM103 S2000;\nG00 X16. Z2.;\nG01 X14.2 Z0. F0.04;\nG01 Z-12. F0.04;\nG01 X12.25 Z-14. F0.04;\nG00 X20.;\n(--- N17 THREAD 9/16-18UNF-2A T35 S500 PITCH1.411 ---)\nT3535;\nM103 S500;\nG00 X16. Z3.;\nG76 P010060 Q80 R0.03;\nG76 X12.65 Z-11. P780 Q250 F1.411;\nG00 X20.;\n(--- UNLOAD M117/M68/M69/M118 ---)\nM117;\nM68;\nM11;\nG04 X1.;\nM104 S80;\nM26;\nM69;\nM118;\nM105;\n(--- N101 DOCKING ---)\nN101;\nM511;\nM512;\nT5000;\nG00 X0.;\nG00 Z100.;\nG98 G01 Z9. F1000.;\nM10;\nM513;\nM514;\nG98 G01 W10. F1000.;\nG28 W0.;\nM105;\nM515;\nM30;\n%\n"};
+const TOOLS={
+"030":{main:[["T0101","切断刀 2mm","MGMN200-THM5118 R0.2 S2000"],["T0303","槽刀 2mm","MGMN200-THM5118 R0.2"],["T0404","槽刀 2mm","TGF32R200-ZP15 R0.15"],["T2121","点钻 φ6 90°","下挂21"],["T2525","镗刀","MTR 8 R0.2 L15-D8"],["T2727","钻头 φ12.7 118°","下挂27"]],
+sub:[["T3131","背轴镗刀","MTR 8 R0.2 L15-D8"]]},
+"1Q":{main:[["T0101","外径切断刀 2mm","MGEHR1212JX-2T12H / MGMN200-THM5118 R0.2 寿命480min S2000"],["T0202","外径车刀 55°","J-SDJCR1212K11 / GCMT11T304MV R0.4 480min S1500"],["T0303","外径切槽刀 2mm 正切","KTGFR1212K-16 / TGF32R200-ZP15 R0.15 480min S1600"],["T0505","外径切槽刀 1mm","KTGFR1212K-16 / GTCMA10FRN-X2.5 R0.1 720min S2000"],["T1313","端铣刀 φ10","X1W-0055 夹长25 480min S4000"],["T1414","端铣刀 φ10","X1W-0055 夹长25 720min S3000"],["T9191","钻头 φ7.1 合金","118° 夹长15 720min S1400"],["T9393","内径粗车刀","MGR6-B1-15L-D6-50L R0.1 720min S1500"]],
+sub:[["T31","钻头 φ9.7 内冷","118° 夹长45 720min S1400"],["T33","内径切槽车刀","MGR8-B1-10L-50L-1.0 R0.1 480min S1400"],["T34","外径车刀 35°","S25K-SVUBL11 R0.2 720min S2000"],["T35","外径螺纹刀 60°","S25K-KTTXL16 R0.16 720min S500"],["T38","小镗刀 D7 刀杆","0.2 小镗刀粒"],["T??","内径车刀 一体式","R0.2 480min S1800 刀号待确认"]]}};
+let prod="030";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const pages=[["home","首页"],["tools","刀具"],["prog","程序"],["sim","模拟"],["calc","计算"],["rec","记录"],["set","设置"]];
+document.getElementById('nav').innerHTML=pages.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')">${p[1]}</button>`).join('');
+function go(id){document.querySelectorAll('.page').forEach(e=>e.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);if(id==='sim')drawSim();}
+function toolEdits(){return store.get('toolEdits',{})}
+function renderTools(){const ed=toolEdits();
+for(const side of['main','sub']){document.getElementById(side==='main'?'toolsMain':'toolsSub').innerHTML=
+TOOLS[prod][side].map((t,i)=>{const key=prod+side+i;const spec=ed[key]||t[2];
+return `<div class="tool"><div class="badge">${t[0].replace('T','')}</div><div><b>${t[0]} ${t[1]}</b><div class="muted">${spec}</div></div>
+<button class="ghost" onclick="editTool('${key}')">编辑</button></div>`}).join('')}}
+function editTool(key){const ed=toolEdits();const cur=ed[key]||'';const v=prompt('规格（刀杆/刀片/R角/寿命/转速）',cur);
+if(v!==null){ed[key]=v;store.set('toolEdits',ed);renderTools();}}
+function setProd(p,btn){prod=p;document.querySelectorAll('#prodSeg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTools();}
+const progSel=document.getElementById('progSel');
+progSel.innerHTML=Object.keys(PROGS).map(k=>`<option>${k}</option>`).join('');
+function loadProg(){const k=progSel.value;document.getElementById('progText').value=store.get('prog:'+k,PROGS[k]);}
+function saveProg(){store.set('prog:'+progSel.value,document.getElementById('progText').value);document.getElementById('progMsg').textContent='已保存到本机';}
+function copyProg(){const t=document.getElementById('progText');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);
+document.getElementById('progMsg').textContent='已复制，可粘贴到机床（先核对）';}
+function preset(){document.getElementById('vc').value=document.getElementById('mat').value;calc();}
+function calc(){const d=+dia.value,vc=+document.getElementById('vc').value,f=+feed.value,z=+teeth.value;
+const s=d>0?Math.round(vc*1000/(Math.PI*d)):0;outS.textContent=s;outF.textContent=Math.round(s*f*z);}
+function renderRec(){const r=store.get('records',[]);
+recTable.innerHTML='<tr><th>日期</th><th>产品</th><th>数量</th><th>备注</th><th></th></tr>'+
+r.map((x,i)=>`<tr><td>${x.d}</td><td>${x.p}</td><td>${x.q}</td><td>${x.n}</td><td><button class="ghost" onclick="delRec(${i})">删</button></td></tr>`).join('');}
+function addRec(){const r=store.get('records',[]);r.unshift({d:rDate.value,p:rProd.value,q:rQty.value,n:rNote.value});store.set('records',r);renderRec();}
+function delRec(i){const r=store.get('records',[]);r.splice(i,1);store.set('records',r);renderRec();}
+/* 模拟 */
+const STEPS=[
+["送料","M93/M92 送料",1500,"—",0,"—"],["点钻 T2121","背轴镗孔 T3131",1500,"F0.04",2000,"F0.03"],
+["钻孔 T2727 φ12.7","背轴精车",1500,"F0.04",1000,"F0.03"],["镗孔 T2525 φ13.1","背轴落料 M117/M68",2000,"F0.03",80,"—"],
+["粗车 T0303","背轴等待对接",2000,"F0.05",0,"—"],["精车 T0404 φ25.3","背轴等待对接",2000,"F0.03",0,"—"],
+["对接同步 M56/M54","背轴夹持",2000,"—",2000,"F1000 mm/min"],["M91 切断","背轴带走工件",2000,"F0.03",2000,"—"]];
+let simI=0,playing=false,timer=null;
+function drawSim(){const c=document.getElementById('cv'),x=c.getContext('2d');x.clearRect(0,0,700,360);
+x.fillStyle='#e8eef5';x.fillRect(0,300,700,60);
+const act=(n)=>STEPS[simI][0].includes(n)||STEPS[simI][1].includes(n);
+function box(bx,by,bw,bh,col,label){x.fillStyle=col;x.fillRect(bx,by,bw,bh);x.fillStyle='#1c2733';x.font='13px sans-serif';x.fillText(label,bx+4,by-6);}
+box(40,150,90,110,'#90a4ae','主轴');box(560,150,100,110,'#90a4ae','背轴');
+x.fillStyle='#546e7a';x.fillRect(130,195,150,16);x.fillRect(430,195,130,16);
+x.font='bold 13px sans-serif';
+for(let i=0;i<6;i++){x.fillStyle=i===2&&simI>=4?'#ffb300':'#1565c0';x.beginPath();x.arc(300-i*34,120,15,0,7);x.fill();x.fillStyle='#fff';x.fillText(String(i+1),296-i*34,125);}
+for(let i=0;i<6;i++){x.fillStyle='#1565c0';x.beginPath();x.arc(300-i*34,70,15,0,7);x.fill();x.fillStyle='#fff';x.fillText(String(11+i),290-i*34,75);}
+box(60,270,110,50,'#37474f','下挂21-27');box(380,120,60,120,'#78909c','背轴刀31-35');box(470,275,120,45,'#b0bec5','接料盒');
+x.fillStyle='#1c2733';x.font='14px sans-serif';x.fillText('排刀1-6',250,100);x.fillText('动力头11-16',230,45);
+const s=STEPS[simI];simStep.textContent=`主轴：${s[0]}　|　背轴：${s[1]}`;
+simS1.textContent='S'+s[2];simF1.textContent=s[3];simS2.textContent='S'+s[4];simF2.textContent=s[5];}
+function stepSim(d){simI=(simI+d+STEPS.length)%STEPS.length;drawSim();}
+function togglePlay(){playing=!playing;playBtn.textContent=playing?'⏸ 暂停':'▶ 播放';
+clearInterval(timer);if(playing)timer=setInterval(()=>stepSim(1),1600/+document.getElementById('speed').value);}
+/* OTA */
+function bridge(){return window.AndroidBridge||null}
+function initSet(){const b=bridge();ver.textContent=b?b.getVersion():'网页预览';
+otaUrl.value=store.get('otaUrl','');lastCheck.textContent=store.get('lastCheck','从未');
+if(b&&otaUrl.value)setTimeout(checkUpdate,1500);}
+function saveOta(){store.set('otaUrl',otaUrl.value.trim());otaMsg.textContent='更新源已保存';}
+function checkUpdate(){const url=otaUrl.value.trim();const b=bridge();
+if(!url){otaMsg.textContent='未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。';return;}
+if(!b){otaMsg.textContent='网页预览无法执行更新，请在安卓应用内操作。';return;}
+otaMsg.textContent='正在检查更新…';b.checkUpdate(url);}
+window.onOtaResult=function(msg){otaMsg.textContent=msg;const t=new Date().toLocaleString();store.set('lastCheck',t);lastCheck.textContent=t;};
+function rollback(){const b=bridge();if(b)b.rollbackHtml();else otaMsg.textContent='网页预览无内置版概念。';}
+renderTools();loadProg();renderRec();calc();drawSim();initSet();go('home');
+</script></body></html>
