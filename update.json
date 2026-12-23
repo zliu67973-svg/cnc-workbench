@@ -1,10 +1,10 @@
 {
-  "version": "1.5.4",
-  "versionCode": 11,
-  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@564de9ed34290e1dbe5c9ca5d9c2668d375faa06/CNC-Workbench.apk",
-  "apkSha256": "fde46731842988b660c0a0cc4bf905d36d770fd98a036a4c848d4bfe1f19d538",
-  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@564de9ed34290e1dbe5c9ca5d9c2668d375faa06/index.html",
-  "htmlSha256": "d3bed0fde9f73633979c5859caa6fc9c90fada49eed37cadde4655186b4c1c28",
-  "notes": "按实机照片修正排刀动力头布局",
+  "version": "1.5.5",
+  "versionCode": 12,
+  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02fb2c90f648e88294ce2da05cd475609bdbf0fc/CNC-Workbench.apk",
+  "apkSha256": "2ec4935b705d403aa069fbfe043d5d8bda979ac65fafd97241fa2b4c44bea2c1",
+  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02fb2c90f648e88294ce2da05cd475609bdbf0fc/index.html",
+  "htmlSha256": "711b57425bad3f3849753400cd7a41983299a82abbf0918095ca67d945a5509c",
+  "notes": "按实机照片修正排刀位置",
   "mandatory": false
 }
