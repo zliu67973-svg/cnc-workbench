@@ -1,10 +1,10 @@
 {
-  "version": "1.2.0",
-  "versionCode": 4,
+  "version": "1.3.0",
+  "versionCode": 5,
   "apkUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/CNC-Workbench.apk",
-  "apkSha256": "de6dd9a6f19863330db2d0a98ad75067788e5ec2f0af9a45a91d3a86d3ae6626",
+  "apkSha256": "f5c6a51efa3ff8ec74ca74b22198fa17c807de5269161c0db8e776b5739c126d",
   "htmlUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/index.html",
-  "htmlSha256": "1f9e3b6bd701beaa8366a2529609ea66ba7689e38682c15af77f9af70b6d4a05",
-  "notes": "程序编辑模拟、刀具配置与代码查询",
+  "htmlSha256": "05b8458b86e57e135869854f9ad94c606b542469dd593fd11d8954bb54c6383e",
+  "notes": "部件详情、手动点动与实时数据",
   "mandatory": false
 }
