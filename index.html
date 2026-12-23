@@ -1,87 +1,334 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CNC 工作台</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f9;color:#1c2733;padding-bottom:76px}
-header{background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;padding:18px 16px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
-main{padding:14px;max-width:760px;margin:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
-.card h2{margin:0 0 10px;font-size:17px}.muted{color:#68707a;font-size:13px;line-height:1.6}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entry{background:#eef4fb;border-radius:12px;padding:16px;text-align:center;font-size:16px;font-weight:600;color:#0d47a1;border:none;width:100%}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dde3ea;z-index:9}
-nav button{flex:1;background:none;border:none;padding:10px 0 12px;font-size:13px;color:#68707a}nav button.on{color:#1565c0;font-weight:700}
-.page{display:none}.page.on{display:block}.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid #c9d4e2;background:#fff;font-size:14px}.seg button.on{background:#1565c0;color:#fff;border-color:#1565c0}
-.tool{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5}.badge{width:46px;height:46px;border-radius:50%;background:#1565c0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
-.tool b{font-size:15px}.tool .muted{font-size:12px}.tool button{margin-left:auto;align-self:center}
-button.act{background:#1565c0;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:15px}
-button.ghost{background:#fff;border:1px solid #c9d4e2;border-radius:10px;padding:10px 14px;font-size:14px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #c9d4e2;border-radius:10px;font-size:15px;margin:5px 0 10px;background:#fff}
-textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:300px;white-space:pre}
-label{font-size:13px;color:#68707a}.row{display:flex;gap:10px}.row>*{flex:1}
-.big{font-size:26px;font-weight:700;color:#0d47a1}.warn{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:10px;font-size:13px}
-canvas{width:100%;background:#fbfcfe;border:1px solid #dde3ea;border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid #eef1f5;text-align:left}
-</style></head><body>
-<header><h1>CNC 工作台</h1><p>ST_7X Sowin-SZ-325F · 无导套 · 双通道</p></header>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CNC 工作台</title>
+<style>
+:root{
+  --bg:#eef3f8;--surface:#fff;--surface2:#f7fafc;--ink:#172433;--muted:#687789;
+  --line:#dfe8f1;--blue:#1769c2;--blue2:#0d4f9c;--sky:#e8f2fd;--cyan:#0e9bb5;
+  --amber:#f5a400;--green:#15936b;--red:#d9534f;--shadow:0 8px 28px rgba(31,64,104,.09);
+  --radius:18px;--nav-h:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(900px 420px at 85% -80px,#d9ebff 0,rgba(217,235,255,0) 58%),var(--bg);
+  color:var(--ink);padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}
+button:active{transform:scale(.975)}
+header{position:relative;overflow:hidden;color:#fff;padding:20px 18px 18px;
+  background:linear-gradient(128deg,#0b4f9e 0%,#1769c2 52%,#1593b8 115%);box-shadow:0 10px 30px rgba(13,79,156,.22)}
+header:before{content:"";position:absolute;width:280px;height:280px;border:42px solid rgba(255,255,255,.09);border-radius:50%;right:-105px;top:-150px}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(255,255,255,.28)}
+.header-in{position:relative;z-index:1;max-width:820px;margin:auto;display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;flex:none;border-radius:15px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  display:grid;place-items:center;backdrop-filter:blur(8px)}
+.logo svg{width:30px;height:30px}
+header h1{margin:0;font-size:25px;letter-spacing:.02em;line-height:1.15}
+header p{margin:5px 0 0;opacity:.88;font-size:13px;line-height:1.45}
+.head-chip{margin-left:auto;flex:none;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.32);font-size:12px;font-weight:700}
+main{max-width:820px;margin:auto;padding:16px 14px 22px}
+.page{display:none}
+.page.on{display:block;animation:pageIn .28s cubic-bezier(.2,.8,.25,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(223,232,241,.9);border-radius:var(--radius);
+  padding:17px;margin-bottom:13px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 11px;font-size:18px;letter-spacing:.01em}
+.card h3{margin:0 0 8px;font-size:15px}
+.muted{color:var(--muted);font-size:13px;line-height:1.65}
+.small{font-size:12px}.strong{font-weight:750}.blue{color:var(--blue)}
+.hero{padding:0;overflow:hidden}
+.hero-body{padding:17px}
+.status-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--sky);
+  color:var(--blue2);font-size:12px;font-weight:700}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--green);display:block}
+.layout-map{margin:0 17px 17px;padding:14px;border-radius:15px;background:linear-gradient(180deg,#f8fbfe,#edf5fc);border:1px solid var(--line)}
+.layout-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-size:13px;font-weight:800}
+.layout-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
+.layout-cell{min-height:58px;border-radius:12px;background:#fff;border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;justify-content:center}
+.layout-cell b{font-size:13px}.layout-cell span{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.layout-cell.main{border-color:#b9d6f4;background:#f2f8ff}.layout-cell.sub{border-color:#bfe5dc;background:#f2fbf8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.entry{min-height:78px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.96);color:var(--ink);
+  display:flex;align-items:center;gap:12px;padding:15px;text-align:left;box-shadow:0 5px 18px rgba(31,64,104,.06)}
+.entry:hover{border-color:#bcd7f2;box-shadow:0 9px 24px rgba(31,64,104,.1)}
+.entry .icon{width:42px;height:42px;flex:none;border-radius:13px;background:var(--sky);color:var(--blue);display:grid;place-items:center}
+.entry svg{width:23px;height:23px}.entry b{font-size:16px;display:block}.entry span{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.product-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface2)}
+.product b{font-size:15px}.product p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+  border-top:1px solid rgba(205,219,233,.9);display:flex;box-shadow:0 -8px 28px rgba(31,64,104,.08)}
+nav button{flex:1;min-width:0;border:0;background:transparent;color:#718096;border-radius:14px;padding:5px 1px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:650}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--blue);background:var(--sky)}
+.seg{display:flex;gap:4px;padding:4px;margin-bottom:13px;border:1px solid var(--line);border-radius:15px;background:#e7eef6}
+.seg button{flex:1;border:0;background:transparent;color:#5f7084;border-radius:11px;padding:10px 6px;font-size:14px;font-weight:750}
+.seg button.on{background:#fff;color:var(--blue2);box-shadow:0 3px 12px rgba(31,64,104,.12)}
+.zone-head{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.zone-tag{padding:4px 8px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:850;letter-spacing:.06em}
+.zone-tag.sub{background:var(--green)}
+.tool{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #edf2f7}
+.tool:last-child{border-bottom:0}
+.badge{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#2b83d6,#0d55a5);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:850;font-size:13px;flex:none;box-shadow:0 6px 15px rgba(23,105,194,.24)}
+.badge.sub{background:linear-gradient(145deg,#20aa7d,#087653);box-shadow:0 6px 15px rgba(21,147,107,.22)}
+.tool-main{min-width:0;flex:1}.tool b{font-size:15px}.tool .muted{font-size:12px;overflow-wrap:anywhere}
+.tool button{margin-left:auto;flex:none}
+button.act{background:linear-gradient(135deg,#1d78cf,#0d55a5);color:#fff;border:0;border-radius:13px;padding:12px 18px;
+  font-size:15px;font-weight:800;box-shadow:0 8px 20px rgba(23,105,194,.24)}
+button.ghost{background:#fff;border:1px solid #cbd9e8;color:#31506f;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700}
+button.ghost:hover{border-color:#9fc3e8;background:#f6faff}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd9e8;border-radius:13px;font-size:15px;margin:5px 0 11px;
+  background:#fff;color:var(--ink);outline:none;transition:border-color .16s,box-shadow .16s}
+input:focus,select:focus,textarea:focus{border-color:#7db2e5;box-shadow:0 0 0 4px rgba(23,105,194,.12)}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;min-height:330px;white-space:pre;
+  background:#fbfdff}
+label{font-size:13px;color:var(--muted);font-weight:650}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.big{font-size:29px;font-weight:850;color:var(--blue2);letter-spacing:-.02em}
+.warn{background:#fff8e6;border:1px solid #f2d58a;color:#6d5510;border-radius:13px;padding:11px 12px;font-size:13px;line-height:1.55;margin-bottom:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 4px;border-bottom:1px solid #edf2f7;text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.result{border-radius:15px;background:var(--sky);padding:14px}.result span{display:block;color:var(--muted);font-size:12px}.result b{font-size:27px;color:var(--blue2)}
+/* Simulator */
+.sim-card{padding:14px}
+.sim-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:11px}
+.sim-top h2{margin:2px 0 3px}.sim-top .muted{margin:0}
+.live-dot{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;color:var(--green);font-size:12px;font-weight:850}
+.live-dot i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px rgba(21,147,107,.13)}
+.sim-seg{margin-bottom:10px}
+.viewbar{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 10px;scrollbar-width:none}
+.viewbar::-webkit-scrollbar{display:none}
+.viewbar button{flex:none;border:1px solid var(--line);background:#fff;color:#52667c;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:750}
+.viewbar button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(23,105,194,.22)}
+.stage{position:relative;overflow:hidden;border-radius:17px;border:1px solid #cfdeec;
+  background:linear-gradient(180deg,#f7fbff 0%,#eaf2f9 58%,#dfeaf4 100%);box-shadow:inset 0 1px 0 #fff}
+.stage canvas{display:block;width:100%;height:min(58vh,470px);min-height:330px;touch-action:none}
+.stage canvas[hidden]{display:none}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:none}
+.hud-card{border:1px solid rgba(255,255,255,.72);background:rgba(255,255,255,.82);backdrop-filter:blur(12px);
+  border-radius:14px;padding:9px 11px;box-shadow:0 7px 22px rgba(31,64,104,.12);min-width:0}
+.hud-card .chan{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--blue)}
+.hud-card.sub .chan{color:var(--green)}
+.hud-card .op{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.hud-card .sf{font-size:12px;color:#43576c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-card .sf b{font-size:17px;color:var(--blue2)}
+.view-hint{position:absolute;right:10px;bottom:10px;padding:6px 9px;border-radius:999px;background:rgba(23,36,51,.58);
+  color:#fff;font-size:11px;pointer-events:none;backdrop-filter:blur(8px)}
+.progress-wrap{margin:14px 2px 8px}
+.progress-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-bottom:6px}
+.progress-meta b{color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:7px;padding:0;margin:5px 0;border:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--blue) var(--fill,0%),#dce7f2 var(--fill,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;
+  border:3px solid var(--blue);box-shadow:0 4px 14px rgba(23,105,194,.3)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+.controls{display:grid;grid-template-columns:48px 1fr 48px 48px;gap:9px;align-items:stretch;margin-top:10px}
+.icon-btn{border:1px solid #cbd9e8;background:#fff;color:#31506f;border-radius:14px;display:grid;place-items:center;padding:10px}
+.icon-btn svg{width:22px;height:22px}
+.play-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.play-btn svg{width:21px;height:21px}
+.speed-seg{margin:11px 0 0}
+.channel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.channel{border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--surface2)}
+.channel .chan{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--blue)}
+.channel.sub .chan{color:var(--green)}
+.channel b{display:block;margin:4px 0;font-size:14px}.channel span{color:var(--muted);font-size:12px;line-height:1.5}
+.legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.legend span{font-size:11px;color:#52667c;background:#eef4fa;border:1px solid var(--line);padding:5px 8px;border-radius:999px}
+@media(max-width:560px){
+  header{padding:17px 15px 15px}.logo{width:43px;height:43px}.head-chip{display:none}
+  main{padding:13px 11px 20px}.card{padding:15px}.sim-card{padding:12px}
+  .layout-grid{grid-template-columns:1fr 1fr}.layout-cell:first-child{grid-column:span 2}
+  .entry{min-height:72px;padding:13px}.entry .icon{width:39px;height:39px}
+  .stage canvas{height:405px;min-height:350px}
+  .hud{grid-template-columns:1fr 1fr;left:8px;right:8px;top:8px}.hud-card{padding:8px 9px}.hud-card .op{font-size:12px}
+  .channel-grid{grid-template-columns:1fr}.product-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3.2"/><path d="M10.2 12h6.3M14 8.5h5M14 15.5h5M17 5v4M17 15v4"/></svg>
+    </div>
+    <div><h1>CNC 工作台</h1><p>ST_7X Sowin-SZ-325F · 无导套 · MAIN/SUB 双通道</p></div>
+    <div class="head-chip">离线可用</div>
+  </div>
+</header>
 <main>
 <section class="page on" id="p-home">
-<div class="card"><h2>机床概览</h2><p class="muted">系统：FANUC / 三菱 / 新代 SYNTEC，MAIN/SUB 双通道，背轴与动力刀具。常用材料不锈钢 304 / 316L，车床与加工中心。</p>
-<p class="muted"><b>实机布局</b>：排刀 1–6 在主轴夹头正上方（1号最右）；动力头 11–16 在排刀上方；下挂 21–27 在主轴左侧（X1/Y1 移动）；背轴固定刀位 31–35 在主轴与背轴之间（刀位固定，背轴夹料 Z2/X2 移动）；背轴最右、夹头朝左；接料盒右侧前方；主轴夹料 Z1 前后移动；无导套。</p></div>
-<div class="grid">
-<button class="entry" onclick="go('tools')">🔪 刀具</button><button class="entry" onclick="go('prog')">📄 程序</button>
-<button class="entry" onclick="go('sim')">▶️ 模拟</button><button class="entry" onclick="go('calc')">🧮 计算</button>
-<button class="entry" onclick="go('rec')">📋 记录</button><button class="entry" onclick="go('set')">⚙️ 设置/更新</button></div>
-<div class="card"><h2>产品</h2><p class="muted">030-020（SUS304，φ26）与 1Q401-C0380N（304，φ20，六角分度逐面铣，不刻字）。程序均为草稿待核对，不能直接连续切削。</p></div>
+  <div class="card hero">
+    <div class="hero-body">
+      <h2>机床概览</h2>
+      <p class="muted">FANUC / 三菱 / 新代 SYNTEC，背轴与动力刀具；常用材料不锈钢 304 / 316L，车床与加工中心。</p>
+      <div class="status-row">
+        <span class="pill"><i></i>双通道同时运行</span><span class="pill">无导套</span><span class="pill">实机布局</span>
+      </div>
+    </div>
+    <div class="layout-map">
+      <div class="layout-title"><span>实机布局</span><span class="muted small">以主轴夹头为中心</span></div>
+      <div class="layout-grid">
+        <div class="layout-cell main"><b>排刀 1–6 · 动力头 11–16</b><span>排刀在主轴夹头上方，动力头在排刀上方；1 号与 11 号靠右</span></div>
+        <div class="layout-cell"><b>下挂 21–27</b><span>主轴左侧，X1 上下 / Y1 左右移动</span></div>
+        <div class="layout-cell sub"><b>背轴刀 31–35</b><span>主轴右侧固定刀位，背轴夹料 Z2 / X2 移动</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><span><b>刀具</b><span>主轴 / 背轴分区</span></span></button>
+    <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><span><b>程序</b><span>查看、编辑、复制</span></span></button>
+    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>3D 模拟</b><span>实机视角双通道</span></span></button>
+    <button class="entry" onclick="go('calc')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span><b>计算</b><span>切削参数</span></span></button>
+    <button class="entry" onclick="go('rec')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span><span><b>记录</b><span>生产记录</span></span></button>
+    <button class="entry" onclick="go('set')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>设置 / 更新</b><span>OTA 自动检查</span></span></button>
+  </div>
+  <div class="card">
+    <h2>产品</h2>
+    <div class="product-row">
+      <div class="product"><b>030-020</b><p>SUS304 · φ26<br>主轴 O3201 / 背轴 O3202</p></div>
+      <div class="product"><b>1Q401-C0380N</b><p>304 · φ20 · 无导套<br>六角分度逐面铣，不刻字</p></div>
+    </div>
+    <p class="muted" style="margin:11px 0 0">程序均为草稿待核对，不能直接连续切削。</p>
+  </div>
 </section>
 
-<section class="page" id="p-tools"><div class="seg" id="prodSeg">
-<button class="on" onclick="setProd('030',this)">030-020</button><button onclick="setProd('1Q',this)">1Q401-C0380N</button></div>
-<div class="card"><h2>主轴刀具 MAIN</h2><div id="toolsMain"></div></div>
-<div class="card"><h2>背轴刀具 SUB</h2><div id="toolsSub"></div></div>
-<p class="muted">点「编辑」可改规格，保存在本机。</p></section>
+<section class="page" id="p-tools">
+  <div class="seg" id="prodSeg">
+    <button class="on" onclick="setProd('030',this)">030-020</button>
+    <button onclick="setProd('1Q',this)">1Q401-C0380N</button>
+  </div>
+  <div class="card">
+    <div class="zone-head"><span class="zone-tag">MAIN</span><h2 style="margin:0">主轴刀具</h2></div>
+    <p class="muted" style="margin:0 0 4px">排刀 1–6 · 动力头 11–16 · 下挂 21–27，主轴夹料加工。</p>
+    <div id="toolsMain"></div>
+  </div>
+  <div class="card">
+    <div class="zone-head"><span class="zone-tag sub">SUB</span><h2 style="margin:0">背轴刀具</h2></div>
+    <p class="muted" style="margin:0 0 4px">背轴固定刀位 31–35，背轴夹料移动对刀。</p>
+    <div id="toolsSub"></div>
+  </div>
+  <p class="muted">点「编辑」可改规格，保存在本机。</p>
+</section>
 
-<section class="page" id="p-prog"><div class="card"><h2>程序档案</h2>
-<select id="progSel" onchange="loadProg()"></select>
-<div class="warn">草稿待核对：上机前单段确认零点、刀补与等待码，不能直接连续切削。</div>
-<textarea id="progText"></textarea>
-<div class="row"><button class="act" onclick="saveProg()">保存</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
-<p class="muted" id="progMsg"></p></div></section>
+<section class="page" id="p-prog">
+  <div class="card">
+    <h2>程序档案</h2>
+    <label>选择程序</label>
+    <select id="progSel" onchange="loadProg()"></select>
+    <div class="warn">草稿待核对：上机前单段确认零点、刀补与等待码，不能直接连续切削。</div>
+    <textarea id="progText" spellcheck="false"></textarea>
+    <div class="row"><button class="act" onclick="saveProg()">保存到本机</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
+    <p class="muted" id="progMsg"></p>
+  </div>
+</section>
 
-<section class="page" id="p-sim"><div class="card"><h2>双通道工序模拟（2D 剖面）</h2>
-<canvas id="cv" width="700" height="360"></canvas>
-<p><b id="simStep">—</b></p>
-<p class="muted">主轴 <span class="big" id="simS1">S0</span> <span id="simF1">F—</span>　背轴 <span class="big" id="simS2">S0</span> <span id="simF2">F—</span></p>
-<div class="row"><button class="act" id="playBtn" onclick="togglePlay()">▶ 播放</button>
-<button class="ghost" onclick="stepSim(1)">单步</button>
-<select id="speed" style="margin:0"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="4">4倍</option></select></div>
-<p class="muted">示意模拟，尺寸不按比例。主轴做新一件、背轴同时做上一件，对接切断时汇合。</p></div></section>
+<section class="page" id="p-sim">
+  <div class="card sim-card">
+    <div class="sim-top">
+      <div><h2>双通道机床模拟</h2><p class="muted">主轴做新一件，背轴同时做上一件；对接切断时汇合。</p></div>
+      <div class="live-dot"><i></i>MAIN / SUB</div>
+    </div>
+    <div class="seg sim-seg" id="simModeSeg">
+      <button class="on" data-mode="3d" onclick="setSimMode('3d',this)">3D 视角</button>
+      <button data-mode="2d" onclick="setSimMode('2d',this)">2D 剖面</button>
+    </div>
+    <div class="viewbar" id="viewBar">
+      <button class="on" data-view="real" onclick="setView('real',this)">实机视角</button>
+      <button data-view="front" onclick="setView('front',this)">正面</button>
+      <button data-view="iso" onclick="setView('iso',this)">斜上方</button>
+      <button data-view="main" onclick="setView('main',this)">主轴侧</button>
+      <button data-view="sub" onclick="setView('sub',this)">背轴侧</button>
+    </div>
+    <div class="stage" id="simStage">
+      <canvas id="cv3d" aria-label="3D 机床模拟"></canvas>
+      <canvas id="cv2d" aria-label="2D 机床模拟" hidden></canvas>
+      <div class="hud">
+        <div class="hud-card"><div class="chan">MAIN 主轴</div><div class="op" id="hudMainOp">—</div><div class="sf" id="hudMainSf">—</div></div>
+        <div class="hud-card sub"><div class="chan">SUB 背轴</div><div class="op" id="hudSubOp">—</div><div class="sf" id="hudSubSf">—</div></div>
+      </div>
+      <div class="view-hint" id="viewHint">拖动旋转 · 双指缩放</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span><b id="simStepName">—</b></span><span id="simStepCount">1 / 9</span></div>
+      <input id="simProgress" type="range" min="0" max="800" value="0" step="1" aria-label="模拟进度">
+    </div>
+    <div class="controls">
+      <button class="icon-btn" onclick="stepSim(-1)" aria-label="上一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button class="act play-btn" id="playBtn" onclick="togglePlay()"></button>
+      <button class="icon-btn" onclick="stepSim(1)" aria-label="下一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button class="icon-btn" onclick="replaySim()" aria-label="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6"/><path d="M5.5 11a8 8 0 1 1-1 5"/></svg></button>
+    </div>
+    <div class="seg speed-seg" id="speedSeg">
+      <button data-speed="0.5" onclick="setSpeed(0.5,this)">0.5 倍</button>
+      <button class="on" data-speed="1" onclick="setSpeed(1,this)">1 倍</button>
+      <button data-speed="2" onclick="setSpeed(2,this)">2 倍</button>
+      <button data-speed="4" onclick="setSpeed(4,this)">4 倍</button>
+    </div>
+    <div class="channel-grid">
+      <div class="channel"><span class="chan">MAIN · Z1</span><b id="chanMainTitle">—</b><span id="chanMainText">—</span></div>
+      <div class="channel sub"><span class="chan">SUB · Z2 / X2</span><b id="chanSubTitle">—</b><span id="chanSubText">—</span></div>
+    </div>
+    <div class="legend">
+      <span>排刀 1–6</span><span>动力头 11–16</span><span>下挂 X1 / Y1</span><span>背轴刀 31–35 固定</span><span>无导套</span><span>示意模拟，尺寸不按比例</span>
+    </div>
+  </div>
+</section>
 
-<section class="page" id="p-calc"><div class="card"><h2>切削参数计算</h2>
-<label>材料</label><select id="mat" onchange="preset()"><option value="110">不锈钢 304</option><option value="90">不锈钢 316L</option><option value="180">碳钢</option><option value="400">铝合金</option></select>
-<div class="row"><div><label>直径 mm</label><input id="dia" type="number" value="20"></div>
-<div><label>线速度 Vc m/min</label><input id="vc" type="number" value="110"></div></div>
-<div class="row"><div><label>进给 mm/rev</label><input id="feed" type="number" step="0.01" value="0.08"></div>
-<div><label>刃数（铣削）</label><input id="teeth" type="number" value="1"></div></div>
-<button class="act" style="width:100%" onclick="calc()">计算</button>
-<p>转速 <span class="big" id="outS">—</span> rpm</p>
-<p>进给速度 <span class="big" id="outF">—</span> mm/min</p>
-<p class="muted">推荐线速度为参考值，按刀具厂商建议与实际工况调整。</p></div></section>
+<section class="page" id="p-calc">
+  <div class="card">
+    <h2>切削参数计算</h2>
+    <label>材料</label>
+    <select id="mat" onchange="preset()"><option value="110">不锈钢 304</option><option value="90">不锈钢 316L</option><option value="180">碳钢</option><option value="400">铝合金</option></select>
+    <div class="row"><div><label>直径 mm</label><input id="dia" type="number" value="20" oninput="calc()"></div>
+    <div><label>线速度 Vc m/min</label><input id="vc" type="number" value="110" oninput="calc()"></div></div>
+    <div class="row"><div><label>进给 mm/rev</label><input id="feed" type="number" step="0.01" value="0.08" oninput="calc()"></div>
+    <div><label>刃数（铣削）</label><input id="teeth" type="number" value="1" oninput="calc()"></div></div>
+    <button class="act" style="width:100%" onclick="calc()">计算</button>
+    <div class="result-grid">
+      <div class="result"><span>转速 rpm</span><b id="outS">—</b></div>
+      <div class="result"><span>进给速度 mm/min</span><b id="outF">—</b></div>
+    </div>
+    <p class="muted">推荐线速度为参考值，按刀具厂商建议与实际工况调整。</p>
+  </div>
+</section>
 
-<section class="page" id="p-rec"><div class="card"><h2>生产记录</h2>
-<div class="row"><input id="rDate" type="date"><input id="rProd" placeholder="产品"></div>
-<div class="row"><input id="rQty" type="number" placeholder="数量"><input id="rNote" placeholder="备注/报警"></div>
-<button class="act" style="width:100%" onclick="addRec()">添加记录</button>
-<table id="recTable"></table></div></section>
+<section class="page" id="p-rec">
+  <div class="card">
+    <h2>生产记录</h2>
+    <div class="row"><input id="rDate" type="date"><input id="rProd" placeholder="产品"></div>
+    <div class="row"><input id="rQty" type="number" placeholder="数量"><input id="rNote" placeholder="备注 / 报警"></div>
+    <button class="act" style="width:100%" onclick="addRec()">添加记录</button>
+    <div style="overflow-x:auto;margin-top:10px"><table id="recTable"></table></div>
+  </div>
+</section>
 
-<section class="page" id="p-set"><div class="card"><h2>设置与更新</h2>
-<p class="muted">当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
-<label>更新源地址（update.json 的 HTTPS 地址）</label>
-<input id="otaUrl" placeholder="https://…/update.json">
-<button class="ghost" onclick="saveOta()">保存更新源</button>
-<button class="act" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
-<p class="muted" id="otaMsg">更新源已内置，打开应用会自动检查更新；也可手动点检查更新。</p>
-<button class="ghost" onclick="rollback()">恢复内置版界面</button></div>
-<div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div></section>
+<section class="page" id="p-set">
+  <div class="card">
+    <h2>设置与更新</h2>
+    <p class="muted">当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
+    <label>更新源地址（update.json 的 HTTPS 地址）</label>
+    <input id="otaUrl" placeholder="https://…/update.json">
+    <button class="ghost" onclick="saveOta()">保存更新源</button>
+    <button class="act" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
+    <p class="muted" id="otaMsg">更新源已内置，打开应用会自动检查更新；也可手动点检查更新。</p>
+    <button class="ghost" onclick="rollback()">恢复内置版界面</button>
+  </div>
+  <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
+</section>
 </main>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="主导航"></nav>
 <script>
 const PROGS={"030-020 主轴 O3201 V2": "%\nO3201 ;\n(030-020 MAIN V2 - FANUC SWISS SZ-325F SOWIN)\n(SUS304 BAR D26 - NO ENGRAVING)\n(PART OD25.3 ID13.1 BOSS OD14.84 TOTAL T2.66 FLANGE T1.66)\n(REVISED 2026-12-23 AFTER COLLISION REVIEW)\n(Z0 = BOSS FRONT FACE ASSUMED - VERIFY ON MACHINE)\n(SAFE RETRACTS ADDED - SINGLE BLOCK FIRST RUN)\n\n(N1 BAR FEED - PHOTO)\nM093202 ;\nM8 ;\n/GOTO101 ;\nG40 G21 G18 G99 G80 ;\nG266 A26. B-0.5 M03 S1500 P1 T0101 F0.03 ;\nM61 ;\nM93 ; (BAR CHECK MACRO 9003)\nM92 ; (BAR CHANGE MACRO 9002)\nM11 ;\nG04 U1.5 ;\nM3 S30 ;\nG300 X-0.5 Z10. T0101 ;\nG150 Z14. ;\nG04 U0.5 ;\nM10 ;\nG04 U0.5 ;\nG00 Z-15. ;\nM01 ;\n\n(N2 SPOT DRILL D6 T2121 UNDERHANG - CHECK TOOL LENGTH)\nT2121 ;\nM03 S1500 ;\nG99 G97 G18 ;\nG00 X0. Y0. ;\nZ3. ;\nG01 Z-1. F0.03 ;\nG00 Z3. ;\nM01 ;\n\n(N3 DRILL D12.7 T2727 PECK - CHECK DEPTH AND BAR STICKOUT)\nT2727 ;\nM03 S1500 ;\nG99 G97 G18 ;\nG00 X0. Y0. ;\nZ3. ;\nG01 Z-2. F0.04 ;\nG00 Z3. ;\nG01 Z-4. F0.04 ;\nG00 Z3. ;\nG01 Z-5.2 F0.04 ;\nG00 Z3. ;\nM01 ;\n\n(N4 BORE ID13.1 T2525 R0.2)\n(ENTER AT X12.4 - CLEAR OF D12.7 DRILLED HOLE)\nT2525 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X12.4 ;\nZ3. ;\nG01 Z-3. F0.05 ;\nX12.2 ;\nG00 Z3. ;\nX12.934 ;\nZ0.5 ;\nG01 X13.102 Z-0.226 F0.03 ;\nZ-3. ;\nX12.2 ;\nG00 Z3. ;\nX27.1 ;\nM01 ;\n\n(N5 ROUGH STEP T0303 - BOSS FIRST THEN FLANGE)\nT0303 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X26.5 ;\nZ0.5 ;\nG01 X13.6 F0.05 ; (FACE BAR END)\nG00 Z0.5 ;\nX15.4 ;\nG01 Z-0.8 F0.05 ; (ROUGH BOSS OD)\nG01 X26.5 F0.05 ; (ROUGH FLANGE FRONT FACE)\nG00 Z0.5 ;\nX25.5 ;\nG01 Z-2.5 F0.05 ; (ROUGH FLANGE OD - STOP BEFORE CUTOFF ZONE)\nG00 X26.5 ;\nZ0.5 ;\nM01 ;\n\n(N6 FINISH STEP T0404 R0.15)\nT0404 ;\nM03 S2000 ;\nG99 G97 G18 ;\nG00 X26.5 ;\nZ0.5 ;\nG01 X13.6 F0.03 ; (FINISH FRONT FACE)\nG00 Z0.5 ;\nX14.44 ;\nG01 X14.84 Z0. F0.03 ; (BOSS FRONT CHAMFER)\nZ-1.0 ; (BOSS OD14.84)\nG01 X25.3 F0.03 ; (FLANGE FRONT FACE)\nZ-2.46 ; (FLANGE OD25.3)\nG01 X25.7 Z-2.66 F0.03 ; (BACK CHAMFER - CHECK TOOL SIDE)\nG00 X26.5 ;\nZ0.5 ;\nM05 ;\nT00 ;\nM01 ;\n\n(N101 DOCKING + CUTOFF - PHOTO)\nM511 ;\nG69.1 ;\nG18 ;\nG99 ;\nT0101 ;\nM03 S2000 ;\nG00 X70. ;\nZ19. ;\nM56 ;\nM54 ;\nM512 ;\nM513 ;\nM64 ;\nM66 ;\nM91 ; (CUTOFF MACRO 9001 T0101)\nG00 X70. ;\nM514 ;\nM55 ;\nM57 ;\nM05 ;\nM09 ;\nT00 ;\nM515 ;\nM30 ;\n%\n", "030-020 背轴 O3202 V2": "%\nO3202 ;\n(030-020 SUB V2 - FANUC SWISS SZ-325F SOWIN)\n(SUS304 - NO ENGRAVING)\n(REVISED 2026-12-23 AFTER COLLISION REVIEW)\n(CHECK GRIP POSITION AND ALL POSITIONS BEFORE CUTTING)\n\n(START - PHOTO)\nG28 W0.0 ;\nM10 ;\nM8 ;\n/GOTO101 ;\n\n(N13 SUB BORE + CHAMFER + FACE T3131 - PHOTO)\nM273 ;\nT3131 ;\nM103 S2000 ;\nG99 G97 G18 ;\nG00 X27.1 ;\nZ0.7 ;\nX12.1 ;\nZ-0.608 ;\nG01 X12.766 F0.03 ;\nX12.904 Z-0.213 ;\nG03 Z0.1 X13.6 R0.35 ;\nG01 X25.4 ;\nZ0.504 ;\nG00 X12.1 ;\nZ-0.708 ;\nG01 X12.934 F0.03 ;\nX13.102 Z-0.226 ;\nG03 Z0. X13.6 R0.25 ;\nG01 X25.6 ;\nZ0.504 ;\nG00 Z0.506 ;\nX27.1 ;\nM01 ;\n\n(N14 SUB OD + BACK FACE FINISH - PHOTO FRAGMENTS)\n(CHECK NEGATIVE X TOOL SIDE AND CHUCK CLEARANCE)\nM104 S1000 ;\nG99 G97 G18 ;\nG00 X-27.3 ;\nZ1.006 ;\nZ-0.669 ;\nX-27.298 ;\nG01 X-25.54 F0.05 ;\nX-25.284 Z-0.186 ;\nG03 Z0. X-24.8 R0.25 ;\nG01 X-10.8 ;\nZ0.902 ;\nG00 Z1. ;\nX-27.3 ;\nM01 ;\nT00 ;\nM274 ;\nG28 W0. ;\n\n(UNLOADING - PHOTO)\nM51 ;\nT6000 G0 X0.0 ;\nM117 ; (PARTS CATCHER FORWARD)\nM68 ; (OPEN - UNLOADING ONLY)\nM273 ;\nG04 X0.5 ;\nM11 ;\nG04 X1. ;\nM104 S80 ;\nM26 ;\nM69 ; (CLOSE)\nM118 ; (PARTS CATCHER BACK)\nM274 ;\nM105 ;\nT00 ;\nG28 W0. ;\nM01 ;\n\n(N101 SUB DOCKING - PHOTO - NO M68 M69 HERE)\nM511 ;\nM512 ;\nM273 ;\nT5000 ;\nG0 X0.0 ;\nG00 Z100. ;\nG98 G01 Z9. F1000. ;\nG04 X0.5 ;\nM10 ;\nM274 ;\nM513 ;\nM514 ;\nM274 ;\nG98 G1 W10. F1000. ; (FEED WAS CROPPED IN PHOTO - VERIFY)\nG28 W0. ;\nM105 ;\nM27 ;\nM515 ;\nM30 ;\n%\n", "1Q401 主轴草稿": "%\nO4382 (1Q401-C0380N MAIN DRAFT)\nM8;\n/GOTO101;\nG40 G21 G18 G99 G80;\nM93;\nM92;\n(--- N1 FACE + OD ROUGH T0202 S1500 ---)\nT0202;\nM03 S1500;\nG00 X21. Z2.;\nG01 Z0. F0.08;\nG01 X-1. F0.05;\nG00 Z2.;\nG00 X18.;\nG01 Z-28. F0.10;\nG00 X21.;\nG00 Z2.;\nG00 X16.2;\nG01 Z-28.4 F0.08;\nG00 X21.;\n(--- N2 DRILL D7.1 T9191 S1400 PECK ---)\nT9191;\nM03 S1400;\nG00 X0. Z3.;\nG01 Z-12. F0.06;\nG00 Z3.;\nG01 Z-24. F0.05;\nG00 Z3.;\nG01 Z-36. F0.04;\nG00 Z3.;\nG01 Z-44. F0.04;\nG00 Z5.;\n(--- N3 ID ROUGH T9393 S1500 ---)\nT9393;\nM03 S1500;\nG00 X7.0 Z3.;\nG01 Z-28. F0.06;\nG01 X9.6 F0.05;\nG00 Z3.;\nG00 X10.8;\nG01 Z-5.4 F0.05;\nG00 X7.0;\nG00 Z5.;\n(--- N4 OD FINISH D15.40 T0202 S2000 ---)\nT0202;\nM03 S2000;\nG00 X16.5 Z2.;\nG01 X15.4 Z0. F0.04;\nG01 Z-26.5 F0.04;\nG00 X21.;\n(--- N5 GROOVE T0303/T0505 ---)\nT0303;\nM03 S1600;\nG00 X17. Z-20.7;\nG01 X13.5 F0.03;\nG01 X17. F0.08;\nT0505;\nM03 S2000;\nG00 X17. Z-16.1;\nG01 X14.2 F0.03;\nG01 X17. F0.08;\n(--- N6 HEX MILL INDEX T1313 ROUGH / T1414 FINISH ---)\n(HEX ACROSS FLATS 17, INDEX 60 DEG x6, C-AXIS CODE PER MACHINE TABLE - VERIFY)\nT1313;\nM03 S4000;\n(ROUGH EACH FACE, THEN INDEX)\nT1414;\nM03 S3000;\n(FINISH EACH FACE, THEN INDEX)\n(--- N101 DOCKING + CUTOFF M91 ---)\nN101;\nM511;\nG18 G99;\nT0101;\nM03 S2000;\nG00 X30. Z-47.5;\nM56;\nM54;\nM512;\nM513;\nM91;\nM514;\nM55;\nM57;\nM515;\nM30;\n%\n", "1Q401 副轴草稿": "%\nO4383 (1Q401-C0380N SUB DRAFT)\nM8;\n/GOTO101;\nG40 G21 G18 G99 G80;\n(--- N13 DRILL D9.7 T31 S1400 ---)\nT3131;\nM103 S1400;\nG00 X0. Z3.;\nG01 Z-20. F0.05;\nG00 Z3.;\nG01 Z-34. F0.04;\nG00 Z5.;\n(--- N14 BORE D10.66 T38 ---)\nT3838;\nM103 S1800;\nG00 X9.8 Z3.;\nG01 Z-2. F0.04;\nG01 X10.66 F0.04;\nG00 Z5.;\n(--- N15 ID GROOVE T33 ---)\nT3333;\nM103 S1400;\nG00 X10.2 Z-3.8;\nG01 X11.4 F0.03;\nG01 X10.2 F0.08;\nG00 Z5.;\n(--- N16 OD + THREAD PREP T34 S2000 ---)\nT3434;\nM103 S2000;\nG00 X16. Z2.;\nG01 X14.2 Z0. F0.04;\nG01 Z-12. F0.04;\nG01 X12.25 Z-14. F0.04;\nG00 X20.;\n(--- N17 THREAD 9/16-18UNF-2A T35 S500 PITCH1.411 ---)\nT3535;\nM103 S500;\nG00 X16. Z3.;\nG76 P010060 Q80 R0.03;\nG76 X12.65 Z-11. P780 Q250 F1.411;\nG00 X20.;\n(--- UNLOAD M117/M68/M69/M118 ---)\nM117;\nM68;\nM11;\nG04 X1.;\nM104 S80;\nM26;\nM69;\nM118;\nM105;\n(--- N101 DOCKING ---)\nN101;\nM511;\nM512;\nT5000;\nG00 X0.;\nG00 Z100.;\nG98 G01 Z9. F1000.;\nM10;\nM513;\nM514;\nG98 G01 W10. F1000.;\nG28 W0.;\nM105;\nM515;\nM30;\n%\n"};
 const TOOLS={
@@ -90,70 +337,669 @@ sub:[["T3131","背轴镗刀","MTR 8 R0.2 L15-D8"]]},
 "1Q":{main:[["T0101","外径切断刀 2mm","MGEHR1212JX-2T12H / MGMN200-THM5118 R0.2 寿命480min S2000"],["T0202","外径车刀 55°","J-SDJCR1212K11 / GCMT11T304MV R0.4 480min S1500"],["T0303","外径切槽刀 2mm 正切","KTGFR1212K-16 / TGF32R200-ZP15 R0.15 480min S1600"],["T0505","外径切槽刀 1mm","KTGFR1212K-16 / GTCMA10FRN-X2.5 R0.1 720min S2000"],["T1313","端铣刀 φ10","X1W-0055 夹长25 480min S4000"],["T1414","端铣刀 φ10","X1W-0055 夹长25 720min S3000"],["T9191","钻头 φ7.1 合金","118° 夹长15 720min S1400"],["T9393","内径粗车刀","MGR6-B1-15L-D6-50L R0.1 720min S1500"]],
 sub:[["T31","钻头 φ9.7 内冷","118° 夹长45 720min S1400"],["T33","内径切槽车刀","MGR8-B1-10L-50L-1.0 R0.1 480min S1400"],["T34","外径车刀 35°","S25K-SVUBL11 R0.2 720min S2000"],["T35","外径螺纹刀 60°","S25K-KTTXL16 R0.16 720min S500"],["T38","小镗刀 D7 刀杆","0.2 小镗刀粒"],["T??","内径车刀 一体式","R0.2 480min S1800 刀号待确认"]]}};
 let prod="030";
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const store={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const $=id=>document.getElementById(id);
+const ICONS={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>',
+  tools:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg>',
+  prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg>',
+  sim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+  rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg>',
+  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'
+};
 const pages=[["home","首页"],["tools","刀具"],["prog","程序"],["sim","模拟"],["calc","计算"],["rec","记录"],["set","设置"]];
-document.getElementById('nav').innerHTML=pages.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')">${p[1]}</button>`).join('');
-function go(id){document.querySelectorAll('.page').forEach(e=>e.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);if(id==='sim')drawSim();}
-function toolEdits(){return store.get('toolEdits',{})}
-function renderTools(){const ed=toolEdits();
-for(const side of['main','sub']){document.getElementById(side==='main'?'toolsMain':'toolsSub').innerHTML=
-TOOLS[prod][side].map((t,i)=>{const key=prod+side+i;const spec=ed[key]||t[2];
-return `<div class="tool"><div class="badge">${t[0].replace('T','')}</div><div><b>${t[0]} ${t[1]}</b><div class="muted">${spec}</div></div>
-<button class="ghost" onclick="editTool('${key}')">编辑</button></div>`}).join('')}}
-function editTool(key){const ed=toolEdits();const cur=ed[key]||'';const v=prompt('规格（刀杆/刀片/R角/寿命/转速）',cur);
-if(v!==null){ed[key]=v;store.set('toolEdits',ed);renderTools();}}
-function setProd(p,btn){prod=p;document.querySelectorAll('#prodSeg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTools();}
-const progSel=document.getElementById('progSel');
-progSel.innerHTML=Object.keys(PROGS).map(k=>`<option>${k}</option>`).join('');
-function loadProg(){const k=progSel.value;document.getElementById('progText').value=store.get('prog:'+k,PROGS[k]);}
-function saveProg(){store.set('prog:'+progSel.value,document.getElementById('progText').value);document.getElementById('progMsg').textContent='已保存到本机';}
-function copyProg(){const t=document.getElementById('progText');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);
-document.getElementById('progMsg').textContent='已复制，可粘贴到机床（先核对）';}
-function preset(){document.getElementById('vc').value=document.getElementById('mat').value;calc();}
-function calc(){const d=+dia.value,vc=+document.getElementById('vc').value,f=+feed.value,z=+teeth.value;
-const s=d>0?Math.round(vc*1000/(Math.PI*d)):0;outS.textContent=s;outF.textContent=Math.round(s*f*z);}
-function renderRec(){const r=store.get('records',[]);
-recTable.innerHTML='<tr><th>日期</th><th>产品</th><th>数量</th><th>备注</th><th></th></tr>'+
-r.map((x,i)=>`<tr><td>${x.d}</td><td>${x.p}</td><td>${x.q}</td><td>${x.n}</td><td><button class="ghost" onclick="delRec(${i})">删</button></td></tr>`).join('');}
-function addRec(){const r=store.get('records',[]);r.unshift({d:rDate.value,p:rProd.value,q:rQty.value,n:rNote.value});store.set('records',r);renderRec();}
-function delRec(i){const r=store.get('records',[]);r.splice(i,1);store.set('records',r);renderRec();}
-/* 模拟 */
-const STEPS=[
-["送料","M93/M92 送料",1500,"—",0,"—"],["点钻 T2121","背轴镗孔 T3131",1500,"F0.04",2000,"F0.03"],
-["钻孔 T2727 φ12.7","背轴精车",1500,"F0.04",1000,"F0.03"],["镗孔 T2525 φ13.1","背轴落料 M117/M68",2000,"F0.03",80,"—"],
-["粗车 T0303","背轴等待对接",2000,"F0.05",0,"—"],["精车 T0404 φ25.3","背轴等待对接",2000,"F0.03",0,"—"],
-["对接同步 M56/M54","背轴夹持",2000,"—",2000,"F1000 mm/min"],["M91 切断","背轴带走工件",2000,"F0.03",2000,"—"]];
-let simI=0,playing=false,timer=null;
-function drawSim(){const c=document.getElementById('cv'),x=c.getContext('2d');x.clearRect(0,0,700,360);
-x.fillStyle='#e8eef5';x.fillRect(0,300,700,60);
-const act=(n)=>STEPS[simI][0].includes(n)||STEPS[simI][1].includes(n);
-function box(bx,by,bw,bh,col,label){x.fillStyle=col;x.fillRect(bx,by,bw,bh);x.fillStyle='#1c2733';x.font='13px sans-serif';x.fillText(label,bx+4,by-6);}
-box(40,150,90,110,'#90a4ae','主轴');box(560,150,100,110,'#90a4ae','背轴');
-x.fillStyle='#546e7a';x.fillRect(130,195,150,16);x.fillRect(430,195,130,16);
-x.font='bold 13px sans-serif';
-for(let i=0;i<6;i++){x.fillStyle=i===2&&simI>=4?'#ffb300':'#1565c0';x.beginPath();x.arc(300-i*34,120,15,0,7);x.fill();x.fillStyle='#fff';x.fillText(String(i+1),296-i*34,125);}
-for(let i=0;i<6;i++){x.fillStyle='#1565c0';x.beginPath();x.arc(300-i*34,70,15,0,7);x.fill();x.fillStyle='#fff';x.fillText(String(11+i),290-i*34,75);}
-box(60,270,110,50,'#37474f','下挂21-27');box(380,120,60,120,'#78909c','背轴刀31-35');box(470,275,120,45,'#b0bec5','接料盒');
-x.fillStyle='#1c2733';x.font='14px sans-serif';x.fillText('排刀1-6',250,100);x.fillText('动力头11-16',230,45);
-const s=STEPS[simI];simStep.textContent=`主轴：${s[0]}　|　背轴：${s[1]}`;
-simS1.textContent='S'+s[2];simF1.textContent=s[3];simS2.textContent='S'+s[4];simF2.textContent=s[5];}
-function stepSim(d){simI=(simI+d+STEPS.length)%STEPS.length;drawSim();}
-function togglePlay(){playing=!playing;playBtn.textContent=playing?'⏸ 暂停':'▶ 播放';
-clearInterval(timer);if(playing)timer=setInterval(()=>stepSim(1),1600/+document.getElementById('speed').value);}
-/* OTA */
-const DEFAULT_OTA_URL='https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json';
-function bridge(){return window.AndroidBridge||null}
-function initSet(){const b=bridge();ver.textContent=b?b.getVersion():'网页预览';
-otaUrl.value=store.get('otaUrl','')||DEFAULT_OTA_URL;store.set('otaUrl',otaUrl.value);
-lastCheck.textContent=store.get('lastCheck','从未');
-if(b&&otaUrl.value)setTimeout(checkUpdate,1500);}
-function saveOta(){store.set('otaUrl',otaUrl.value.trim());otaMsg.textContent='更新源已保存';}
-function checkUpdate(){const url=otaUrl.value.trim();const b=bridge();
-if(!url){otaMsg.textContent='未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。';return;}
-if(!b){otaMsg.textContent='网页预览无法执行更新，请在安卓应用内操作。';return;}
-otaMsg.textContent='正在检查更新…';b.checkUpdate(url);}
-window.onOtaResult=function(msg){otaMsg.textContent=msg;const t=new Date().toLocaleString();store.set('lastCheck',t);lastCheck.textContent=t;};
-function rollback(){const b=bridge();if(b)b.rollbackHtml();else otaMsg.textContent='网页预览无内置版概念。';}
-renderTools();loadProg();renderRec();calc();drawSim();initSet();go('home');
-</script></body></html>
+let currentPage="home";
+$("nav").innerHTML=pages.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')" aria-label="${p[1]}">${ICONS[p[0]]}<span>${p[1]}</span></button>`).join("");
+function go(id){
+  currentPage=id;
+  document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id==="p-"+id));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===id));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(id==="sim"){resizeSim();startSimLoop();}else{stopSimLoop();}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toolEdits(){return store.get("toolEdits",{});}
+function toolGroup(t,side){
+  const n=parseInt(String(t[0]).replace(/\D/g,""),10);
+  if(side==="sub")return "背轴固定刀位";
+  if(n>=11&&n<=16)return "动力头";
+  if(n>=21&&n<=27)return "下挂";
+  if(n>=90)return "特殊刀位";
+  return "排刀";
+}
+function renderTools(){
+  const ed=toolEdits();
+  for(const side of["main","sub"]){
+    $(side==="main"?"toolsMain":"toolsSub").innerHTML=TOOLS[prod][side].map((t,i)=>{
+      const key=prod+side+i;
+      const spec=ed[key]||t[2];
+      return `<div class="tool"><div class="badge ${side==="sub"?"sub":""}">${escapeHtml(t[0].replace("T",""))}</div>
+        <div class="tool-main"><b>${escapeHtml(t[0])} ${escapeHtml(t[1])}</b>
+        <div class="muted">${escapeHtml(toolGroup(t,side))} · ${escapeHtml(spec)}</div></div>
+        <button class="ghost" onclick="editTool('${key}')">编辑</button></div>`;
+    }).join("");
+  }
+}
+function editTool(key){
+  const ed=toolEdits();
+  const v=prompt("规格（刀杆 / 刀片 / R角 / 寿命 / 转速）",ed[key]||"");
+  if(v!==null){ed[key]=v;store.set("toolEdits",ed);renderTools();}
+}
+function setProd(p,btn){
+  prod=p;
+  document.querySelectorAll("#prodSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  renderTools();
+}
+const progSel=$("progSel");
+progSel.innerHTML=Object.keys(PROGS).map(k=>`<option>${escapeHtml(k)}</option>`).join("");
+function loadProg(){
+  const k=progSel.value;
+  $("progText").value=store.get("prog:"+k,PROGS[k]);
+  $("progMsg").textContent="";
+}
+function saveProg(){
+  store.set("prog:"+progSel.value,$("progText").value);
+  $("progMsg").textContent="已保存到本机";
+}
+function copyProg(){
+  const t=$("progText");t.focus();t.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t.value).then(()=>{$("progMsg").textContent="已复制，可粘贴到机床（先核对）";})
+      .catch(()=>{$("progMsg").textContent="已选中程序，请手动复制（先核对）";});
+  }else{
+    try{document.execCommand("copy");$("progMsg").textContent="已复制，可粘贴到机床（先核对）";}
+    catch(e){$("progMsg").textContent="已选中程序，请手动复制（先核对）";}
+  }
+}
+function preset(){$("vc").value=$("mat").value;calc();}
+function calc(){
+  const d=+$("dia").value,vc=+$("vc").value,f=+$("feed").value,z=+$("teeth").value;
+  const s=d>0?Math.round(vc*1000/(Math.PI*d)):0;
+  $("outS").textContent=s;
+  $("outF").textContent=Math.round(s*f*z);
+}
+function renderRec(){
+  const r=store.get("records",[]);
+  $("recTable").innerHTML="<tr><th>日期</th><th>产品</th><th>数量</th><th>备注</th><th></th></tr>"+
+    (r.length?r.map((x,i)=>`<tr><td>${escapeHtml(x.d||"")}</td><td>${escapeHtml(x.p||"")}</td><td>${escapeHtml(x.q||"")}</td><td>${escapeHtml(x.n||"")}</td><td><button class="ghost" onclick="delRec(${i})">删</button></td></tr>`).join("")
+      :'<tr><td colspan="5" class="muted">暂无记录</td></tr>');
+}
+function addRec(){
+  const r=store.get("records",[]);
+  r.unshift({d:$("rDate").value,p:$("rProd").value,q:$("rQty").value,n:$("rNote").value});
+  store.set("records",r);renderRec();
+}
+function delRec(i){
+  const r=store.get("records",[]);r.splice(i,1);store.set("records",r);renderRec();
+}
+
+/* ===== 双通道模拟：3D / 2D 共用同一时间线 ===== */
+const SIM_STEPS=[
+  {name:"送料定位",main:{op:"主轴送料 M93 / M92",tool:"T0101",s:1500,f:"—",station:1,text:"主轴夹头 Z1 前后定位，棒料直接伸出，无导套。"},
+   sub:{op:"上一件背轴镗孔",tool:"T3131",s:2000,f:"F0.03",station:31,text:"背轴夹上一件，移动到固定刀位 31 同步加工。"}},
+  {name:"点钻",main:{op:"点钻 φ6",tool:"T2121",s:1500,f:"F0.03",station:21,text:"下挂由左前景初始位按 X1 / Y1 移到主轴端面。"},
+   sub:{op:"上一件背轴精车",tool:"T32 示意",s:1000,f:"F0.03",station:32,text:"背轴继续加工上一件外圆与端面。"}},
+  {name:"钻孔",main:{op:"钻孔 φ12.7",tool:"T2727",s:1500,f:"F0.04",station:27,text:"下挂钻头对准主轴中心，分段进给。"},
+   sub:{op:"上一件落料",tool:"M117 / M68",s:80,f:"—",station:0,text:"接料盒向前、打开，背轴松夹落料后关闭回退；主轴不停。"}},
+  {name:"镗孔",main:{op:"镗孔 φ13.1",tool:"T2525",s:2000,f:"F0.03",station:25,text:"下挂镗刀精修内孔，退刀先收径向再退轴向。"},
+   sub:{op:"背轴回等待位",tool:"—",s:0,f:"—",station:0,text:"背轴空夹头回到等待位置，准备对接。"}},
+  {name:"粗车",main:{op:"粗车台阶",tool:"T0303",s:2000,f:"F0.05",station:3,text:"排刀先粗车凸台，再粗车法兰外圆。"},
+   sub:{op:"背轴等待同步",tool:"—",s:0,f:"—",station:0,text:"背轴等待主轴完成当前件。"}},
+  {name:"精车",main:{op:"精车 φ25.3 / φ14.84",tool:"T0404",s:2000,f:"F0.03",station:4,text:"排刀精车端面、凸台、法兰与倒角。"},
+   sub:{op:"背轴等待同步",tool:"—",s:0,f:"—",station:0,text:"背轴保持等待，不参与主轴切削。"}},
+  {name:"对接同步",main:{op:"主背轴同步 M56 / M54",tool:"T0101",s:2000,f:"—",station:1,text:"主轴保持转速与相位同步，等待背轴夹持。"},
+   sub:{op:"背轴靠拢夹持",tool:"—",s:2000,f:"F1000 mm/min",station:0,text:"背轴沿 Z2 靠拢并夹住工件，固定刀位不移动。"}},
+  {name:"切断",main:{op:"M91 切断",tool:"T0101",s:2000,f:"F0.03",station:1,text:"一号切断刀完成切断，主轴随后准备下一件。"},
+   sub:{op:"同步夹持工件",tool:"—",s:2000,f:"—",station:0,text:"背轴同步夹持，切断后带走工件。"}},
+  {name:"下一循环",main:{op:"主轴下一件送料",tool:"T0101",s:1500,f:"—",station:1,text:"主轴立即开始下一件，不等待背轴加工结束。"},
+   sub:{op:"带件回背轴刀位",tool:"T3131",s:2000,f:"F0.03",station:31,text:"背轴带工件回到固定刀位区，开始背轴加工。"}}
+];
+let simProgress=0,simPlaying=false,simSpeed=1,simMode="3d",simLastTs=0,simRaf=0,simLastStep=-1;
+const simCamera={yaw:-0.48,pitch:0.34,dist:11.2,tx:0,ty:0.15,tz:0};
+const SIM_VIEWS={
+  real:{yaw:-0.48,pitch:0.34,dist:11.2,tx:0,ty:0.15,tz:0},
+  front:{yaw:0,pitch:0.08,dist:12,tx:0,ty:0.1,tz:0},
+  iso:{yaw:-0.72,pitch:0.62,dist:11.6,tx:0,ty:0,tz:0},
+  main:{yaw:0.62,pitch:0.28,dist:9,tx:-2.1,ty:0.25,tz:0},
+  sub:{yaw:-0.95,pitch:0.3,dist:9,tx:2.1,ty:0.1,tz:0}
+};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function simState(){
+  const max=SIM_STEPS.length-1;
+  const p=clamp(simProgress,0,max);
+  const step=Math.min(max,Math.floor(p));
+  const phase=step>=max?1:p-step;
+  return {p,step,phase,data:SIM_STEPS[step]};
+}
+function updatePlayBtn(){
+  $("playBtn").innerHTML=simPlaying
+    ?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>暂停</span>'
+    :'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg><span>播放</span>';
+}
+function updateSimUI(force){
+  const st=simState(),d=st.data;
+  const slider=$("simProgress");
+  slider.value=Math.round(st.p*100);
+  slider.style.setProperty("--fill",(st.p/(SIM_STEPS.length-1)*100)+"%");
+  if(force||st.step!==simLastStep){
+    simLastStep=st.step;
+    $("simStepName").textContent=d.name;
+    $("simStepCount").textContent=(st.step+1)+" / "+SIM_STEPS.length;
+    $("hudMainOp").textContent=d.main.op;
+    $("hudSubOp").textContent=d.sub.op;
+    $("hudMainSf").innerHTML=`${d.main.tool} · <b>S${d.main.s}</b> ${d.main.f}`;
+    $("hudSubSf").innerHTML=`${d.sub.tool} · <b>S${d.sub.s}</b> ${d.sub.f}`;
+    $("chanMainTitle").textContent=d.main.op;
+    $("chanMainText").textContent=d.main.text;
+    $("chanSubTitle").textContent=d.sub.op;
+    $("chanSubText").textContent=d.sub.text;
+  }
+}
+function setSimProgress(v){
+  simProgress=clamp(v,0,SIM_STEPS.length-1);
+  updateSimUI(false);
+  drawSimFrame(performance.now());
+}
+function togglePlay(){
+  simPlaying=!simPlaying;
+  simLastTs=0;
+  updatePlayBtn();
+  startSimLoop();
+}
+function stepSim(dir){
+  simPlaying=false;updatePlayBtn();
+  const cur=Math.round(simProgress);
+  setSimProgress(clamp(cur+dir,0,SIM_STEPS.length-1));
+}
+function replaySim(){
+  simProgress=0;simPlaying=true;simLastTs=0;updatePlayBtn();updateSimUI(true);startSimLoop();
+}
+function setSpeed(v,btn){
+  simSpeed=v;
+  document.querySelectorAll("#speedSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+}
+function setSimMode(mode,btn){
+  simMode=mode;
+  document.querySelectorAll("#simModeSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  $("cv3d").hidden=mode!=="3d";
+  $("cv2d").hidden=mode!=="2d";
+  $("viewBar").style.display=mode==="3d"?"flex":"none";
+  $("viewHint").textContent=mode==="3d"?"拖动旋转 · 双指缩放":"2D 剖面 · 与 3D 共用进度";
+  resizeSim();drawSimFrame(performance.now());
+}
+function setView(name,btn){
+  const v=SIM_VIEWS[name];if(!v)return;
+  Object.assign(simCamera,v);
+  document.querySelectorAll("#viewBar button").forEach(b=>b.classList.toggle("on",b===btn));
+  drawSimFrame(performance.now());
+}
+$("simProgress").addEventListener("input",e=>{
+  simPlaying=false;updatePlayBtn();
+  setSimProgress(+e.target.value/100);
+});
+function resizeCanvas(c){
+  const r=c.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,1.75);
+  const w=Math.max(320,Math.round(r.width*dpr));
+  const h=Math.max(300,Math.round(r.height*dpr));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  return {w,h,dpr};
+}
+function resizeSim(){
+  if(currentPage!=="sim")return;
+  resizeCanvas(simMode==="3d"?$("cv3d"):$("cv2d"));
+}
+window.addEventListener("resize",()=>{resizeSim();drawSimFrame(performance.now());});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){stopSimLoop();}
+  else if(currentPage==="sim"){simLastTs=0;startSimLoop();}
+});
+function startSimLoop(){
+  if(simRaf||currentPage!=="sim")return;
+  const tick=ts=>{
+    simRaf=0;
+    if(currentPage!=="sim"||document.hidden)return;
+    if(simPlaying){
+      if(simLastTs){
+        simProgress+=(ts-simLastTs)/2400*simSpeed;
+        if(simProgress>=SIM_STEPS.length-1)simProgress=0;
+        updateSimUI(false);
+      }
+      simLastTs=ts;
+    }else{
+      simLastTs=0;
+    }
+    drawSimFrame(ts);
+    simRaf=requestAnimationFrame(tick);
+  };
+  simRaf=requestAnimationFrame(tick);
+}
+function stopSimLoop(){
+  if(simRaf)cancelAnimationFrame(simRaf);
+  simRaf=0;simLastTs=0;
+}
+function drawSimFrame(ts){
+  if(currentPage!=="sim")return;
+  if(simMode==="3d")draw3D(ts||performance.now());
+  else draw2D(ts||performance.now());
+}
+
+/* ===== 离线内嵌 3D 渲染器（Canvas 投影，无外部库） ===== */
+function shade(hex,f){
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
+  return `rgb(${r},${g},${b})`;
+}
+function rotatePoint(p){
+  const x=p[0]-simCamera.tx,y=p[1]-simCamera.ty,z=p[2]-simCamera.tz;
+  const cy=Math.cos(simCamera.yaw),sy=Math.sin(simCamera.yaw);
+  const cp=Math.cos(simCamera.pitch),sp=Math.sin(simCamera.pitch);
+  const x1=x*cy-z*sy;
+  const z1=x*sy+z*cy;
+  const y2=y*cp-z1*sp;
+  const z2=y*sp+z1*cp;
+  return [x1,y2,z2];
+}
+function makeProjector(w,h){
+  const scale=Math.min(w,h)*1.08;
+  return p=>{
+    const r=rotatePoint(p);
+    const denom=Math.max(4,simCamera.dist-r[2]);
+    const s=scale/denom;
+    return {x:w/2+r[0]*s,y:h*0.56-r[1]*s,z:r[2],s};
+  };
+}
+function draw3D(now){
+  const c=$("cv3d"),ctx=c.getContext("2d");
+  const {w,h}=resizeCanvas(c);
+  const project=makeProjector(w,h);
+  const st=simState(),step=st.step,phase=st.phase,data=st.data;
+  const next=Math.min(SIM_STEPS.length-1,step+1);
+  const mix=(arr)=>lerp(arr[step],arr[next],smooth(phase));
+  const underAmt=mix([0,1,1,1,0,0,0,0,0]);
+  const backOff=mix([0,0,0,0,0,0,-2.32,-2.32,0]);
+  const catcherAmt=mix([0,0,1,0,0,0,0,0,0]);
+  const feedPulse=(step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0;
+  const mainX=-3.28+feedPulse;
+  const barEnd=-0.82+feedPulse;
+  const activeMain=data.main.station,activeSub=data.sub.station;
+  const faces=[],lines=[],labels=[],discs=[];
+  function face(pts,color,alpha){
+    const pp=pts.map(project);
+    faces.push({pp,color,alpha:alpha===undefined?1:alpha,z:pp.reduce((a,p)=>a+p.z,0)/pp.length});
+  }
+  function box(cx,cy,cz,sx,sy,sz,color,alpha){
+    const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+    face([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],shade(color,1.02),alpha);
+    face([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],shade(color,.72),alpha);
+    face([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],shade(color,1.14),alpha);
+    face([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],shade(color,.58),alpha);
+    face([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],shade(color,.86),alpha);
+    face([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],shade(color,.94),alpha);
+  }
+  function cyl(cx,cy,cz,r,len,axis,color,seg){
+    seg=seg||20;
+    const ring=[];
+    for(let i=0;i<seg;i++){
+      const a=i/seg*Math.PI*2,ca=Math.cos(a)*r,sa=Math.sin(a)*r;
+      let a0,a1;
+      if(axis==="x"){a0=[cx-len/2,cy+ca,cz+sa];a1=[cx+len/2,cy+ca,cz+sa];}
+      else if(axis==="y"){a0=[cx+ca,cy-len/2,cz+sa];a1=[cx+ca,cy+len/2,cz+sa];}
+      else{a0=[cx+ca,cy+sa,cz-len/2];a1=[cx+ca,cy+sa,cz+len/2];}
+      ring.push([a0,a1,a]);
+    }
+    for(let i=0;i<seg;i++){
+      const a=ring[i],b=ring[(i+1)%seg];
+      const light=.78+.34*Math.max(0,Math.cos(a[2]-.7));
+      face([a[0],b[0],b[1],a[1]],shade(color,light));
+    }
+    face(ring.map(v=>v[0]),shade(color,.9));
+    face(ring.map(v=>v[1]).reverse(),shade(color,1.05));
+  }
+  function line(pts,color,width,alpha){
+    const pp=pts.map(project);
+    lines.push({pp,color,width:width||2,alpha:alpha===undefined?1:alpha,z:pp.reduce((a,p)=>a+p.z,0)/pp.length});
+  }
+  function label(p,text,align){
+    const pp=project(p);labels.push({x:pp.x,y:pp.y,z:pp.z,text,align:align||"center"});
+  }
+  function disc(p,r,text,active,sub){
+    const pp=project(p);
+    discs.push({x:pp.x,y:pp.y,z:pp.z,r:Math.max(17,r*pp.s),text,active,sub});
+  }
+  /* 机内背景与床身 */
+  box(0,0.25,-2.05,10.8,5.7,0.18,"#d7e5f1");
+  box(-5.15,0.1,-0.55,0.18,5.2,3.2,"#c8d9e8");
+  box(5.15,0.1,-0.55,0.18,5.2,3.2,"#c8d9e8");
+  box(0,-2.18,0.25,10.6,0.34,3.7,"#9fb4c6");
+  for(let i=0;i<13;i++){
+    box(-4.8+i*0.8,-1.98,0.55,0.42,0.08,2.9,i%2?"#c7d5e2":"#e3edf6");
+  }
+  box(0,3.05,-1.25,10.6,0.28,1.5,"#b9cbdc");
+  /* 主轴与棒料（无导套） */
+  box(-4.15,0,-0.15,1.75,2.25,1.85,"#8fa8bc");
+  box(-4.15,0.72,0.82,1.45,0.55,0.08,"#dbe7f2");
+  cyl(mainX,0,0,0.72,0.34,"x","#263746",28);
+  cyl(mainX+0.28,0,0,0.48,0.34,"x","#465d70",24);
+  cyl((mainX+0.45+barEnd)/2,0,0,0.31,Math.max(.4,barEnd-mainX-0.45),"x","#b9c9d6",24);
+  const profileR=step<4?0.31:(step===4?0.42:0.47);
+  cyl(barEnd-0.28,0,0,profileR,0.56,"x","#d4e2ee",26);
+  if(step>=4)cyl(barEnd-0.72,0,0,0.30,0.34,"x","#c3d4e3",22);
+  if(step>=1)cyl(barEnd+0.012,0,0,0.17,0.025,"x","#33475a",20);
+  const rot=now*0.006*(data.main.s/1000);
+  line([[mainX+0.47,Math.cos(rot)*0.34,Math.sin(rot)*0.34],[barEnd,Math.cos(rot)*0.31,Math.sin(rot)*0.31]],"#ffffff",2,.55);
+  label([-4.15,1.42,0.75],"主轴 Z1");
+  label([-1.75,-0.72,0.55],"无导套 · 夹头夹料");
+  /* 排刀 1-6：1 号最右 */
+  box(-2.62,1.72,-0.18,3.25,0.34,0.72,"#718da3");
+  for(let i=0;i<6;i++){
+    const n=i+1,x=-1.48-i*0.46,active=activeMain===n;
+    const drop=active?0.42+Math.sin(phase*Math.PI)*0.12:0;
+    box(x,1.28-drop,-0.05,0.34,0.72,0.46,active?"#f5a400":"#546f86");
+    box(x,0.82-drop,0.02,0.16,0.42,0.18,active?"#ffd166":"#d7e3ee");
+    disc([x,1.72,0.24],0.19,String(n),active,false);
+  }
+  label([-2.62,2.18,0.25],"排刀 1–6");
+  /* 动力头 11-16：11 号靠排刀一侧 */
+  box(-2.62,2.78,-0.42,3.25,0.3,0.62,"#829db2");
+  for(let i=0;i<6;i++){
+    const n=11+i,x=-1.48-i*0.46,active=activeMain===n;
+    box(x,2.43,-0.35,0.36,0.48,0.5,active?"#f5a400":"#647f96");
+    cyl(x,2.02,-0.28,0.075,0.48,"y",active?"#ffd166":"#cbd9e6",12);
+    disc([x,2.78,-0.05],0.19,String(n),active,false);
+  }
+  label([-2.62,3.22,0],"动力头 11–16");
+  /* 下挂 21-27：左前景初始位，X1/Y1 移动 */
+  const ux=lerp(-3.15,-1.72,underAmt);
+  const uy=lerp(-1.42,-0.18,underAmt);
+  const uz=lerp(1.72,0.72,underAmt);
+  box(ux,uy,uz,1.05,1.28,0.62,"#3d5266");
+  box(ux,uy+0.72,uz,1.18,0.18,0.72,"#5d768c");
+  const underPos={21:[.28,.42],22:[.28,0],23:[.28,-.42],24:[-.28,.58],25:[-.28,.2],26:[-.28,-.2],27:[-.28,-.58]};
+  for(let n=21;n<=27;n++){
+    const off=underPos[n],active=activeMain===n;
+    const tx=ux+off[0],ty=uy+off[1];
+    const reach=active?0.72+Math.sin(phase*Math.PI*2)*0.08:0.38;
+    cyl(tx+reach/2,ty,uz-0.12,active?0.075:0.055,reach,"x",active?"#ffd166":"#d7e3ee",12);
+    disc([tx,ty,uz+0.34],0.17,String(n),active,false);
+  }
+  label([ux,uy-0.92,uz+0.25],"下挂 21–27 · X1/Y1");
+  /* 背轴固定刀位 31-35 */
+  box(0.82,0.05,-0.42,0.58,2.55,0.66,"#718da3");
+  for(let i=0;i<5;i++){
+    const n=31+i,y=0.92-i*0.46,active=activeSub===n;
+    box(0.48,y,-0.18,0.48,0.3,0.42,active?"#f5a400":"#546f86");
+    box(0.16,y,-0.08,0.28,0.13,0.16,active?"#ffd166":"#d7e3ee");
+    disc([0.82,y,0.02],0.18,String(n),active,true);
+  }
+  label([0.82,1.62,0.1],"背轴固定刀 31–35");
+  /* 背轴：最右、夹头朝左，Z2/X2 移动 */
+  const subY=(step===1||step===8)?Math.sin(phase*Math.PI)*0.12:0;
+  const subCx=3.72+backOff,subChuckX=2.62+backOff;
+  box(subCx+0.55,-1.12,-0.25,2.0,0.34,1.25,"#829db2");
+  cyl(subCx,subY,-0.15,0.92,1.95,"x","#8fa8bc",30);
+  cyl(subCx-0.72,subY,-0.15,0.72,0.42,"x","#647f96",26);
+  cyl(subChuckX,subY,-0.08,0.52,0.42,"x","#263746",26);
+  cyl(subChuckX-0.28,subY,-0.08,0.36,0.24,"x","#465d70",22);
+  const subVisible=step<=1||(step===2&&phase<0.55)||step>=7;
+  if(subVisible){
+    cyl(subChuckX-0.72,subY,-0.08,0.43,0.72,"x","#d4e2ee",24);
+    cyl(subChuckX-1.12,subY,-0.08,0.2,0.16,"x","#33475a",18);
+  }
+  const rot2=-now*0.006*(data.sub.s/1000);
+  line([[subChuckX-0.42,subY+Math.cos(rot2)*0.36,-0.08+Math.sin(rot2)*0.36],
+        [subChuckX-0.05,subY+Math.cos(rot2)*0.36,-0.08+Math.sin(rot2)*0.36]],"#ffffff",2,.5);
+  label([3.72,1.32,0.35],"背轴 Z2 / X2");
+  /* 接料盒：中心偏右前景 */
+  const catchY=-1.58+catcherAmt*0.22,catchZ=1.48-catcherAmt*0.28;
+  box(1.62,catchY,catchZ,1.45,0.62,0.92,"#c3d2df");
+  box(1.62,catchY+0.36,catchZ,1.52,0.12,0.98,catcherAmt>0.4?"#f5c04e":"#e2ecf5");
+  if(step===2&&phase>0.35&&phase<0.8){
+    cyl(1.62,lerp(0.1,-1.05,smooth((phase-.35)/.45)),0.75,0.28,0.22,"x","#d4e2ee",20);
+  }
+  label([1.62,-2.18,1.65],"接料盒");
+  /* 冷却管与喷嘴 */
+  cyl(0.3,2.25,-1.05,0.09,6.8,"x","#eef6fc",14);
+  line([[-2.2,2.25,-1.0],[-1.75,1.35,-0.45],[-1.25,0.55,0.05]],"#eef6fc",5,.95);
+  line([[0.65,2.25,-1.0],[0.75,1.45,-0.55],[0.45,0.75,-0.15]],"#eef6fc",5,.95);
+  line([[2.8,2.25,-1.0],[2.75,1.35,-0.55],[2.45,0.65,-0.1]],"#eef6fc",5,.95);
+  const cutting=(data.main.f!=="—"&&data.main.s>0)||(data.sub.f!=="—"&&data.sub.s>0);
+  if(cutting){
+    const targets=[];
+    if(data.main.f!=="—")targets.push([barEnd-0.15,0.22,0.22]);
+    if(data.sub.f!=="—"&&step!==6)targets.push([subChuckX-0.75,subY+0.25,0.12]);
+    targets.forEach((t,ti)=>{
+      const src=ti===0?[-1.25,0.62,0.12]:[0.48,0.82,0.05];
+      for(let i=0;i<16;i++){
+        const seed=(i*37+Math.floor(now/90)*13+ti*101)%100/100;
+        const a=seed*Math.PI*2,r=0.08+seed*0.22;
+        const px=lerp(src[0],t[0],seed),py=lerp(src[1],t[1],seed)+Math.sin(a)*r*0.35,pz=lerp(src[2],t[2],seed)+Math.cos(a)*r;
+        line([[px,py,pz],[px+0.035,py-0.05,pz]],"#63c7e8",2,.55);
+      }
+      for(let i=0;i<10;i++){
+        const seed=(i*53+Math.floor(now/120)*17)%100/100;
+        const px=t[0]+(seed-.5)*.55,py=t[1]+seed*.38,pz=t[2]+((i%3)-1)*.14;
+        line([[px,py,pz],[px+.045,py+.035,pz]],"#f5a400",2,.8);
+      }
+    });
+  }
+  /* 绘制 */
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,"#f8fcff");bg.addColorStop(.58,"#eaf2f9");bg.addColorStop(1,"#dce9f4");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  faces.sort((a,b)=>a.z-b.z);
+  for(const f of faces){
+    ctx.beginPath();
+    f.pp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath();
+    ctx.globalAlpha=f.alpha;ctx.fillStyle=f.color;ctx.fill();
+    ctx.globalAlpha=Math.min(1,f.alpha);ctx.strokeStyle="rgba(52,79,105,.16)";ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  lines.sort((a,b)=>a.z-b.z);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  for(const l of lines){
+    ctx.beginPath();
+    l.pp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.globalAlpha=l.alpha;ctx.strokeStyle=l.color;ctx.lineWidth=l.width*Math.min(w,h)/520;ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  discs.sort((a,b)=>a.z-b.z);
+  const fontScale=clamp(Math.min(w,h)/430,.78,1.25);
+  for(const d of discs){
+    ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+    ctx.fillStyle=d.active?"#f5a400":(d.sub?"#15936b":"#1769c2");ctx.fill();
+    ctx.lineWidth=d.active?3:1.5;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font=`800 ${Math.max(9,d.r*.82)}px sans-serif`;
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(d.text,d.x,d.y+0.5);
+  }
+  labels.sort((a,b)=>a.z-b.z);
+  ctx.font=`700 ${15*fontScale}px sans-serif`;ctx.textBaseline="middle";
+  for(const l of labels){
+    const tw=ctx.measureText(l.text).width+14;
+    const x=l.align==="left"?l.x:l.x-tw/2;
+    ctx.fillStyle="rgba(255,255,255,.86)";
+    ctx.strokeStyle="rgba(120,150,180,.35)";
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,l.y-11*fontScale,tw,22*fontScale,11*fontScale);
+    else ctx.rect(x,l.y-11*fontScale,tw,22*fontScale);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle="#31506f";ctx.textAlign="center";ctx.fillText(l.text,x+tw/2,l.y+0.5);
+  }
+}
+
+/* ===== 2D 剖面：与 3D 共用进度 ===== */
+function draw2D(now){
+  const c=$("cv2d"),ctx=c.getContext("2d");
+  const {w,h}=resizeCanvas(c);
+  const st=simState(),step=st.step,phase=st.phase,data=st.data;
+  const next=Math.min(SIM_STEPS.length-1,step+1);
+  const mix=arr=>lerp(arr[step],arr[next],smooth(phase));
+  const underAmt=mix([0,1,1,1,0,0,0,0,0]);
+  const backOff=mix([0,0,0,0,0,0,-1, -1,0]);
+  const catcherAmt=mix([0,0,1,0,0,0,0,0,0]);
+  const unit=Math.min(w/1000,h/620),sx=unit,sy=unit;
+  const ox=(w-1000*unit)/2,oy=(h-620*unit)/2+18*unit;
+  const X=v=>ox+v*sx,Y=v=>oy+v*sy;
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,"#f8fcff");bg.addColorStop(1,"#e3eef7");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="#d7e5f1";ctx.fillRect(0,Y(520),w,Y(100));
+  for(let i=0;i<14;i++){ctx.fillStyle=i%2?"#c7d5e2":"#e8f1f8";ctx.fillRect(X(i*76),Y(520),X(42),Y(100));}
+  function rect(x,y,ww,hh,color,r){
+    ctx.fillStyle=color;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(X(x),Y(y),X(ww),Y(hh),(r||8)*sx);else ctx.rect(X(x),Y(y),X(ww),Y(hh));
+    ctx.fill();
+  }
+  function circ(x,y,r,text,active,sub){
+    ctx.beginPath();ctx.arc(X(x),Y(y),r*sx,0,Math.PI*2);
+    ctx.fillStyle=active?"#f5a400":(sub?"#15936b":"#1769c2");ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font=`800 ${Math.max(10,17*sx)}px sans-serif`;
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,X(x),Y(y));
+  }
+  function text(t,x,y,size,color,align){
+    ctx.fillStyle=color||"#31506f";ctx.font=`700 ${size*sx}px sans-serif`;
+    ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(t,X(x),Y(y));
+  }
+  /* 主轴、棒料 */
+  rect(55,245,150,190,"#8fa8bc",14);
+  rect(190,285,48,110,"#263746",10);
+  rect(238,322,190,34,"#b9c9d6",8);
+  rect(382,306,58,66,step>=5?"#d4e2ee":"#c3d4e3",8);
+  if(step>=1){ctx.beginPath();ctx.arc(X(442),Y(339),15*sx,0,Math.PI*2);ctx.fillStyle="#33475a";ctx.fill();}
+  text("主轴 Z1",130,222,20);text("无导套",315,392,17,"#687789");
+  /* 动力头与排刀 */
+  for(let i=0;i<6;i++){
+    const n=11+i,x=455-i*52;
+    rect(x-18,92,36,58,data.main.station===n?"#f5a400":"#647f96",8);
+    rect(x-4,150,8,42,"#cbd9e6",4);
+    circ(x,72,21,String(n),data.main.station===n,false);
+  }
+  text("动力头 11–16",325,32,19);
+  rect(180,205,330,24,"#718da3",8);
+  for(let i=0;i<6;i++){
+    const n=i+1,x=455-i*52,active=data.main.station===n;
+    rect(x-17,229+(active?28:0),34,58,active?"#f5a400":"#546f86",8);
+    rect(x-6,287+(active?28:0),12,34,active?"#ffd166":"#d7e3ee",4);
+    circ(x,194,21,String(n),active,false);
+  }
+  text("排刀 1–6",325,164,19);
+  /* 下挂 */
+  const ux=lerp(72,150,underAmt),uy=lerp(455,345,underAmt);
+  rect(ux,uy,118,112,"#3d5266",14);
+  const pos={21:[88,28],22:[88,56],23:[88,84],24:[34,18],25:[34,46],26:[34,74],27:[34,98]};
+  for(let n=21;n<=27;n++){
+    const p=pos[n],active=data.main.station===n;
+    ctx.strokeStyle=active?"#f5a400":"#d7e3ee";ctx.lineWidth=(active?7:5)*sx;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(X(ux+p[0]+18),Y(uy+p[1]));ctx.lineTo(X(ux+p[0]+(active?118:72)),Y(uy+p[1]));ctx.stroke();
+    circ(ux+p[0],uy+p[1],19,String(n),active,false);
+  }
+  text("下挂 X1/Y1",ux+59,uy+132,17);
+  /* 背轴固定刀 */
+  rect(585,205,72,250,"#718da3",12);
+  for(let i=0;i<5;i++){
+    const n=31+i,y=238+i*48,active=data.sub.station===n;
+    rect(535,y-14,58,28,active?"#f5a400":"#546f86",7);
+    circ(621,y,20,String(n),active,true);
+  }
+  text("背轴刀 31–35",621,178,19);
+  /* 背轴 */
+  const bx=backOff*150;
+  rect(790+bx,245,155,190,"#8fa8bc",18);
+  rect(742+bx,285,58,110,"#263746",10);
+  const subVisible=step<=1||(step===2&&phase<0.55)||step>=7;
+  if(subVisible)rect(672+bx,306,72,66,"#d4e2ee",8);
+  text("背轴 Z2/X2",867+bx,222,20);
+  /* 接料盒与冷却 */
+  rect(650,478-catcherAmt*28,170,58,catcherAmt>0.4?"#f5c04e":"#c3d2df",12);
+  text("接料盒",735,558,18);
+  ctx.strokeStyle="#9fd4ec";ctx.lineWidth=5*sx;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(X(250),Y(120));ctx.quadraticCurveTo(X(390),Y(210),X(430),Y(300));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(X(650),Y(120));ctx.quadraticCurveTo(X(640),Y(220),X(610),Y(300));ctx.stroke();
+  if((data.main.f!=="—"&&data.main.s>0)||(data.sub.f!=="—"&&data.sub.s>0)){
+    ctx.fillStyle="#63c7e8";
+    for(let i=0;i<22;i++){
+      const seed=(i*41+Math.floor(now/100)*19)%100/100;
+      ctx.beginPath();ctx.arc(X(405+seed*70),Y(275+seed*55),3.2*sx,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
+/* 3D 触摸旋转 / 双指缩放 */
+(function initSimGestures(){
+  const c=$("cv3d");
+  const pointers=new Map();
+  let lastX=0,lastY=0,lastDist=0;
+  c.addEventListener("pointerdown",e=>{
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    lastX=e.clientX;lastY=e.clientY;
+    if(pointers.size===2){
+      const p=[...pointers.values()];
+      lastDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    }
+    c.setPointerCapture&&c.setPointerCapture(e.pointerId);
+  });
+  c.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      simCamera.yaw+=(e.clientX-lastX)*0.008;
+      simCamera.pitch=clamp(simCamera.pitch+(e.clientY-lastY)*0.006,-0.15,1.15);
+      lastX=e.clientX;lastY=e.clientY;
+      document.querySelectorAll("#viewBar button").forEach(b=>b.classList.remove("on"));
+      drawSimFrame(performance.now());
+    }else if(pointers.size===2){
+      const p=[...pointers.values()];
+      const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(lastDist>0)simCamera.dist=clamp(simCamera.dist*lastDist/d,8,19);
+      lastDist=d;
+      drawSimFrame(performance.now());
+    }
+  });
+  const end=e=>{pointers.delete(e.pointerId);lastDist=0;};
+  c.addEventListener("pointerup",end);
+  c.addEventListener("pointercancel",end);
+  c.addEventListener("wheel",e=>{
+    e.preventDefault();
+    simCamera.dist=clamp(simCamera.dist+(e.deltaY>0?0.7:-0.7),8,19);
+    drawSimFrame(performance.now());
+  },{passive:false});
+})();
+/* ===== OTA ===== */
+const DEFAULT_OTA_URL="https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json";
+function bridge(){return window.AndroidBridge||null;}
+function initSet(){
+  const b=bridge();
+  $("ver").textContent=b?b.getVersion():"网页预览";
+  $("otaUrl").value=store.get("otaUrl","")||DEFAULT_OTA_URL;
+  store.set("otaUrl",$("otaUrl").value);
+  $("lastCheck").textContent=store.get("lastCheck","从未");
+  if(b&&$("otaUrl").value)setTimeout(checkUpdate,1500);
+}
+function saveOta(){store.set("otaUrl",$("otaUrl").value.trim());$("otaMsg").textContent="更新源已保存";}
+function checkUpdate(){
+  const url=$("otaUrl").value.trim(),b=bridge();
+  if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
+  if(!b){$("otaMsg").textContent="网页预览无法执行更新，请在安卓应用内操作。";return;}
+  $("otaMsg").textContent="正在检查更新…";b.checkUpdate(url);
+}
+window.onOtaResult=function(msg){
+  $("otaMsg").textContent=msg;
+  const t=new Date().toLocaleString();
+  store.set("lastCheck",t);$("lastCheck").textContent=t;
+};
+function rollback(){
+  const b=bridge();
+  if(b)b.rollbackHtml();else $("otaMsg").textContent="网页预览无内置版概念。";
+}
+renderTools();loadProg();renderRec();calc();updatePlayBtn();updateSimUI(true);initSet();go("home");
+</script>
+</body>
+</html>
