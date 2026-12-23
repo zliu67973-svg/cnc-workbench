@@ -1,10 +1,10 @@
 {
-  "version": "1.5.1",
-  "versionCode": 8,
-  "apkUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/CNC-Workbench.apk",
-  "apkSha256": "1bd1e4b2c6d6722853d25a2298fbeb42ecfb741eaf768638fa4295ec79ef886c",
-  "htmlUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/index.html",
-  "htmlSha256": "490d4ec706bda3430a73db2c02024d190660f0674c492de9130b2cc589a7e5d3",
-  "notes": "硕方三款机型布局对齐",
+  "version": "1.5.2",
+  "versionCode": 9,
+  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@c64165255735e175463209a4f4a0950ea76204e5/CNC-Workbench.apk",
+  "apkSha256": "e734a3732667faa79cfdb2e0709da5c0256fd40df1aaa571b712995fd2ef4ab1",
+  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@c64165255735e175463209a4f4a0950ea76204e5/index.html",
+  "htmlSha256": "8d7b927debf8a34b1664701c44e8ad9ae524875de000d6e020448396965be237",
+  "notes": "OTA检查更新修复",
   "mandatory": false
 }
