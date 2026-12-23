@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apkUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/CNC-Workbench.apk",
+  "apkSha256": "b7fedc370450e3a018cb98682b3d9babe5147dc412d6a2c2ee1015f377bf1aba",
+  "htmlUrl": "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/index.html",
+  "htmlSha256": "272bd4e1621ffa8b6e2e434142def999de38614a4ee918401cc08fd276bfdc6a",
+  "notes": "首版",
+  "mandatory": false
+}
