@@ -1,10 +1,10 @@
 {
   "version": "1.5.5",
   "versionCode": 12,
-  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02fb2c90f648e88294ce2da05cd475609bdbf0fc/CNC-Workbench.apk",
-  "apkSha256": "2ec4935b705d403aa069fbfe043d5d8bda979ac65fafd97241fa2b4c44bea2c1",
-  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02fb2c90f648e88294ce2da05cd475609bdbf0fc/index.html",
-  "htmlSha256": "711b57425bad3f3849753400cd7a41983299a82abbf0918095ca67d945a5509c",
-  "notes": "按实机照片修正排刀位置",
+  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86488f63c57d426f7a5436d89389a86059f5ab04/CNC-Workbench.apk",
+  "apkSha256": "b54b5df4def919869f6fc2c390f77cae96b205f88538393b2bdf4305b6843763",
+  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86488f63c57d426f7a5436d89389a86059f5ab04/index.html",
+  "htmlSha256": "7f6c0e4ec7e7d946c6c0d7ade3d7160f22d539d2c1b7068901ed651caaa1b9f4",
+  "notes": "按实机照片修正排刀位置；新增本地文件导入/导出程序；OTA更新源自动迁移",
   "mandatory": false
 }
