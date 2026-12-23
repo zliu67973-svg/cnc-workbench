@@ -860,7 +860,7 @@ const MACHINE_MODELS={
     guideOptions:["none"],defaultGuide:"none",centerRest:false,catcher:true,scale:[1,1,1],
     spindle:"实机主/背轴",motor:"实机配置",dimensions:"实机",weight:"实机",power:"实机",
     rapid:"实机参数",travel:"实机软限位为仿真参数",source:"",layoutSource:"",
-    notes:"按用户实机照片：上方一条深色横梁，右段排刀1–6横在主轴夹头上方、刀具方向面向背轴（1号最右），左段动力头11–16（11号靠排刀）钻头朝下；下挂左前景两列圆孔；背轴固定刀31–35在背轴左侧横排，背轴大圆柱在右、夹头朝左；无导套。"},
+    notes:"按用户实机照片：上方一条深色横梁，排刀1–6在主轴夹头上方沿主轴轴线向背轴纵深排列（1号最靠背轴、向主轴法兰递增，薄板宽面垂直于主轴轴线），左段动力头11–16（11号靠排刀）钻头朝下；下挂左前景两列圆孔；背轴固定刀31–35在背轴左侧横排，背轴大圆柱在右、夹头朝左；无导套。"},
   sz325f1:{id:"sz325f1",name:"硕方 SZ-325F1",short:"SZ-325F1",official:true,layout:"s3s4",bar:32,length:"一次送料320；主轴行程有导套320 / 无导套80",axes:5,
     axisList:["z1","x1","y1","x2","z2"],toolsTotal:35,listedTools:24,toolBreakdown:"①车削6 □16 · ②侧铣6（5×ER16+1×ER20）· ③端面固定7 ER16 · ⑥背轴端面固定5 ER16（参数表列明24把；最大安装35把，官网未列明其余刀位）",
     groups:{gang:[1,6],live:[11,16],under:[21,27],back:[31,35]},endLive:0,sideLive:6,endFixed:7,backLive:0,backFixed:5,backCross:0,backOd:0,
@@ -1228,7 +1228,7 @@ function renderMachineModelUI(){
   if($("homeLayoutTitle"))$("homeLayoutTitle").textContent=m.id==="custom325"?"实机布局":m.short+" 官网布局";
   if($("homeLayoutMainTitle"))$("homeLayoutMainTitle").textContent="排刀 "+modelGroupRange("gang")+" · 动力头 "+modelGroupRange("live");
   if($("homeLayoutMainText"))$("homeLayoutMainText").textContent=m.id==="custom325"
-    ?"上方同一横梁：排刀在右横在夹头上方并面向背轴，动力头在左；1号最右、11号靠排刀"
+    ?"排刀在夹头上方沿主轴轴线向背轴纵深排列，动力头在左；1号最靠背轴、11号靠排刀"
     :(m.layout==="dualplate"?"主轴侧同325：上方横梁排刀在右、动力头在左；①车削7 · ②侧铣7（仿真刀位映射）"
       :"主轴侧同实机：上方横梁排刀在右、动力头在左；①车削6 · ②侧铣6 · ③端面固定7（仿真刀位映射）");
   if($("homeLayoutUnderTitle"))$("homeLayoutUnderTitle").textContent=(m.official?"③端面刀组 ":"下挂/端面刀 ")+modelGroupRange("under");
@@ -1381,9 +1381,9 @@ const SIM_STEPS=[
    sub:{op:"带件回背轴刀位",tool:"T3131",s:2000,f:"F0.03",station:31,text:"背轴带工件回到固定刀位区，开始背轴加工。"}}
 ];
 let simProgress=0,simPlaying=false,simSpeed=1,simMode="3d",simLastTs=0,simRaf=0,simLastStep=-1;
-const simCamera={yaw:0.46,pitch:0.28,dist:14.7,tx:-0.4,ty:0.3,tz:0.25};
+const simCamera={yaw:0.58,pitch:0.42,dist:14.7,tx:-0.4,ty:0.3,tz:0.25};
 const SIM_VIEWS={
-  real:{yaw:0.46,pitch:0.28,dist:14.7,tx:-0.4,ty:0.3,tz:0.25},
+  real:{yaw:0.58,pitch:0.42,dist:14.7,tx:-0.4,ty:0.3,tz:0.25},
   front:{yaw:0.03,pitch:0.14,dist:15.6,tx:-0.4,ty:0.26,tz:0.2},
   iso:{yaw:-0.68,pitch:0.58,dist:15.2,tx:-0.15,ty:0.15,tz:0},
   main:{yaw:0.72,pitch:0.3,dist:11.8,tx:-2.65,ty:0.25,tz:0.1},
@@ -1787,9 +1787,11 @@ function draw3DLegacy(now){
   const beamCenterL=(upper.beamLeft+upper.beamRight)/2;
   const beamWidthL=upper.beamRight-upper.beamLeft;
   box(beamCenterL,2.28,-0.78,beamWidthL+0.35,1.08,0.16,"#e8edf0");
-  box(beamCenterL,upper.beamY+gangJogY,upper.beamZ,beamWidthL,0.62,0.72,
+  const gangRailLL=upper.gangCenter-upper.gangSpan/2-0.3,gangRailRL=upper.gangCenter+upper.gangSpan/2+0.3;
+  box((upper.beamLeft+gangRailLL)/2,upper.beamY+gangJogY,upper.beamZ,gangRailLL-upper.beamLeft,0.62,0.72,
     selectedComponentId==="gang"||selectedComponentId==="live"?"#6b5518":"#17181a");
-  box(beamCenterL,upper.beamY+0.34+gangJogY,upper.beamZ-0.02,beamWidthL+0.08,0.09,0.8,"#3a3f45");
+  box((gangRailLL+gangRailRL)/2,upper.beamY+0.24+gangJogY,0.8,gangRailRL-gangRailLL,0.28,0.74,"#17181a");
+  box(beamCenterL,upper.beamY+0.4+gangJogY,upper.beamZ-0.02,beamWidthL+0.08,0.09,0.8,"#3a3f45");
   hit3("gang",[upper.gangCenter,upper.beamY-0.1+gangJogY,1.05],105);
   hit3("live",[upper.liveCenter,upper.beamY-0.1+gangJogY,1.05],105);
   gangSlots.forEach((slot,i)=>{
@@ -1797,22 +1799,24 @@ function draw3DLegacy(now){
     const active=activeMain===n;
     const drop=active?(simSource==="program"?clamp(0.42-Math.abs(mainState.pos.x)/120,0.08,0.3):0.22+Math.sin(phase*Math.PI)*0.07):0;
     const toolName=slot.tool?slot.tool.name:"";
-    /* 排刀侧面朝向背轴(+X)：窄刀座 + 向右伸出的刀臂 + 右端刀尖 */
-    box(x-0.1,0.82-drop+gangJogY,0.92,0.13,0.78,0.36,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
-    box(x+0.08,0.52-drop+gangJogY,0.92,0.46,0.17,0.2,"#b9c9d6");
-    box(x+0.3,0.34-drop+gangJogY,0.92,/切断|槽/.test(toolName)?0.08:0.13,0.34,0.2,active?"#ffd166":"#d7e3ee");
-    box(x+0.38,0.2-drop+gangJogY,0.92,0.05,0.12,0.22,"#f5c04e");
-    if(n!==null)disc([x,upper.beamY+gangJogY,1.22],0.13,String(n),active,false,"station:main:"+n);
+    /* 排刀沿主轴轴线纵深排列：薄板(轴向薄/宽面垂直轴线)+银色下座+朝下刀尖 */
+    box(x,0.88-drop+gangJogY,0.8,0.11,1.0,0.68,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
+    box(x,1.34-drop+gangJogY,0.8,0.14,0.2,0.72,"#111417");
+    box(x,0.42-drop+gangJogY,0.86,0.13,/切断|槽/.test(toolName)?0.3:0.36,0.34,"#b9c9d6");
+    box(x,0.16-drop+gangJogY,0.86,/切断|槽/.test(toolName)?0.07:0.1,0.24,0.2,active?"#ffd166":"#d7e3ee");
+    box(x+0.05,0.12-drop+gangJogY,0.86,0.03,0.14,0.22,"#f5c04e");
+    if(n!==null)disc([x,1.5+(i%2)*0.08+gangJogY,1.2],0.1,String(n),active,false,"station:main:"+n);
   });
-  label([upper.gangCenter,1.82,1.05],"排刀 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
+  label([upper.gangCenter+0.35,1.95,0.75],"排刀沿轴向 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
   liveSlots.forEach((slot,i)=>{
     const n=slot.station,x=stationX(liveSlots,i,upper.liveCenter,upper.liveSpan);
     const active=activeMain===n;
     const drop=active?0.14:0;
     box(x,0.92-drop+gangJogY,0.82,0.3,0.4,0.5,active?"#f5a400":slot.tool?"#24282d":"#8b98a5");
+    cyl(x+0.24,0.92-drop+gangJogY,0.82,0.055,0.34,"x","#b9c9d6",14);
     cyl(x,0.66-drop+gangJogY,0.86,0.095,0.17,"y","#33475a",18);
     cyl(x,0.42-drop+gangJogY,0.86,0.055,0.34,"y",active?"#ffd166":"#cbd9e6",12);
-    if(n!==null)disc([x,upper.beamY-0.03+gangJogY,1.22],0.13,String(n),active,false,"station:main:"+n);
+    if(n!==null)disc([x,upper.beamY-0.03+gangJogY,1.22],0.11,String(n),active,false,"station:main:"+n);
   });
   label([upper.liveCenter,1.82,1.05],"动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""));
   label([upper.liveCenter,1.42,1.18],currentMachineModel().id==="custom325"?"SSC3813-CGAB11 Sowin硕方":"Sowin硕方 "+currentMachineModel().short);
@@ -2393,9 +2397,11 @@ function buildGangAndLive(root){
   /* 一条深色横梁：右段排刀、左段动力头，同高同排 */
   const beamCenter=(layout.beamLeft+layout.beamRight)/2;
   const beamWidth=layout.beamRight-layout.beamLeft;
-  addBox(gang,"gang",beamCenter,layout.beamY,0.02,beamWidth,0.62,0.78,darkBeam);
-  addBox(gang,"gang",beamCenter,layout.beamY+0.34,-0.02,beamWidth+0.08,0.09,0.86,beamEdge);
-  addBox(gang,"gang",beamCenter,layout.beamY-0.34,0.4,beamWidth-0.1,0.07,0.16,webglMaterial(0xd7e3ee,0.22,0.9));
+  /* 动力头段横梁 + 排刀段上方导轨：排刀刀板挂在导轨下方沿轴向纵深排 */
+  const gangRailL=layout.gangCenter-layout.gangSpan/2-0.3,gangRailR=layout.gangCenter+layout.gangSpan/2+0.3;
+  addBox(gang,"gang",(layout.beamLeft+gangRailL)/2,layout.beamY,0.02,gangRailL-layout.beamLeft,0.62,0.78,darkBeam);
+  addBox(gang,"gang",(gangRailL+gangRailR)/2,layout.beamY+0.24,0.28,gangRailR-gangRailL,0.28,0.74,darkBeam);
+  addBox(gang,"gang",beamCenter,layout.beamY+0.4,-0.02,beamWidth+0.08,0.09,0.86,beamEdge);
   for(let i=0;i<18;i++)addScrew(gang,"gang",layout.beamLeft+0.18+i*((beamWidth-0.36)/17),layout.beamY-0.2,0.46,0.026,"z");
   /* 横梁后方支架（官网机型保留 S3 结构提示，但主轴侧排布与实机一致） */
   if(official){
@@ -2413,34 +2419,35 @@ function buildGangAndLive(root){
     gang.add(g);G.stationGroups[id]=g;
     const bodyMat=webglMaterial(slot.tool?0x2e343b:0x8b98a5,0.36,0.72,"brushed").clone();
     G.activeMaterials[id]=[bodyMat];
-    /* 排刀方向面向背轴(+X)：侧面刀座、向右刀臂、右端刀刃，不再是面向镜头的扁板 */
-    addBox(g,id,-0.1,0.84,0.5,0.13,0.76,0.38,bodyMat);
-    addBox(g,id,0.08,0.54,0.5,0.48,0.17,0.22,webglMaterial(0xb9c9d6,0.24,0.88));
-    addBox(g,id,-0.1,1.18,0.5,0.2,0.22,0.42,webglMaterial(0x111417,0.42,0.62));
-    addScrew(g,id,-0.1,1.02,0.72,0.03,"z");addScrew(g,id,-0.1,0.76,0.72,0.03,"z");
-    addScrew(g,id,0.12,0.54,0.64,0.032,"z");
+    /* 实机照片：排刀沿主轴轴线(+X向背轴)一片片纵深排列，1号最靠背轴、
+       2、3…向主轴法兰递增；每片薄板沿轴向薄、宽面垂直于主轴轴线，
+       黑色刀板在上、银色刀座在下端、刀尖朝下靠近棒料。不是左右一排各指右。 */
+    addBox(g,id,0,0.88,0.28,0.11,1.0,0.68,bodyMat);
+    addBox(g,id,0,1.34,0.28,0.14,0.2,0.72,webglMaterial(0x111417,0.42,0.62));
+    addScrew(g,id,0,1.14,0.64,0.03,"z");addScrew(g,id,0,0.88,0.64,0.03,"z");
+    addScrew(g,id,0,0.64,0.64,0.028,"z");
     const name=slot.tool?slot.tool.name:"";
     const insertMat=webglMaterial(0xe8eef4,0.18,0.92);
+    /* 银色刀座下端（照片中夹头鼻上方），刀尖朝下 */
+    addBox(g,id,0,0.42,0.34,0.13,/切断|槽/.test(name)?0.3:0.36,0.34,webglMaterial(0xb9c9d6,0.24,0.88));
     if(/切断|槽/.test(name)){
-      addBox(g,id,0.3,0.36,0.5,0.08,0.34,0.2,webglMaterial(0xb9c9d6,0.24,0.88));
-      addBox(g,id,0.32,0.17,0.5,0.09,0.18,0.22,insertMat);
-      addBox(g,id,0.38,0.1,0.5,0.05,0.12,0.24,webglMaterial(0xf5c04e,0.28,0.65));
+      addBox(g,id,0,0.18,0.34,0.07,0.24,0.2,insertMat);
+      addBox(g,id,0.045,0.1,0.34,0.03,0.14,0.22,webglMaterial(0xf5c04e,0.28,0.65));
     }else{
-      addBox(g,id,0.3,0.38,0.5,0.13,0.3,0.2,webglMaterial(0xb9c9d6,0.24,0.88));
-      const tip=addCone(g,id,0.36,0.17,0.5,0.09,0.2,"y-",insertMat,4);
-      tip.rotation.y=Math.PI/4;tip.rotation.z=-0.35;
-      addBox(g,id,0.4,0.24,0.5,0.05,0.16,0.24,webglMaterial(0xf5c04e,0.28,0.65));
+      const tip=addCone(g,id,0,0.14,0.34,0.085,0.22,"y-",insertMat,4);
+      tip.rotation.y=Math.PI/4;
+      addBox(g,id,0.05,0.24,0.34,0.03,0.18,0.24,webglMaterial(0xf5c04e,0.28,0.65));
     }
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
-      disc.position.set(0,layout.beamY,0.92);disc.scale.set(0.16,0.16,1);
+      disc.position.set(0,1.5+(i%2)*0.08,0.68);disc.scale.set(0.11,0.11,1);
       disc.userData.componentId=id;g.add(disc);
       G.stationDiscs[id]=disc;
     }
     markPickable(g,id);G.componentObjects[id]=g;
   });
-  addLabel(gang,(official?"①车削排刀 ":"排刀 ")+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),
-    layout.gangCenter,1.82,1.05,0.16,"gang");
+  addLabel(gang,(official?"①车削排刀 ":"排刀沿轴向 ")+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),
+    layout.gangCenter+0.35,1.95,0.75,0.15,"gang");
 
   const live=new THREE.Group();live.position.z=layout.beamZ;root.add(live);G.groups.live=live;
   /* 动力头段前板与排刀段同一横梁、同一高度 */
@@ -2461,6 +2468,9 @@ function buildGangAndLive(root){
     const bodyMat=webglMaterial(slot.tool?0x24282d:0x8b98a5,0.38,0.68,"cast").clone();
     G.activeMaterials[id]=[bodyMat];
     addRoundedPanel(g,id,0,0.92,0.52,0.3,0.42,0.5,bodyMat,0.05);
+    /* 刀柄水平向内(+X朝主轴中心线)伸入切削区，不向外、不平躺 */
+    addCyl(g,id,0.24,0.92,0.52,0.055,0.34,"x",webglMaterial(0xb9c9d6,0.24,0.88),18);
+    addCyl(g,id,0.42,0.92,0.52,0.035,0.12,"x",webglMaterial(0xe8eef4,0.18,0.92),14);
     addCyl(g,id,0,1.14,0.52,0.12,0.17,"y",webglMaterial(0x465d70,0.32,0.8),24);
     for(let k=0;k<8;k++){
       const a=k/8*Math.PI*2;
@@ -2486,7 +2496,7 @@ function buildGangAndLive(root){
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0,layout.beamY-0.03,0.94);disc.userData.componentId=id;
-      disc.scale.set(0.16,0.16,1);
+      disc.scale.set(0.12,0.12,1);
       g.add(disc);
       G.stationDiscs[id]=disc;
     }
@@ -2518,6 +2528,10 @@ function buildUnderhang(root){
     addCyl(under,"coolant",-0.42+i*0.28,0.9,-0.12,0.045,0.12,"y",
       webglMaterial(0x2f80ed,0.35,0.35),16);
   }
+  /* 编织金属软管接头：下挂悬在左壁下方、接料盒上方净空 */
+  addTube(under,"under",[[0.35,0.72,0.25],[0.85,1.05,0.35],[1.35,1.28,0.2]],0.055,webglMaterial(0x9fb4c6,0.35,0.85,"brushed"),32);
+  addCyl(under,"under",0.38,0.74,0.26,0.085,0.18,"x",webglMaterial(0xc7a23a,0.3,0.8),18);
+  addCyl(under,"under",1.32,1.27,0.2,0.075,0.16,"x",webglMaterial(0x465d70,0.3,0.82),18);
   markPickable(under,"under");G.componentObjects.under=under;
   slots.forEach(function(slot,i){
     const n=slot.station,id="station:main:"+n;
@@ -3340,6 +3354,7 @@ function draw2D(now){
     const n=slot.station,x=liveSlots.length<=1?liveRight2:liveRight2-i*(liveSpan2/Math.max(1,liveSlots.length-1));
     const active=data.main.station===n;
     rect(x-13,218+(active?10:0)-jx,26,50,active?"#f5a400":slot.tool?"#24282d":"#8b98a5",7);
+    rect(x+13,238+(active?10:0)-jx,18,9,"#b9c9d6",3);
     rect(x-5,268+(active?10:0)-jx,10,42,active?"#ffd166":"#cbd9e6",4);
     if(n!==null)circ(x,189-jx,16,String(n),active,false,"station:main:"+n);
   });
@@ -3352,15 +3367,14 @@ function draw2D(now){
     const n=slot.station,x=gangSlots.length<=1?gangRight2:gangRight2-i*(gangSpan2/Math.max(1,gangSlots.length-1));
     const active=data.main.station===n;
     const drop=active?(simSource==="program"?clamp(28-Math.abs(mainState.pos.x)*0.3,6,22):16):0;
-    /* 2D 侧面：刀座在左、刀臂向右面向背轴、刀尖在右端朝下 */
-    rect(x-16,218+drop-jx,13,82,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5",4);
-    rect(x-8,276+drop-jx,38,15,"#b9c9d6",4);
-    const toolName=slot.tool?slot.tool.name:"";
-    rect(x+20-(/切断|槽/.test(toolName)?4:6),291+drop-jx,/切断|槽/.test(toolName)?8:12,38,active?"#ffd166":"#d7e3ee",4);
-    ctx.fillStyle="#f5c04e";ctx.beginPath();ctx.moveTo(X(x+28),Y(318+drop-jx));ctx.lineTo(X(x+38),Y(334+drop-jx));ctx.lineTo(X(x+24),Y(334+drop-jx));ctx.closePath();ctx.fill();
-    if(n!==null)circ(x,189-jx,16,String(n),active,false,"station:main:"+n);
+    /* 2D 剖面：排刀沿主轴轴线一片片排(1号靠背轴在右)，薄板+银色下座+朝下刀尖 */
+    rect(x-5,214+drop-jx,10,86,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5",3);
+    rect(x-7,206+drop-jx,14,14,"#111417",3);
+    rect(x-6,292+drop-jx,12,/切断|槽/.test(slot.tool?slot.tool.name:"")?24:30,"#b9c9d6",3);
+    ctx.fillStyle=active?"#ffd166":"#f5c04e";ctx.beginPath();ctx.moveTo(X(x-6),Y(318+drop-jx));ctx.lineTo(X(x+6),Y(318+drop-jx));ctx.lineTo(X(x),Y(336+drop-jx));ctx.closePath();ctx.fill();
+    if(n!==null)circ(x,189-(i%2)*10-jx,13,String(n),active,false,"station:main:"+n);
   });
-  text((official2d?"①车削排刀":"排刀 ")+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),334,138-jx,18);
+  text((official2d?"①车削排刀":"排刀沿轴向 ")+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),334,138-jx,18);
   hit2("gang",334,260-jx,110);
   /* 下挂：按配置两列 */
   const ux=lerp(52,132,underAmt)+jy,uy=lerp(455,345,underAmt)-jx;
@@ -4310,7 +4324,7 @@ function componentCatalog(){
     {id:"main-box",name:"主轴箱",group:"机床部件",channel:"MAIN",axes:"主轴 Z1 前后（Z1+ 右 / Z1- 左）",
       desc:"主轴箱体与法兰；"+guideLabel()+"，机型 "+currentMachineModel().name+"，最大棒料 φ"+currentMachineModel().bar+"。"},
     {id:"main-chuck",name:"主轴夹头 / 筒夹",group:"机床部件",channel:"MAIN",axes:"Z1 前后（Z1+ 右 / Z1- 左）",desc:"夹持棒料并随主轴旋转；夹头只前后移动，不上下左右移动。"},
-    {id:"gang",name:"排刀架",group:"机床部件",channel:"MAIN",axes:axisTextForGroup("排刀"),desc:"排刀在上方横梁右段横在主轴夹头上方，刀具侧面方向面向背轴、刀臂向右伸出、右端刀尖朝下，1 号最右、向左递增；数量与顺序按机床配置。"},
+    {id:"gang",name:"排刀架",group:"机床部件",channel:"MAIN",axes:axisTextForGroup("排刀"),desc:"排刀在主轴夹头上方沿主轴轴线向背轴纵深排列：一片片薄板宽面垂直于主轴轴线，1 号最靠背轴、向主轴法兰递增，银色刀座在下端、刀尖朝下近棒料；数量与顺序按机床配置。"},
     {id:"live",name:"动力头架",group:"机床部件",channel:"MAIN",axes:axisTextForGroup("动力头"),
       desc:currentMachineModel().official
         ?"动力头在上方横梁左段（与排刀同一横梁）：端面动力"+currentMachineModel().endLive+" + 侧面动力"+currentMachineModel().sideLive+"，钻头朝下，刀位为可配置仿真映射。"
