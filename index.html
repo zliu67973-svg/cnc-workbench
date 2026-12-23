@@ -1684,7 +1684,7 @@ function draw3DLegacy(now){
   const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
   const jog=jogOffsets;
   const mainX=-2.72+(simSource==="program"?clamp(mainState.pos.z,-15,19)/90:feedPulse)+jog.z1*0.035;
-  const barEnd=-0.82+(simSource==="program"?clamp(mainState.pos.z,-15,19)/110:feedPulse)+jog.z1*0.035;
+  const barEnd=-0.55+(simSource==="program"?clamp(mainState.pos.z,-15,19)/110:feedPulse)+jog.z1*0.035;
   const activeMain=data.main.station,activeSub=data.sub.station;
   const gangSlots=stationSlots(prod,"main","排刀");
   const liveSlots=stationSlots(prod,"main","动力头");
@@ -1800,11 +1800,11 @@ function draw3DLegacy(now){
     const drop=active?(simSource==="program"?clamp(0.42-Math.abs(mainState.pos.x)/120,0.08,0.3):0.22+Math.sin(phase*Math.PI)*0.07):0;
     const toolName=slot.tool?slot.tool.name:"";
     /* 排刀沿主轴轴线纵深排列：薄板(轴向薄/宽面垂直轴线)+银色下座+朝下刀尖 */
-    box(x,0.88-drop+gangJogY,0.8,0.11,1.0,0.68,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
+    box(x,1.06-drop+gangJogY,0.8,0.11,0.64,0.68,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
     box(x,1.34-drop+gangJogY,0.8,0.14,0.2,0.72,"#111417");
-    box(x,0.42-drop+gangJogY,0.86,0.13,/切断|槽/.test(toolName)?0.3:0.36,0.34,"#b9c9d6");
-    box(x,0.16-drop+gangJogY,0.86,/切断|槽/.test(toolName)?0.07:0.1,0.24,0.2,active?"#ffd166":"#d7e3ee");
-    box(x+0.05,0.12-drop+gangJogY,0.86,0.03,0.14,0.22,"#f5c04e");
+    box(x+0.3,0.72-drop+gangJogY,0.86,0.62,0.16,0.3,"#b9c9d6");
+    box(x+0.68,0.72-drop+gangJogY,0.86,0.22,0.12,0.2,active?"#ffd166":"#d7e3ee");
+    box(x+0.58,0.82-drop+gangJogY,0.86,0.22,0.035,0.22,"#f5c04e");
     if(n!==null)disc([x,1.5+(i%2)*0.08+gangJogY,1.2],0.1,String(n),active,false,"station:main:"+n);
   });
   label([upper.gangCenter+0.35,1.95,0.75],"排刀沿轴向 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
@@ -1814,8 +1814,8 @@ function draw3DLegacy(now){
     const drop=active?0.14:0;
     box(x,0.92-drop+gangJogY,0.82,0.3,0.4,0.5,active?"#f5a400":slot.tool?"#24282d":"#8b98a5");
     cyl(x+0.24,0.92-drop+gangJogY,0.82,0.055,0.34,"x","#b9c9d6",14);
-    cyl(x,0.66-drop+gangJogY,0.86,0.095,0.17,"y","#33475a",18);
-    cyl(x,0.42-drop+gangJogY,0.86,0.055,0.34,"y",active?"#ffd166":"#cbd9e6",12);
+    cyl(x+0.2,0.92-drop+gangJogY,0.86,0.095,0.2,"x","#33475a",18);
+    cyl(x+0.58,0.92-drop+gangJogY,0.86,0.055,0.52,"x",active?"#ffd166":"#cbd9e6",12);
     if(n!==null)disc([x,upper.beamY-0.03+gangJogY,1.22],0.11,String(n),active,false,"station:main:"+n);
   });
   label([upper.liveCenter,1.82,1.05],"动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""));
@@ -2168,7 +2168,7 @@ function makeTextSprite(text,options){
   c.height=Math.ceil(48*scale);
   const x=c.getContext("2d");x.scale(scale,scale);
   const w=c.width/scale,h=c.height/scale;
-  x.fillStyle=options.bg||"rgba(255,255,255,.92)";
+  x.fillStyle=options.bg||"rgba(255,255,255,.68)";
   x.strokeStyle=options.border||"rgba(100,130,160,.45)";x.lineWidth=1.5;
   x.beginPath();
   if(x.roundRect)x.roundRect(1,1,w-2,h-2,12);else x.rect(1,1,w-2,h-2);
@@ -2178,7 +2178,7 @@ function makeTextSprite(text,options){
   const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
   const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});
   const sprite=new THREE.Sprite(mat);
-  const worldH=options.worldH||0.34;
+  const worldH=(options.worldH||0.34)*0.82;
   sprite.scale.set(worldH*w/h,worldH,1);sprite.renderOrder=30;
   sprite.raycast=function(){};
   return sprite;
@@ -2257,9 +2257,9 @@ function buildWebglEnvironment(root){
   addBox(env,"bed",-5.62,0.1,-0.45,0.18,6.1,3.6,sideMat);
   addBox(env,"bed",5.62,0.1,-0.45,0.18,6.1,3.6,sideMat);
   addBox(env,"bed",0,3.48,-0.9,11.4,0.24,2.8,webglMaterial(0xf0f2f3,0.5,0.16,"cast"));
-  for(let i=0;i<9;i++)addBox(env,"bed",-4.8+i*1.2,0.35,-2.03,0.035,6.1,0.035,
+  for(let i=0;i<0;i++)addBox(env,"bed",-4.8+i*1.2,0.35,-2.03,0.035,6.1,0.035,
     webglMaterial(0xd2dde6,0.55,0.2));
-  for(let i=0;i<5;i++)addBox(env,"bed",0,-2.2+i*1.35,-2.03,11.1,0.035,0.035,
+  for(let i=0;i<0;i++)addBox(env,"bed",0,-2.2+i*1.35,-2.03,11.1,0.035,0.035,
     webglMaterial(0xd2dde6,0.55,0.2));
   const floor=addBox(env,"bed",0,-2.48,0.25,11.5,0.28,4.4,
     webglMaterial(0x9fb4c6,0.48,0.42,"brushed"));
@@ -2275,7 +2275,7 @@ function buildWebglEnvironment(root){
   }
   addBox(env,"bed",0,-2.43,2.02,11.3,0.1,0.18,webglMaterial(0x647f96,0.4,0.65));
   const grid=new THREE.GridHelper(11,22,0x9fc3e8,0xcbd9e6);
-  grid.position.set(0,-2.32,0.25);grid.material.transparent=true;grid.material.opacity=0.1;
+  grid.position.set(0,-2.32,0.25);grid.material.transparent=true;grid.material.opacity=0.025;
   env.add(grid);
   const glass=addBox(env,"bed",0,0.35,2.28,11.3,6.2,0.025,
     webglMaterial(0xbfe3f5,0.08,0.05,null,0.025));
@@ -2316,16 +2316,16 @@ function buildMainAssembly(root){
 
   const moving=new THREE.Group();assembly.add(moving);G.groups.mainMoving=moving;
   const spin=new THREE.Group();moving.add(spin);G.mainSpin=spin;
-  addCyl(spin,"main-chuck",-2.62,0,0,1.1,0.36,"x",dark,52);
-  addTorus(spin,"main-chuck",-2.42,0,0,0.94,0.045,"x",steel);
+  addCyl(spin,"main-chuck",-2.62,0,0,1.24,0.4,"x",dark,56);
+  addTorus(spin,"main-chuck",-2.4,0,0,1.05,0.05,"x",steel);
   for(let i=0;i<10;i++){
     const a=i/10*Math.PI*2;
     addCyl(spin,"main-chuck",-2.4,Math.cos(a)*0.88,Math.sin(a)*0.88,0.052,0.07,"x",
       webglMaterial(0xe2ecf5,0.2,0.92),18);
     addCyl(spin,"main-chuck",-2.41,Math.cos(a)*0.88,Math.sin(a)*0.88,0.022,0.08,"x",dark,12);
   }
-  addCyl(spin,"main-chuck",-2.28,0,0,0.66,0.38,"x",webglMaterial(0x465d70,0.3,0.82,"brushed"),44);
-  addCyl(spin,"main-chuck",-2.02,0,0,0.5,0.26,"x",steel,44);
+  addCyl(spin,"main-chuck",-2.2,0,0,0.72,0.48,"x",webglMaterial(0x465d70,0.3,0.82,"brushed"),48);
+  addCyl(spin,"main-chuck",-1.88,0,0,0.54,0.42,"x",steel,48);
   for(let i=0;i<3;i++){
     const a=i/3*Math.PI*2+0.42;
     const jaw=addBox(spin,"main-chuck",-1.86,Math.cos(a)*0.4,Math.sin(a)*0.4,0.26,0.17,0.17,
@@ -2422,22 +2422,17 @@ function buildGangAndLive(root){
     /* 实机照片：排刀沿主轴轴线(+X向背轴)一片片纵深排列，1号最靠背轴、
        2、3…向主轴法兰递增；每片薄板沿轴向薄、宽面垂直于主轴轴线，
        黑色刀板在上、银色刀座在下端、刀尖朝下靠近棒料。不是左右一排各指右。 */
-    addBox(g,id,0,0.88,0.28,0.11,1.0,0.68,bodyMat);
+    addBox(g,id,0,1.06,0.28,0.11,0.64,0.68,bodyMat);
     addBox(g,id,0,1.34,0.28,0.14,0.2,0.72,webglMaterial(0x111417,0.42,0.62));
     addScrew(g,id,0,1.14,0.64,0.03,"z");addScrew(g,id,0,0.88,0.64,0.03,"z");
     addScrew(g,id,0,0.64,0.64,0.028,"z");
     const name=slot.tool?slot.tool.name:"";
     const insertMat=webglMaterial(0xe8eef4,0.18,0.92);
     /* 银色刀座下端（照片中夹头鼻上方），刀尖朝下 */
-    addBox(g,id,0,0.42,0.34,0.13,/切断|槽/.test(name)?0.3:0.36,0.34,webglMaterial(0xb9c9d6,0.24,0.88));
-    if(/切断|槽/.test(name)){
-      addBox(g,id,0,0.18,0.34,0.07,0.24,0.2,insertMat);
-      addBox(g,id,0.045,0.1,0.34,0.03,0.14,0.22,webglMaterial(0xf5c04e,0.28,0.65));
-    }else{
-      const tip=addCone(g,id,0,0.14,0.34,0.085,0.22,"y-",insertMat,4);
-      tip.rotation.y=Math.PI/4;
-      addBox(g,id,0.05,0.24,0.34,0.03,0.18,0.24,webglMaterial(0xf5c04e,0.28,0.65));
-    }
+    addBox(g,id,0.3,0.72,0.34,0.62,0.16,0.3,webglMaterial(0xb9c9d6,0.24,0.88));
+    {const tip=addCone(g,id,0.72,0.72,0.34,0.085,0.24,"x+",insertMat,4);
+     tip.rotation.x=Math.PI/4;
+     addBox(g,id,0.58,0.82,0.34,0.22,0.035,0.22,webglMaterial(0xf5c04e,0.28,0.65));}
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0,1.5+(i%2)*0.08,0.68);disc.scale.set(0.11,0.11,1);
@@ -2480,19 +2475,9 @@ function buildGangAndLive(root){
     addCyl(g,id,0.11,1.0,0.76,0.04,0.14,"z",webglMaterial(0x2f80ed,0.35,0.35),14);
     addTube(g,id,[[0.11,1.02,0.82],[0.18,1.28,0.82],[0.07,1.48,0.55]],0.022,
       webglMaterial(0xeef6fc,0.42,0.15),24);
-    addCyl(g,id,0,0.66,0.56,0.095,0.17,"y",webglMaterial(0x33475a,0.3,0.82),24);
-    addTorus(g,id,0,0.58,0.56,0.09,0.02,"y",webglMaterial(0xd7e3ee,0.2,0.9));
-    const name=slot.tool?slot.tool.name:"";
-    if(/铣/.test(name)){
-      addCyl(g,id,0,0.42,0.56,0.07,0.3,"y",webglMaterial(0xcbd9e6,0.22,0.9),20);
-      for(let k=0;k<4;k++){
-        const a=k*Math.PI/2;
-        addBox(g,id,Math.cos(a)*0.07,0.28,0.56+Math.sin(a)*0.07,0.03,0.14,0.03,
-          webglMaterial(0xe8eef4,0.18,0.92));
-      }
-    }else{
-      addDrill(g,id,0,0.42,0.56,"y",0.34,0.055,false,-1);
-    }
+    addCyl(g,id,0.2,0.92,0.56,0.095,0.2,"x",webglMaterial(0x33475a,0.3,0.82),24);
+    addTorus(g,id,0.31,0.92,0.56,0.09,0.02,"x",webglMaterial(0xd7e3ee,0.2,0.9));
+    addDrill(g,id,0.58,0.92,0.56,"x",0.52,0.055,false,1);
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0,layout.beamY-0.03,0.94);disc.userData.componentId=id;
@@ -2581,7 +2566,7 @@ function addArticulatedNozzle(parent,id,start,end){
   const mid1=[start[0]+(end[0]-start[0])*0.25,start[1]-0.18,start[2]+0.28];
   const mid2=[start[0]+(end[0]-start[0])*0.72,end[1]+0.42,end[2]+0.18];
   const white=webglMaterial(0xf2f5f7,0.38,0.12);
-  addTube(parent,id,[start,mid1,mid2,end],0.043,white,36);
+  addTube(parent,id,[start,mid1,mid2,end],0.056,white,36);
   [0.22,0.45,0.68,0.88].forEach(function(t){
     const x=start[0]+(end[0]-start[0])*t;
     const y=(1-t)*(1-t)*start[1]+2*(1-t)*t*((mid1[1]+mid2[1])/2)+t*t*end[1];
@@ -2594,7 +2579,7 @@ function buildBackTools(root){
   const G=WEBGL_SIM;
   const slots=stationSlots(prod,"sub","背轴固定刀位");
   const layout=backToolLayout(slots);
-  const group=new THREE.Group();root.add(group);G.groups.backTools=group;
+  const group=new THREE.Group();group.position.x=0.28;group.scale.set(1.1,1.08,1.05);root.add(group);G.groups.backTools=group;
   const plateMat=webglMaterial(layout.vertical?0x141619:0x2a2e33,0.44,0.55,"cast");
   const whiteSheet=webglMaterial(0xe8edf0,0.54,0.16,"cast");
   if(!layout.vertical){
@@ -2707,13 +2692,13 @@ function buildBackSpindle(root){
   addBox(slide,"back-spindle",5.35,-1.35,0.42,0.34,0.48,0.48,webglMaterial(0x3d5266,0.4,0.68));
   const body=new THREE.Group();assembly.add(body);G.groups.backBody=body;
   const shell=webglMaterial(0xe8f0f6,0.16,0.72,"brushed");
-  addCyl(body,"back-spindle",4.05,0,-0.18,0.94,2.05,"x",shell,48);
+  addCyl(body,"back-spindle",4.38,0,-0.18,1.04,2.25,"x",shell,56);
 addCyl(body,"back-spindle",3.18,0,-0.18,0.76,0.48,"x",webglMaterial(0xb9c9d6,0.2,0.9,"brushed"),44);
   addCyl(body,"back-spindle",3.02,0,-0.18,0.8,0.16,"x",webglMaterial(0x111417,0.36,0.68),44);
   addCyl(body,"back-spindle",4.95,0,-0.18,0.82,0.34,"x",webglMaterial(0x718da3,0.4,0.64),44);
-  for(let i=0;i<7;i++)addTorus(body,"back-spindle",3.55+i*0.24,0,-0.18,0.96,0.035,"x",
+  for(let i=0;i<2;i++)addTorus(body,"back-spindle",4.95+i*0.3,0,-0.18,1.05,0.025,"x",
     webglMaterial(0x647f96,0.4,0.68));
-  for(let i=0;i<12;i++){
+  for(let i=0;i<0;i++){
     const a=i/12*Math.PI*2;
     addBox(body,"back-spindle",4.05,Math.cos(a)*0.96,-0.18+Math.sin(a)*0.96,1.55,0.035,0.035,
       webglMaterial(0x718da3,0.42,0.62));
@@ -2884,7 +2869,7 @@ function buildMainProfile(rs,step,phase){
   const steel=webglMaterial(0xb9c9d6,0.22,0.9,"brushed");
   const polished=webglMaterial(0xd4e2ee,0.16,0.94,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
-  addCyl(group,"main-chuck",-1.42,0,0,0.22,0.8,"x",steel,44);
+  addCyl(group,"main-chuck",-1.22,0,0,0.2,1.3,"x",steel,44);
   let flangeR=0.22,bossR=0.22,boreR=0,cut=false;
   if(simSource==="demo"){
     boreR=step>=1?0.17:0;
@@ -3159,18 +3144,18 @@ function drawWebglSim(now){
   G.groups.mainMoving.position.x=mainMove;
   G.groups.gang.position.y=jog.x1*0.025;
   G.groups.live.position.y=jog.x1*0.025;
-  const underX=lerp(-3.7,-2.45,underAmt)-jog.y1*0.028;
-  const underY=lerp(-1.42,-0.18,underAmt)+
+  const underX=lerp(-4.02,-2.45,underAmt)-jog.y1*0.028;
+  const underY=lerp(-0.98,-0.18,underAmt)+
     (simSource==="program"&&mainState.group==="下挂"?clamp(mainState.pos.x/105,-0.22,0.32):0)+
     jog.x1*0.028;
-  const underZ=lerp(1.48,0.58,underAmt);
-  G.groups.under.position.set(underX,underY,underZ);
+  const underZ=lerp(1.68,0.58,underAmt);
+  G.groups.under.position.set(underX,underY,underZ);G.groups.under.scale.set(1.04,1.34,1.08);
   if(G.groups.backTools)G.groups.backTools.position.y=
     currentMachineModel().id==="sz326f"?(jog.y2||0)*0.03:0;
   const subY=(simSource==="demo"?((step===1||step===8)?Math.sin(phase*Math.PI)*0.12:0):
     clamp(-subState.pos.x/105,-0.32,0.32))-jog.x2*0.028;
   G.groups.back.position.set(backOff+jog.z2*0.035,subY,currentMachineModel().id==="sz207n"?(jog.y2||0)*0.035:0);
-  G.groups.catcher.position.set(1.3,-1.62+catcherAmt*0.24,1.88-catcherAmt*0.3);G.groups.catcher.scale.set(1.42,1.3,1.45);G.groups.catcher.rotation.y=-0.08;
+  G.groups.catcher.position.set(1.12,-1.54+catcherAmt*0.24,1.98-catcherAmt*0.3);G.groups.catcher.scale.set(1.58,1.42,1.62);G.groups.catcher.rotation.y=-0.08;
   if(G.catcherLid)G.catcherLid.rotation.x=-catcherAmt*0.72;
   const fallingVisible=(simSource==="demo"&&step===2&&phase>0.35&&phase<0.82)||
     (simSource==="program"&&/落料|M117|M68/.test(subState.op));
