@@ -773,6 +773,7 @@ body.sim-expanded{overflow:hidden}
     <button class="ghost" onclick="saveOta()">保存更新源</button>
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
+    <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
     <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（jsDelivr CDN 优先，GitHub API/Raw 自动备用），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
@@ -1366,12 +1367,12 @@ const SIM_STEPS=[
    sub:{op:"带件回背轴刀位",tool:"T3131",s:2000,f:"F0.03",station:31,text:"背轴带工件回到固定刀位区，开始背轴加工。"}}
 ];
 let simProgress=0,simPlaying=false,simSpeed=1,simMode="3d",simLastTs=0,simRaf=0,simLastStep=-1;
-const simCamera={yaw:-0.42,pitch:0.3,dist:14.9,tx:-0.55,ty:0.3,tz:0};
+const simCamera={yaw:0.48,pitch:0.24,dist:15.8,tx:-0.2,ty:0.1,tz:0};
 const SIM_VIEWS={
-  real:{yaw:-0.42,pitch:0.3,dist:14.9,tx:-0.55,ty:0.3,tz:0},
-  front:{yaw:0,pitch:0.1,dist:16.4,tx:-0.45,ty:0.2,tz:0},
+  real:{yaw:0.48,pitch:0.24,dist:15.8,tx:-0.2,ty:0.1,tz:0},
+  front:{yaw:0,pitch:0.08,dist:16.8,tx:-0.35,ty:0.1,tz:0},
   iso:{yaw:-0.68,pitch:0.58,dist:15.2,tx:-0.15,ty:0.15,tz:0},
-  main:{yaw:0.42,pitch:0.28,dist:11.4,tx:-3.05,ty:0.45,tz:0},
+  main:{yaw:0.62,pitch:0.22,dist:12.8,tx:-2.85,ty:0.35,tz:0},
   sub:{yaw:-0.82,pitch:0.3,dist:11.2,tx:2.15,ty:0.25,tz:0},
   side:{yaw:1.32,pitch:0.18,dist:16.6,tx:0,ty:0.2,tz:0},
   top:{yaw:-0.25,pitch:1.22,dist:17.4,tx:0,ty:0,tz:0},
@@ -1668,7 +1669,7 @@ function draw3DLegacy(now){
   const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
   const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
   const jog=jogOffsets;
-  const mainX=-3.28+(simSource==="program"?clamp(mainState.pos.z,-15,19)/90:feedPulse)+jog.z1*0.035;
+  const mainX=-2.72+(simSource==="program"?clamp(mainState.pos.z,-15,19)/90:feedPulse)+jog.z1*0.035;
   const barEnd=-0.82+(simSource==="program"?clamp(mainState.pos.z,-15,19)/110:feedPulse)+jog.z1*0.035;
   const activeMain=data.main.station,activeSub=data.sub.station;
   const gangSlots=stationSlots(prod,"main","排刀");
@@ -1744,13 +1745,13 @@ function draw3DLegacy(now){
   box(0,3.05,-1.25,10.6,0.28,1.5,"#b9cbdc");
   hit3("bed",[0,-2.15,0.8],150);hit3("coolant",[0.3,2.25,0.2],105);
   /* 主轴与棒料（无导套） */
-  box(-4.15,0,-0.15,1.75,2.25,1.85,"#8fa8bc");
-  box(-4.15,0.72,0.82,1.45,0.55,0.08,"#dbe7f2");
-  cyl(mainX,0,0,0.72,0.34,"x","#263746",28);
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(mainX+0.19,Math.cos(a)*0.56,Math.sin(a)*0.56,0.055,0.06,"x","#d7e3ee",10);}
-  cyl(mainX+0.28,0,0,0.48,0.34,"x","#465d70",24);
-  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.4;box(mainX+0.48,Math.cos(a)*0.34,Math.sin(a)*0.34,0.22,0.16,0.16,"#718da3");}
-  cyl((mainX+0.45+barEnd)/2,0,0,0.31,Math.max(.4,barEnd-mainX-0.45),"x","#b9c9d6",24);
+  box(-3.85,0,-0.15,1.75,2.25,1.85,"#8fa8bc");
+  box(-3.85,0.72,0.82,1.45,0.55,0.08,"#dbe7f2");
+  cyl(mainX,0,0,1.02,0.34,"x","#263746",28);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(mainX+0.21,Math.cos(a)*0.82,Math.sin(a)*0.82,0.055,0.06,"x","#d7e3ee",10);}
+  cyl(mainX+0.34,0,0,0.62,0.36,"x","#465d70",24);
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.4;box(mainX+0.74,Math.cos(a)*0.42,Math.sin(a)*0.42,0.22,0.16,0.16,"#718da3");}
+  cyl((mainX+0.9+barEnd)/2,0,0,0.31,Math.max(.35,barEnd-mainX-0.9),"x","#b9c9d6",24);
   let profileR=0.31,boreR=0;
   if(simSource==="demo"){profileR=step<4?0.31:(step===4?0.42:0.47);boreR=step>=1?0.17:0;}
   else{
@@ -1762,16 +1763,16 @@ function draw3DLegacy(now){
   if(profileR>0.34)cyl(barEnd-0.72,0,0,0.30,0.34,"x","#c3d4e3",22);
   if(boreR>0)cyl(barEnd+0.012,0,0,boreR,0.025,"x","#33475a",20);
   const rot=now*0.006*(data.main.s/1000);
-  line([[mainX+0.47,Math.cos(rot)*0.34,Math.sin(rot)*0.34],[barEnd,Math.cos(rot)*0.31,Math.sin(rot)*0.31]],"#ffffff",2,.55);
-  hit3("main-box",[-4.15,0,0.85],105);hit3("main-chuck",[mainX+0.35,0,0.65],72);
-  label([-4.15,1.42,0.75],"主轴 Z1");
-  label([-1.75,-0.72,0.55],"无导套 · 夹头夹料");
+  line([[mainX+0.9,Math.cos(rot)*0.34,Math.sin(rot)*0.34],[barEnd,Math.cos(rot)*0.31,Math.sin(rot)*0.31]],"#ffffff",2,.55);
+  hit3("main-box",[-3.85,0,0.85],105);hit3("main-chuck",[mainX+0.55,0,0.65],72);
+  label([-3.85,1.42,0.75],"主轴 Z1");
+  label([-1.55,-0.95,0.55],"无导套 · 夹头夹料");
   /* 上方同一横梁：右段排刀、左段动力头（实机照片） */
   const gangJogY=jog.x1*0.022;
   const upper=upperToolLayout(gangSlots,liveSlots);
   const beamCenterL=(upper.beamLeft+upper.beamRight)/2;
   const beamWidthL=upper.beamRight-upper.beamLeft;
-  box(-3.42,2.48,-0.78,5.15,1.42,0.16,"#e8edf0");
+  box(beamCenterL,2.48,-0.78,beamWidthL+0.35,1.42,0.16,"#e8edf0");
   box(beamCenterL,1.62+gangJogY,-0.02,beamWidthL,0.72,0.68,
     selectedComponentId==="gang"||selectedComponentId==="live"?"#6b5518":"#17181a");
   box(beamCenterL,1.99+gangJogY,-0.04,beamWidthL+0.08,0.09,0.74,"#3a3f45");
@@ -1782,9 +1783,9 @@ function draw3DLegacy(now){
     const active=activeMain===n;
     const drop=active?(simSource==="program"?clamp(0.66-Math.abs(mainState.pos.x)/82,0.16,0.58):0.4+Math.sin(phase*Math.PI)*0.12):0;
     const toolName=slot.tool?slot.tool.name:"";
-    box(x,1.02-drop+gangJogY,0.42,0.22,1.14,0.15,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
-    box(x+0.015,1.06-drop+gangJogY,0.53,0.12,0.86,0.07,"#b9c9d6");
-    box(x,0.55-drop+gangJogY,0.42,/切断|槽/.test(toolName)?0.085:0.15,0.34,0.14,active?"#ffd166":"#d7e3ee");
+    box(x,0.92-drop+gangJogY,0.42,0.22,1.34,0.15,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
+    box(x+0.015,0.96-drop+gangJogY,0.53,0.12,1.02,0.07,"#b9c9d6");
+    box(x,0.34-drop+gangJogY,0.42,/切断|槽/.test(toolName)?0.085:0.15,0.34,0.14,active?"#ffd166":"#d7e3ee");
     if(n!==null)disc([x,1.62+gangJogY,0.78],0.15,String(n),active,false,"station:main:"+n);
   });
   label([upper.gangCenter,2.2,0.72],"排刀 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
@@ -1792,15 +1793,15 @@ function draw3DLegacy(now){
     const n=slot.station,x=stationX(liveSlots,i,upper.liveCenter,upper.liveSpan);
     const active=activeMain===n;
     const drop=active?0.22:0;
-    box(x,1.16-drop+gangJogY,0.18,0.34,0.5,0.52,active?"#f5a400":slot.tool?"#24282d":"#8b98a5");
-    cyl(x,0.88-drop+gangJogY,0.24,0.105,0.18,"y","#33475a",18);
-    cyl(x,0.6-drop+gangJogY,0.24,0.06,0.46,"y",active?"#ffd166":"#cbd9e6",12);
+    box(x,1.22-drop+gangJogY,0.18,0.34,0.42,0.52,active?"#f5a400":slot.tool?"#24282d":"#8b98a5");
+    cyl(x,0.94-drop+gangJogY,0.24,0.105,0.18,"y","#33475a",18);
+    cyl(x,0.66-drop+gangJogY,0.24,0.06,0.38,"y",active?"#ffd166":"#cbd9e6",12);
     if(n!==null)disc([x,1.58+gangJogY,0.78],0.15,String(n),active,false,"station:main:"+n);
   });
   label([upper.liveCenter,2.2,0.72],"动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""));
   label([upper.liveCenter,1.86,0.78],currentMachineModel().id==="custom325"?"SSC3813-CGAB11 Sowin硕方":"Sowin硕方 "+currentMachineModel().short);
   /* 下挂：左前景初始位，按配置两列排列并以 X1/Y1 移动 */
-  const ux=lerp(-3.15,-1.72,underAmt)-jog.y1*0.025;
+  const ux=lerp(-3.45,-2.2,underAmt)-jog.y1*0.025;
   const uy=lerp(-1.42,-0.18,underAmt)+(simSource==="program"&&mainState.group==="下挂"?clamp(mainState.pos.x/90,-0.25,0.35):0)+jog.x1*0.025;
   const uz=lerp(1.72,0.72,underAmt);
   box(ux,uy,uz,1.05,1.28,0.62,selectedComponentId==="under"?"#8a6a1f":"#3d5266");
@@ -2277,50 +2278,50 @@ function buildMainAssembly(root){
   const dark=webglMaterial(0x263746,0.34,0.72);
   const steel=webglMaterial(0xc7d3df,0.24,0.88,"brushed");
   const boxGroup=new THREE.Group();assembly.add(boxGroup);
-  addRoundedPanel(boxGroup,"main-box",-4.35,0,-0.18,1.85,2.45,1.95,sheet,0.12);
-  addBox(boxGroup,"main-box",-4.35,0.78,0.83,1.5,0.62,0.07,sheetLight);
-  addBox(boxGroup,"main-box",-4.35,-0.72,0.83,1.5,0.72,0.07,webglMaterial(0xaebfd0,0.5,0.42,"brushed"));
-  for(let i=0;i<6;i++)addBox(boxGroup,"main-box",-4.92+i*0.23,-0.72,0.88,0.1,0.5,0.025,dark);
-  addBox(boxGroup,"main-box",-3.48,0,0.55,0.035,2.2,0.035,webglMaterial(0x647f96,0.4,0.65));
-  addBox(boxGroup,"main-box",-4.35,1.18,0.45,1.65,0.035,0.035,webglMaterial(0x647f96,0.4,0.65));
-  const plate=addBox(boxGroup,"main-box",-4.35,0.78,0.885,1.18,0.5,0.018,
+  addRoundedPanel(boxGroup,"main-box",-3.85,0,-0.18,1.85,2.45,1.95,sheet,0.12);
+  addBox(boxGroup,"main-box",-3.85,0.78,0.83,1.5,0.62,0.07,sheetLight);
+  addBox(boxGroup,"main-box",-3.85,-0.72,0.83,1.5,0.72,0.07,webglMaterial(0xaebfd0,0.5,0.42,"brushed"));
+  for(let i=0;i<6;i++)addBox(boxGroup,"main-box",-4.42+i*0.23,-0.72,0.88,0.1,0.5,0.025,dark);
+  addBox(boxGroup,"main-box",-2.98,0,0.55,0.035,2.2,0.035,webglMaterial(0x647f96,0.4,0.65));
+  addBox(boxGroup,"main-box",-3.85,1.18,0.45,1.65,0.035,0.035,webglMaterial(0x647f96,0.4,0.65));
+  const plate=addBox(boxGroup,"main-box",-3.85,0.78,0.885,1.18,0.5,0.018,
     webglMaterial(0xffffff,0.32,0.25,"nameplate"));
   plate.castShadow=false;
-  [[-5.05,1.08],[-3.65,1.08],[-5.05,-1.08],[-3.65,-1.08]].forEach(function(p){
+  [[-4.55,1.08],[-3.15,1.08],[-4.55,-1.08],[-3.15,-1.08]].forEach(function(p){
     addScrew(boxGroup,"main-box",p[0],p[1],0.84,0.045,"z");
   });
-  addBox(boxGroup,"main-box",-4.35,-1.38,-0.1,1.95,0.28,1.65,webglMaterial(0x647f96,0.45,0.55));
-  addBox(boxGroup,"main-box",-4.35,-1.62,0.25,2.15,0.18,2.1,webglMaterial(0x526b80,0.45,0.6));
+  addBox(boxGroup,"main-box",-3.85,-1.38,-0.1,1.95,0.28,1.65,webglMaterial(0x647f96,0.45,0.55));
+  addBox(boxGroup,"main-box",-3.85,-1.62,0.25,2.15,0.18,2.1,webglMaterial(0x526b80,0.45,0.6));
   markPickable(boxGroup,"main-box");G.componentObjects["main-box"]=boxGroup;
 
   const moving=new THREE.Group();assembly.add(moving);G.groups.mainMoving=moving;
   const spin=new THREE.Group();moving.add(spin);G.mainSpin=spin;
-  addCyl(spin,"main-chuck",-3.28,0,0,0.74,0.34,"x",dark,44);
-  addTorus(spin,"main-chuck",-3.1,0,0,0.62,0.045,"x",steel);
+  addCyl(spin,"main-chuck",-2.72,0,0,1.02,0.34,"x",dark,44);
+  addTorus(spin,"main-chuck",-2.53,0,0,0.88,0.045,"x",steel);
   for(let i=0;i<10;i++){
     const a=i/10*Math.PI*2;
-    addCyl(spin,"main-chuck",-3.08,Math.cos(a)*0.58,Math.sin(a)*0.58,0.052,0.07,"x",
+    addCyl(spin,"main-chuck",-2.51,Math.cos(a)*0.82,Math.sin(a)*0.82,0.052,0.07,"x",
       webglMaterial(0xe2ecf5,0.2,0.92),18);
-    addCyl(spin,"main-chuck",-3.09,Math.cos(a)*0.58,Math.sin(a)*0.58,0.022,0.08,"x",dark,12);
+    addCyl(spin,"main-chuck",-2.52,Math.cos(a)*0.82,Math.sin(a)*0.82,0.022,0.08,"x",dark,12);
   }
-  addCyl(spin,"main-chuck",-2.96,0,0,0.5,0.36,"x",webglMaterial(0x465d70,0.3,0.82,"brushed"),40);
-  addCyl(spin,"main-chuck",-2.74,0,0,0.42,0.22,"x",steel,40);
+  addCyl(spin,"main-chuck",-2.38,0,0,0.62,0.36,"x",webglMaterial(0x465d70,0.3,0.82,"brushed"),40);
+  addCyl(spin,"main-chuck",-2.14,0,0,0.52,0.22,"x",steel,40);
   for(let i=0;i<3;i++){
     const a=i/3*Math.PI*2+0.42;
-    const jaw=addBox(spin,"main-chuck",-2.58,Math.cos(a)*0.34,Math.sin(a)*0.34,0.26,0.17,0.17,
+    const jaw=addBox(spin,"main-chuck",-1.98,Math.cos(a)*0.42,Math.sin(a)*0.42,0.26,0.17,0.17,
       webglMaterial(0x718da3,0.3,0.82));
     jaw.rotation.x=-a;
-    addBox(spin,"main-chuck",-2.43,Math.cos(a)*0.29,Math.sin(a)*0.29,0.12,0.11,0.11,dark);
+    addBox(spin,"main-chuck",-1.82,Math.cos(a)*0.36,Math.sin(a)*0.36,0.12,0.11,0.11,dark);
   }
   markPickable(spin,"main-chuck");G.componentObjects["main-chuck"]=spin;
-  addLabel(assembly,"主轴 Z1",-4.35,1.62,0.9,0.27,"main-box");
-  addLabel(assembly,guideLabel()+" · 夹头夹料",-1.82,-0.86,0.82,0.25,"main-chuck");
+  addLabel(assembly,"主轴 Z1",-4.15,-1.28,0.9,0.22,"main-box");
+  addLabel(assembly,guideLabel()+" · 夹头夹料",-1.55,-0.95,0.82,0.25,"main-chuck");
 }
 function upperToolLayout(gangSlots,liveSlots){
-  const spacing=Math.max(gangSlots.length,liveSlots.length)>6?0.34:0.38;
-  const gangSpan=Math.min(2.3,Math.max(0.8,(gangSlots.length-1)*spacing));
-  const liveSpan=Math.min(2.3,Math.max(0.8,(liveSlots.length-1)*spacing));
-  const gangCenter=-2.48;
+  const spacing=0.34;
+  const gangSpan=Math.min(2.04,Math.max(0.8,(gangSlots.length-1)*spacing));
+  const liveSpan=Math.min(2.04,Math.max(0.8,(liveSlots.length-1)*spacing));
+  const gangCenter=-1.92;
   const liveCenter=gangCenter-(gangSpan+liveSpan)/2-0.2;
   return {spacing:spacing,gangCenter:gangCenter,gangSpan:gangSpan,liveCenter:liveCenter,liveSpan:liveSpan,
     beamLeft:liveCenter-liveSpan/2-0.38,beamRight:gangCenter+gangSpan/2+0.38};
@@ -2361,15 +2362,16 @@ function buildGangAndLive(root){
   /* 白色钣金罩壳在横梁上方/后方（实机照片） */
   const enclosure=new THREE.Group();root.add(enclosure);
   const sheetWhite=webglMaterial(0xe8edf0,0.52,0.18,"cast");
-  addBox(enclosure,"bed",-3.42,2.48,-0.78,5.15,1.42,0.16,sheetWhite);
-  addBox(enclosure,"bed",-3.42,3.24,-0.38,5.35,0.2,1.05,sheetWhite);
-  addBox(enclosure,"bed",-5.86,1.55,-0.62,0.18,2.9,0.72,sheetWhite);
-  [[-5.35,2.95],[-3.42,2.95],[-1.45,2.95],[-5.35,2.05],[-1.45,2.05]].forEach(function(p){
+  const encCenter=(layout.beamLeft+layout.beamRight)/2,encWidth=layout.beamRight-layout.beamLeft+0.35;
+  addBox(enclosure,"bed",encCenter,2.48,-0.78,encWidth,1.42,0.16,sheetWhite);
+  addBox(enclosure,"bed",encCenter,3.24,-0.38,encWidth+0.2,0.2,1.05,sheetWhite);
+  addBox(enclosure,"bed",layout.beamLeft-0.12,1.55,-0.62,0.18,2.9,0.72,sheetWhite);
+  [[layout.beamLeft+0.45,2.95],[encCenter,2.95],[layout.beamRight-0.45,2.95],[layout.beamLeft+0.45,2.05],[layout.beamRight-0.45,2.05]].forEach(function(p){
     addScrew(enclosure,"bed",p[0],p[1],-0.68,0.045,"z");
   });
   markPickable(enclosure,"bed");
 
-  const gang=new THREE.Group();root.add(gang);G.groups.gang=gang;
+  const gang=new THREE.Group();gang.position.z=0.28;root.add(gang);G.groups.gang=gang;
   /* 一条深色横梁：右段排刀、左段动力头，同高同排 */
   const beamCenter=(layout.beamLeft+layout.beamRight)/2;
   const beamWidth=layout.beamRight-layout.beamLeft;
@@ -2394,42 +2396,42 @@ function buildGangAndLive(root){
     const bodyMat=webglMaterial(slot.tool?0x2e343b:0x8b98a5,0.36,0.72,"brushed").clone();
     G.activeMaterials[id]=[bodyMat];
     /* 长扁刀杆垂在主轴法兰/夹头前 */
-    addBox(g,id,0,1.02,0.64,0.22,1.14,0.15,bodyMat);
-    addBox(g,id,0.015,1.06,0.75,0.12,0.86,0.07,webglMaterial(0xb9c9d6,0.24,0.88));
+    addBox(g,id,0,0.92,0.64,0.22,1.34,0.15,bodyMat);
+    addBox(g,id,0.015,0.96,0.75,0.12,1.02,0.07,webglMaterial(0xb9c9d6,0.24,0.88));
     addBox(g,id,0,1.52,0.66,0.3,0.2,0.2,webglMaterial(0x111417,0.42,0.62));
     addScrew(g,id,0.015,1.34,0.81,0.032,"z");addScrew(g,id,0.015,1.04,0.81,0.032,"z");
-    addScrew(g,id,0.015,0.74,0.81,0.036,"z");
+    addScrew(g,id,0.015,0.58,0.81,0.036,"z");
     const name=slot.tool?slot.tool.name:"";
     const insertMat=webglMaterial(0xe8eef4,0.18,0.92);
     if(/切断|槽/.test(name)){
-      addBox(g,id,0,0.55,0.64,0.085,0.36,0.14,webglMaterial(0xb9c9d6,0.24,0.88));
-      addBox(g,id,0,0.36,0.64,0.07,0.17,0.16,insertMat);
-      addBox(g,id,0,0.27,0.64,0.085,0.035,0.18,webglMaterial(0xf5c04e,0.28,0.65));
+      addBox(g,id,0,0.42,0.64,0.085,0.36,0.14,webglMaterial(0xb9c9d6,0.24,0.88));
+      addBox(g,id,0,0.22,0.64,0.07,0.17,0.16,insertMat);
+      addBox(g,id,0,0.12,0.64,0.085,0.035,0.18,webglMaterial(0xf5c04e,0.28,0.65));
     }else{
-      addBox(g,id,0,0.57,0.64,0.15,0.32,0.14,webglMaterial(0xb9c9d6,0.24,0.88));
-      const tip=addCone(g,id,0.03,0.36,0.66,0.1,0.22,"y-",insertMat,4);
+      addBox(g,id,0,0.44,0.64,0.15,0.32,0.14,webglMaterial(0xb9c9d6,0.24,0.88));
+      const tip=addCone(g,id,0.03,0.2,0.66,0.1,0.22,"y-",insertMat,4);
       tip.rotation.y=Math.PI/4;
-      addBox(g,id,0.03,0.48,0.75,0.14,0.035,0.035,webglMaterial(0xf5c04e,0.28,0.65));
+      addBox(g,id,0.03,0.34,0.75,0.14,0.035,0.035,webglMaterial(0xf5c04e,0.28,0.65));
     }
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
-      disc.position.set(0,1.62,0.98);disc.scale.set(0.25,0.25,1);
+      disc.position.set(0,1.62,0.98);disc.scale.set(0.12,0.12,1);
       disc.userData.componentId=id;g.add(disc);
       G.stationDiscs[id]=disc;
     }
     markPickable(g,id);G.componentObjects[id]=g;
   });
   addLabel(gang,(official?"①车削排刀 ":"排刀 ")+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),
-    layout.gangCenter,2.2,0.72,0.26,"gang");
+    layout.gangCenter,2.24,0.72,0.16,"gang");
 
-  const live=new THREE.Group();root.add(live);G.groups.live=live;
+  const live=new THREE.Group();live.position.z=0.28;root.add(live);G.groups.live=live;
   /* 动力头段前板与排刀段同一横梁、同一高度 */
   addBox(live,"live",layout.liveCenter,1.62,0.5,layout.liveSpan+0.62,0.66,0.035,
     webglMaterial(0x1d1f22,0.44,0.52,"cast"));
   const plateText=makeTextSprite(currentMachineModel().id==="custom325"
       ?"SSC3813-CGAB11 Sowin硕方":"Sowin硕方 "+currentMachineModel().short,
-    {worldH:0.2,bg:"rgba(18,19,21,.94)",color:"#d8b36a",border:"rgba(216,179,106,.55)",fontSize:25});
-  plateText.position.set(layout.liveCenter,1.88,1.02);plateText.userData.componentId="live";
+    {worldH:0.13,bg:"rgba(18,19,21,.94)",color:"#d8b36a",border:"rgba(216,179,106,.55)",fontSize:25});
+  plateText.position.set(layout.liveCenter,1.8,1.02);plateText.userData.componentId="live";
   live.add(plateText);
   markPickable(live,"live");G.componentObjects.live=live;
   liveSlots.forEach(function(slot,i){
@@ -2440,7 +2442,7 @@ function buildGangAndLive(root){
     live.add(g);G.stationGroups[id]=g;
     const bodyMat=webglMaterial(slot.tool?0x24282d:0x8b98a5,0.38,0.68,"cast").clone();
     G.activeMaterials[id]=[bodyMat];
-    addRoundedPanel(g,id,0,1.16,0.64,0.34,0.5,0.52,bodyMat,0.06);
+    addRoundedPanel(g,id,0,1.22,0.64,0.34,0.42,0.52,bodyMat,0.06);
     addCyl(g,id,0,1.46,0.64,0.14,0.18,"y",webglMaterial(0x465d70,0.32,0.8),28);
     for(let k=0;k<8;k++){
       const a=k/8*Math.PI*2;
@@ -2450,23 +2452,23 @@ function buildGangAndLive(root){
     addCyl(g,id,0.13,1.32,0.88,0.042,0.16,"z",webglMaterial(0x2f80ed,0.35,0.35),16);
     addTube(g,id,[[0.13,1.34,0.94],[0.2,1.62,0.95],[0.08,1.86,0.62]],0.024,
       webglMaterial(0xeef6fc,0.42,0.15),24);
-    addCyl(g,id,0,0.88,0.7,0.105,0.18,"y",webglMaterial(0x33475a,0.3,0.82),28);
-    addTorus(g,id,0,0.8,0.7,0.1,0.022,"y",webglMaterial(0xd7e3ee,0.2,0.9));
+    addCyl(g,id,0,0.94,0.7,0.105,0.18,"y",webglMaterial(0x33475a,0.3,0.82),28);
+    addTorus(g,id,0,0.86,0.7,0.1,0.022,"y",webglMaterial(0xd7e3ee,0.2,0.9));
     const name=slot.tool?slot.tool.name:"";
     if(/铣/.test(name)){
-      addCyl(g,id,0,0.58,0.7,0.08,0.42,"y",webglMaterial(0xcbd9e6,0.22,0.9),24);
+      addCyl(g,id,0,0.66,0.7,0.08,0.34,"y",webglMaterial(0xcbd9e6,0.22,0.9),24);
       for(let k=0;k<4;k++){
         const a=k*Math.PI/2;
-        addBox(g,id,Math.cos(a)*0.08,0.4,0.7+Math.sin(a)*0.08,0.032,0.15,0.032,
+        addBox(g,id,Math.cos(a)*0.08,0.5,0.7+Math.sin(a)*0.08,0.032,0.15,0.032,
           webglMaterial(0xe8eef4,0.18,0.92));
       }
     }else{
-      addDrill(g,id,0,0.6,0.7,"y",0.46,0.06,false,-1);
+      addDrill(g,id,0,0.68,0.7,"y",0.38,0.06,false,-1);
     }
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0,1.58,1.02);disc.userData.componentId=id;
-      disc.scale.set(0.25,0.25,1);
+      disc.scale.set(0.12,0.12,1);
       g.add(disc);
       G.stationDiscs[id]=disc;
     }
@@ -2475,7 +2477,7 @@ function buildGangAndLive(root){
   addLabel(live,currentMachineModel().official
       ?"②侧铣动力"+currentMachineModel().sideLive
       :"动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""),
-    layout.liveCenter,2.2,0.72,0.26,"live");
+    layout.liveCenter,2.24,0.72,0.16,"live");
 }
 function buildUnderhang(root){
   const G=WEBGL_SIM;
@@ -2532,7 +2534,7 @@ addCyl(g,id,0,0,0.34,0.145,0.05,"z",webglMaterial(0x111417,0.42,0.62),32);
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(-0.2,0.18,0.46);disc.userData.componentId=id;
-      disc.scale.set(0.24,0.24,1);
+      disc.scale.set(0.17,0.17,1);
       g.add(disc);
       G.stationDiscs[id]=disc;
     }
@@ -2647,7 +2649,7 @@ function buildBackTools(root){
     if(n!==null){
       const disc=makeStationDisc(String(n),true,false);
       disc.position.set(-0.24,0.24,0.56);disc.userData.componentId=id;
-      disc.scale.set(0.25,0.25,1);
+      disc.scale.set(0.19,0.19,1);
       g.add(disc);
       G.stationDiscs[id]=disc;
     }
@@ -2713,16 +2715,16 @@ function buildCatcherAndCoolant(root){
   const catcher=new THREE.Group();root.add(catcher);G.groups.catcher=catcher;
   addRoundedPanel(catcher,"catcher",0,0,0,1.55,0.68,0.98,
     webglMaterial(0xc3d2df,0.46,0.38,"brushed"),0.1);
-  addBox(catcher,"catcher",0,-0.08,0.52,1.28,0.42,0.035,webglMaterial(0xe2ecf5,0.4,0.35));
-  addBox(catcher,"catcher",0,0.35,0,1.3,0.035,0.72,webglMaterial(0x263746,0.55,0.35));
-  addBox(catcher,"catcher",0,0.38,0.39,1.42,0.07,0.08,webglMaterial(0x829db2,0.35,0.75));
-  addBox(catcher,"catcher",0,0.38,-0.39,1.42,0.07,0.08,webglMaterial(0x829db2,0.35,0.75));
+  addBox(catcher,"catcher",0,-0.08,0.62,2.05,0.5,0.035,webglMaterial(0xe2ecf5,0.4,0.35));
+  addBox(catcher,"catcher",0,0.35,0,2.1,0.035,1.15,webglMaterial(0x263746,0.55,0.35));
+  addBox(catcher,"catcher",0,0.38,0.62,2.25,0.07,0.08,webglMaterial(0x829db2,0.35,0.75));
+  addBox(catcher,"catcher",0,0.38,-0.62,2.25,0.07,0.08,webglMaterial(0x829db2,0.35,0.75));
   const lid=new THREE.Group();lid.position.set(0,0.36,-0.46);catcher.add(lid);G.catcherLid=lid;
-  const lidMesh=addBox(lid,"catcher",0,0.04,0.48,1.62,0.1,0.98,
+  const lidMesh=addBox(lid,"catcher",0,0.04,0.62,2.3,0.1,1.28,
     webglMaterial(0xe2ecf5,0.38,0.42,"brushed"));
   lidMesh.rotation.x=-0.08;
-  addCyl(catcher,"catcher",-0.55,0.38,-0.48,0.055,0.34,"x",webglMaterial(0x526b80,0.35,0.8),20);
-  addCyl(catcher,"catcher",0.55,0.38,-0.48,0.055,0.34,"x",webglMaterial(0x526b80,0.35,0.8),20);
+  addCyl(catcher,"catcher",-0.95,0.38,-0.62,0.055,0.34,"x",webglMaterial(0x526b80,0.35,0.8),20);
+  addCyl(catcher,"catcher",0.95,0.38,-0.62,0.055,0.34,"x",webglMaterial(0x526b80,0.35,0.8),20);
   addBox(catcher,"catcher",0,-0.48,-0.2,0.28,0.42,0.28,webglMaterial(0x647f96,0.42,0.62));
   addLabel(catcher,"接料盒",0,-0.72,0.65,0.25,"catcher");
   markPickable(catcher,"catcher");G.componentObjects.catcher=catcher;
@@ -2766,16 +2768,16 @@ function buildModelExtras(root){
   if(guide!=="none"){
     const g=new THREE.Group();extras.add(g);
     const housing=webglMaterial(guide==="electric"?0x2f80ed:0x465d70,0.32,0.78,"brushed");
-    addCyl(g,"guide-bushing",-2.18,0,0,0.46,0.42,"x",housing,44);
-    addTorus(g,"guide-bushing",-1.96,0,0,0.38,0.045,"x",webglMaterial(0xd7e3ee,0.2,0.92));
-    addCyl(g,"guide-bushing",-1.9,0,0,0.3,0.18,"x",webglMaterial(0x263746,0.3,0.82),40);
+    addCyl(g,"guide-bushing",-1.62,0,0,0.46,0.42,"x",housing,44);
+    addTorus(g,"guide-bushing",-1.4,0,0,0.38,0.045,"x",webglMaterial(0xd7e3ee,0.2,0.92));
+    addCyl(g,"guide-bushing",-1.34,0,0,0.3,0.18,"x",webglMaterial(0x263746,0.3,0.82),40);
     if(guide==="electric"){
-      addRoundedPanel(g,"guide-bushing",-2.18,0.68,-0.25,0.62,0.42,0.58,
+      addRoundedPanel(g,"guide-bushing",-1.62,0.68,-0.25,0.62,0.42,0.58,
         webglMaterial(0x647f96,0.38,0.68,"cast"),0.07);
-      addTube(g,"guide-bushing",[[-2.18,0.48,-0.1],[-2.35,0.95,-0.45],[-2.7,1.25,-0.8]],
+      addTube(g,"guide-bushing",[[-1.62,0.48,-0.1],[-1.8,0.95,-0.45],[-2.15,1.25,-0.8]],
         0.035,webglMaterial(0xeef6fc,0.4,0.15),24);
     }
-    addLabel(g,guideLabel(),-2.12,0.82,0.55,0.27,"guide-bushing");
+    addLabel(g,guideLabel(),-1.56,0.82,0.55,0.27,"guide-bushing");
     markPickable(g,"guide-bushing");G.componentObjects["guide-bushing"]=g;
   }
   if(m.centerRest){
@@ -2850,20 +2852,20 @@ function buildMainProfile(rs,step,phase){
   const steel=webglMaterial(0xb9c9d6,0.22,0.9,"brushed");
   const polished=webglMaterial(0xd4e2ee,0.16,0.94,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
-  addCyl(group,"main-chuck",-1.72,0,0,0.31,1.72,"x",steel,44);
-  let flangeR=0.31,bossR=0.31,boreR=0,cut=false;
+  addCyl(group,"main-chuck",-1.42,0,0,0.22,0.8,"x",steel,44);
+  let flangeR=0.22,bossR=0.22,boreR=0,cut=false;
   if(simSource==="demo"){
     boreR=step>=1?0.17:0;
-    flangeR=step<4?0.31:(step===4?lerp(0.36,0.45,smooth(phase)):0.47);
-    bossR=step<4?0.31:(step===4?lerp(0.31,0.34,smooth(phase)):0.30);
+    flangeR=step<4?0.22:(step===4?lerp(0.26,0.32,smooth(phase)):0.34);
+    bossR=step<4?0.22:(step===4?lerp(0.22,0.24,smooth(phase)):0.22);
     cut=step>=7;
   }else{
     const main=rs.main;
-    if(/精车|粗车|切断/.test(main.op))flangeR=clamp(Math.abs(main.pos.x)/54,0.3,0.47);
-    if(main.group==="排刀"&&Math.abs(main.pos.x)<40)flangeR=clamp(Math.abs(main.pos.x)/54,0.24,0.47);
+    if(/精车|粗车|切断/.test(main.op))flangeR=clamp(Math.abs(main.pos.x)/74,0.22,0.34);
+    if(main.group==="排刀"&&Math.abs(main.pos.x)<40)flangeR=clamp(Math.abs(main.pos.x)/74,0.18,0.34);
     if(main.group==="下挂"&&main.pos.z<2)boreR=clamp(Math.abs(main.pos.x)/76,0.08,0.2);
     if(/镗孔|钻孔|点钻/.test(main.op))boreR=Math.max(boreR,0.17);
-    bossR=flangeR>0.36?0.30:0.31;
+    bossR=flangeR>0.27?0.22:0.22;
     cut=/M91|切断完成/.test(main.op);
   }
   const profile=[
@@ -2871,18 +2873,18 @@ function buildMainProfile(rs,step,phase){
     [bossR,0.08],[bossR,0.34],[bossR*0.9,0.42],[0.001,0.42]
   ];
   const part=latheFromProfile(profile,polished,56);
-  part.position.set(-0.48,0,0);part.userData.componentId="main-chuck";group.add(part);
+  part.position.set(-0.85,0,0);part.scale.x=0.65;part.userData.componentId="main-chuck";group.add(part);
   if(boreR>0){
-    addCyl(group,"main-chuck",-0.045,0,0,boreR,0.035,"x",dark,40);
-    addTorus(group,"main-chuck",-0.025,0,0,boreR,0.018,"x",steel);
-    addCyl(group,"main-chuck",-0.28,0,0,boreR*0.92,0.48,"x",
+    addCyl(group,"main-chuck",-0.285,0,0,boreR,0.035,"x",dark,40);
+    addTorus(group,"main-chuck",-0.265,0,0,boreR,0.018,"x",steel);
+    addCyl(group,"main-chuck",-0.52,0,0,boreR*0.92,0.48,"x",
       webglMaterial(0x526b80,0.35,0.7,null,0.55),36);
   }
   if(cut){
-    addTorus(group,"main-chuck",-0.91,0,0,flangeR,0.018,"x",
+    addTorus(group,"main-chuck",-1.05,0,0,flangeR,0.018,"x",
       webglMaterial(0xf5a400,0.3,0.55));
   }
-  const mark=addBox(group,"main-chuck",-1.25,0.315,0,1.25,0.018,0.035,
+  const mark=addBox(group,"main-chuck",-1.3,0.225,0,1.0,0.018,0.035,
     webglMaterial(0xffffff,0.25,0.65));
   mark.castShadow=false;
   markPickable(group,"main-chuck");
@@ -3043,7 +3045,7 @@ function updateToolpaths(rs){
   if(!show)return;
   function tip(channel,pos){
     if(channel==="main")return new THREE.Vector3(
-      clamp(-1.45+pos.z*0.07,-2.65,0.35),clamp(pos.x/58,-0.5,1.0),0.55);
+      clamp(-1.2+pos.z*0.07,-2.4,0.35),clamp(pos.x/58,-0.5,1.0),0.55);
     return new THREE.Vector3(clamp(1.45+pos.z*0.022,0.1,3.1),
       clamp(-pos.x/58,-0.8,0.8),0.5);
   }
@@ -3069,7 +3071,7 @@ function updateEffects(now,rs,mainTip,subTip){
   G.coolantPoints.visible=!!active;G.chipPoints.visible=!!active;
   if(!active)return;
   const targets=[];
-  if(rs.main.cutting)targets.push({src:[-1.18,0.42,0.28],dst:mainTip});
+  if(rs.main.cutting)targets.push({src:[-0.92,0.42,0.28],dst:mainTip});
   if(rs.sub.cutting)targets.push({src:[0.32,0.66,0.12],dst:subTip});
   const cp=G.coolantPoints.geometry.attributes.position.array;
   const hp=G.chipPoints.geometry.attributes.position.array;
@@ -3125,7 +3127,7 @@ function drawWebglSim(now){
   G.groups.mainMoving.position.x=mainMove;
   G.groups.gang.position.y=jog.x1*0.025;
   G.groups.live.position.y=jog.x1*0.025;
-  const underX=lerp(-3.55,-2.15,underAmt)-jog.y1*0.028;
+  const underX=lerp(-3.45,-2.2,underAmt)-jog.y1*0.028;
   const underY=lerp(-1.28,-0.12,underAmt)+
     (simSource==="program"&&mainState.group==="下挂"?clamp(mainState.pos.x/105,-0.22,0.32):0)+
     jog.x1*0.028;
@@ -3136,7 +3138,7 @@ function drawWebglSim(now){
   const subY=(simSource==="demo"?((step===1||step===8)?Math.sin(phase*Math.PI)*0.12:0):
     clamp(-subState.pos.x/105,-0.32,0.32))-jog.x2*0.028;
   G.groups.back.position.set(backOff+jog.z2*0.035,subY,currentMachineModel().id==="sz207n"?(jog.y2||0)*0.035:0);
-  G.groups.catcher.position.set(1.62,-1.62+catcherAmt*0.24,1.42-catcherAmt*0.34);
+  G.groups.catcher.position.set(0.35,-1.42+catcherAmt*0.24,1.85-catcherAmt*0.34);G.groups.catcher.scale.set(1.45,1.45,1.45);
   if(G.catcherLid)G.catcherLid.rotation.x=-catcherAmt*0.72;
   const fallingVisible=(simSource==="demo"&&step===2&&phase>0.35&&phase<0.82)||
     (simSource==="program"&&/落料|M117|M68/.test(subState.op));
@@ -3144,7 +3146,7 @@ function drawWebglSim(now){
     G.fallingPart.visible=!!fallingVisible;
     if(fallingVisible){
       const t=simSource==="demo"?smooth(clamp((phase-0.35)/0.47,0,1)):0.55;
-      G.fallingPart.position.set(1.62,lerp(subY-0.1,-1.08,t),lerp(0.25,1.18,t));
+      G.fallingPart.position.set(0.55,lerp(subY-0.1,-0.88,t),lerp(0.25,1.55,t));
       G.fallingPart.rotation.x=now*0.004;
     }
   }
@@ -3183,7 +3185,7 @@ function drawWebglSim(now){
   if(G.subProfile)G.subProfile.rotation.x=G.subSpin?G.subSpin.rotation.x:0;
   updateStationActive(mainState.station||0,subState.station||0);
   updateToolpaths(rs);
-  const mainTip=[-0.55+mainMove,0.28,0.28];
+  const mainTip=[-0.55+mainMove,0.16,0.28];
   const subTip=[1.72+backOff+jog.z2*0.035,subY+0.3,0.18];
   updateEffects(now,rs,mainTip,subTip);
   const pos=simCameraPosition(simCamera);
@@ -3282,8 +3284,8 @@ function draw2D(now){
   rect(55,245,150,190,selectedComponentId==="main-box"?"#f5c04e":"#8fa8bc",14);
   rect(190+jz,285,48,110,"#263746",10);
   for(let i=0;i<3;i++)rect(228+jz,300+i*28,24,16,"#718da3",5);
-  rect(238+jz,322,190,34,"#b9c9d6",8);
-  hit2("main-box",130,340,105);hit2("main-chuck",222+jz,340,68);hit2("bed",500,555,150);hit2("coolant",430,190,95);
+  rect(360+jz,322,68,34,"#b9c9d6",8);
+  hit2("main-box",130,340,105);hit2("main-chuck",327+jz,340,88);hit2("bed",500,555,150);hit2("coolant",430,190,95);
   let profileH=66,bore=false;
   if(simSource==="demo"){profileH=step>=5?76:66;bore=step>=1;}
   else{
@@ -3295,9 +3297,9 @@ function draw2D(now){
   if(bore){ctx.beginPath();ctx.arc(X(442+jz),Y(339),15*sx,0,Math.PI*2);ctx.fillStyle="#33475a";ctx.fill();}
   text("主轴 Z1",130,222,20);text(guideLabel(),315,392,17,"#687789");
   if(currentGuideMode()!=="none"){
-    rect(252+jz,292,34,94,currentGuideMode()==="electric"?"#2f80ed":"#465d70",10);
-    ctx.beginPath();ctx.arc(X(286+jz),Y(339),24*sx,0,Math.PI*2);ctx.fillStyle="#263746";ctx.fill();
-    hit2("guide-bushing",269+jz,339,62);
+    rect(360+jz,292,34,94,currentGuideMode()==="electric"?"#2f80ed":"#465d70",10);
+    ctx.beginPath();ctx.arc(X(394+jz),Y(339),24*sx,0,Math.PI*2);ctx.fillStyle="#263746";ctx.fill();
+    hit2("guide-bushing",377+jz,339,62);
   }
   if(currentMachineModel().centerRest){
     rect(398,392,34,92,"#647f96",8);
@@ -3308,9 +3310,9 @@ function draw2D(now){
   text(currentMachineModel().name+" · φ"+currentMachineModel().bar+" · "+currentMachineModel().toolsTotal+"把刀",500,24,19,"#31506f");
   /* 上方同一横梁：左段动力头、右段排刀垂在主轴法兰前（实机照片） */
   const official2d=currentMachineModel().official;
-  ctx.beginPath();ctx.arc(X(222+jz),Y(339),58*sx,0,Math.PI*2);ctx.fillStyle="#263746";ctx.fill();
-  ctx.beginPath();ctx.arc(X(222+jz),Y(339),38*sx,0,Math.PI*2);ctx.fillStyle="#465d70";ctx.fill();
-  rect(238+jz,322,190,34,"#b9c9d6",8);
+  ctx.beginPath();ctx.arc(X(327+jz),Y(339),95*sx,0,Math.PI*2);ctx.fillStyle="#263746";ctx.fill();
+  ctx.beginPath();ctx.arc(X(327+jz),Y(339),58*sx,0,Math.PI*2);ctx.fillStyle="#465d70";ctx.fill();
+  rect(360+jz,322,68,34,"#b9c9d6",8);
   rect(42,104-jx,392,46,"#e8edf0",8);
   rect(42,148-jx,392,50,selectedComponentId==="gang"||selectedComponentId==="live"?"#6b5518":"#17181a",8);
   rect(38,142-jx,400,9,"#3a3f45",5);
@@ -4684,18 +4686,32 @@ function restoreSimPanelState(){
 /* ===== OTA ===== */
 const DEFAULT_OTA_URL="https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/update.json";
 function bridge(){return window.AndroidBridge||null;}
+function otaSourceStatusText(migrated){
+  return (migrated?"已自动迁移旧更新源到 resilient 默认源。\n":"")+
+    "当前默认源：jsDelivr @main\n"+DEFAULT_OTA_URL+
+    "\n检查顺序：jsDelivr @main → GitHub API 交叉校验（取最高版本，防 CDN 缓存旧清单）→ GitHub Raw 最后备用"+
+    "\n下载顺序：清单内 commit 固定 jsDelivr 地址 → @main → GitHub API → Raw；APK/界面均校验 SHA-256";
+}
 function initSet(){
   const b=bridge();
   $("ver").textContent=b?b.getVersion():"网页预览";
   const savedOta=store.get("otaUrl","");
   const knownRepoOta=/^https:\/\/(raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|cdn\.jsdelivr\.net\/gh\/zliu67973-svg\/cnc-workbench@|api\.github\.com\/repos\/zliu67973-svg\/cnc-workbench\/contents\/).*update\.json/.test(savedOta);
+  const migrated=!!savedOta&&knownRepoOta&&savedOta!==DEFAULT_OTA_URL;
   $("otaUrl").value=(!savedOta||knownRepoOta)?DEFAULT_OTA_URL:savedOta;
   store.set("otaUrl",$("otaUrl").value);
+  $("otaSourceStatus").textContent=otaSourceStatusText(migrated);
   $("lastCheck").textContent=store.get("lastCheck","从未");
   if(b&&$("otaUrl").value)setTimeout(checkUpdate,1500);
 }
-function saveOta(){store.set("otaUrl",$("otaUrl").value.trim());$("otaMsg").textContent="更新源已保存";}
-function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaMsg").textContent="已恢复默认更新源（jsDelivr CDN，自动备用 GitHub API/Raw）";}
+function saveOta(){
+  let url=$("otaUrl").value.trim();
+  const known=/^https:\/\/(raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|cdn\.jsdelivr\.net\/gh\/zliu67973-svg\/cnc-workbench@|api\.github\.com\/repos\/zliu67973-svg\/cnc-workbench\/contents\/).*update\.json/.test(url);
+  if(known){url=DEFAULT_OTA_URL;$("otaUrl").value=url;}
+  store.set("otaUrl",url);$("otaSourceStatus").textContent=otaSourceStatusText(known);
+  $("otaMsg").textContent=known?"已规范为默认 resilient 更新源":"更新源已保存（自定义源优先，失败自动备用默认源）";
+}
+function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaSourceStatus").textContent=otaSourceStatusText(false);$("otaMsg").textContent="已恢复默认更新源（jsDelivr @main + GitHub API 交叉校验 + Raw 最后备用）";}
 function checkUpdate(){
   const url=$("otaUrl").value.trim(),b=bridge();
   if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
