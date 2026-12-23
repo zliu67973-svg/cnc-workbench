@@ -145,6 +145,35 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .channel b{display:block;margin:4px 0;font-size:14px}.channel span{color:var(--muted);font-size:12px;line-height:1.5}
 .legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .legend span{font-size:11px;color:#52667c;background:#eef4fa;border:1px solid var(--line);padding:5px 8px;border-radius:999px}
+.sim-source{margin-bottom:10px}.sim-source button{font-size:13px}
+.coord-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.coord{border:1px solid var(--line);border-radius:13px;background:#f8fbfe;padding:9px 7px;text-align:center;min-width:0}
+.coord b{display:block;font-size:12px;color:var(--blue2)}.coord span{display:block;font-size:15px;font-weight:850;margin:3px 0;white-space:nowrap}
+.coord small{display:block;color:var(--muted);font-size:10px;line-height:1.35}
+.axis-legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.axis-legend div{font-size:11px;color:#52667c;background:#eef4fa;border:1px solid var(--line);border-radius:10px;padding:7px 9px;line-height:1.5}
+.motion-line{margin-top:9px;border-radius:12px;background:#fff8e6;border:1px solid #f2d58a;color:#6d5510;padding:9px 11px;font-size:12px;line-height:1.55}
+.toggle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.toggle-grid button{border:1px solid var(--line);background:#fff;color:#52667c;border-radius:11px;padding:9px 4px;font-size:12px;font-weight:800}
+.toggle-grid button.on{background:var(--sky);border-color:#9fc3e8;color:var(--blue2)}
+.editor-card{margin-top:13px}.editor-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.editor-head h2{margin:0}
+.editor-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.editor-tools select{margin:0}
+.code-wrap{position:relative;border:1px solid #cbd9e8;border-radius:14px;overflow:hidden;background:#fbfdff}
+.code-lines{position:absolute;left:0;top:0;bottom:0;width:42px;padding:12px 7px 12px 0;text-align:right;color:#93a5b8;
+  font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef4fa;border-right:1px solid var(--line);overflow:hidden;white-space:pre}
+#simCode{border:0;border-radius:0;margin:0;padding-left:52px;min-height:300px;max-height:52vh;background:transparent;position:relative}
+#simCode:focus{box-shadow:none}
+.current-line{margin-top:9px;padding:10px 11px;border-radius:12px;background:#172433;color:#eaf3fc;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.current-line b{color:#ffd166}
+.lint-list{display:grid;gap:7px;margin-top:10px}.lint-item{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.5;color:#43576c}
+.lint-item.red{border-color:#f0b4b1;background:#fff5f5}.lint-item.yellow{border-color:#f2d58a;background:#fffaf0}.lint-item.green{border-color:#a9dcc9;background:#f2fbf7}
+.lint-item b{margin-right:6px}.cycle-box{margin-top:10px;font-size:12px;color:#43576c;background:#eef4fa;border:1px solid var(--line);border-radius:12px;padding:10px 11px;line-height:1.65}
+.tool-group-title{margin:15px 0 2px;font-size:13px;font-weight:900;color:var(--blue2);letter-spacing:.02em}
+.tool.empty{opacity:.78}.tool.empty .badge{background:linear-gradient(145deg,#aebfcf,#8298ad);box-shadow:none}
+.query-shell{padding:0;overflow:hidden}.query-head{display:flex;align-items:center;gap:10px;padding:14px 15px 11px}
+.query-head h2{margin:0}.query-head .muted{margin:2px 0 0}.query-head button{margin-left:auto;flex:none}
+.query-frame{display:block;width:100%;height:calc(100vh - 255px);min-height:560px;border:0;background:#fff}
+nav button{font-size:10px}nav button svg{width:20px;height:20px}
 @media(max-width:560px){
   header{padding:17px 15px 15px}.logo{width:43px;height:43px}.head-chip{display:none}
   main{padding:13px 11px 20px}.card{padding:15px}.sim-card{padding:12px}
@@ -153,8 +182,64 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .stage canvas{height:405px;min-height:350px}
   .hud{grid-template-columns:1fr 1fr;left:8px;right:8px;top:8px}.hud-card{padding:8px 9px}.hud-card .op{font-size:12px}
   .channel-grid{grid-template-columns:1fr}.product-row{grid-template-columns:1fr}
+  .coord-grid{grid-template-columns:repeat(3,1fr)}.toggle-grid{grid-template-columns:repeat(2,1fr)}
+  .axis-legend{grid-template-columns:1fr}.editor-tools{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Workbench-consistent clean light UI */
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#f8fafc;--ink:#1f2937;--muted:#6b7787;--line:#e2e8f0;--blue:#2563eb;--blue2:#1d4ed8;--sky:#eef4ff;--cyan:#0891b2;--amber:#d97706;--shadow:0 1px 3px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04);--radius:14px;--nav-h:66px}
+body{background:var(--bg);font-size:15px}
+header{color:var(--ink);background:rgba(255,255,255,.96);padding:15px 16px 13px;box-shadow:none;border-bottom:1px solid var(--line)}
+header:before,header:after{display:none}
+.header-in{max-width:860px;gap:11px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--sky);border:1px solid #dbeafe;color:var(--blue);backdrop-filter:none}
+.logo svg{width:25px;height:25px}
+header h1{font-size:21px;font-weight:800;letter-spacing:0}
+header p{margin-top:3px;opacity:1;color:var(--muted);font-size:12px}
+.head-chip{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:6px 9px;font-size:11px}
+main{max-width:860px;padding:14px 12px 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:11px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;font-weight:800;margin-bottom:9px}.card h3{font-size:14px;font-weight:800}
+.muted{font-size:13px;line-height:1.6}
+.hero-body{padding:15px}.status-row{margin-top:11px}
+.pill{background:#f1f5f9;color:#475569;border:1px solid var(--line);font-weight:650;padding:5px 9px}
+.layout-map{margin:0 15px 15px;padding:12px;border-radius:12px;background:#f8fafc}
+.layout-cell{min-height:52px;border-radius:10px;padding:8px}.layout-cell.main{background:#eff6ff;border-color:#bfdbfe}.layout-cell.sub{background:#f0fdf9;border-color:#bbf7d0}
+.grid{gap:9px;margin-bottom:11px}
+.entry{min-height:68px;border-radius:14px;background:#fff;padding:12px;gap:10px;box-shadow:var(--shadow)}
+.entry:hover{border-color:#cbd5e1;box-shadow:0 4px 16px rgba(15,23,42,.07)}
+.entry .icon{width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#334155}
+.entry svg{width:21px;height:21px}.entry b{font-size:15px}.entry span{font-size:11px}
+.product{border-radius:12px;padding:12px}
+nav{height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,23,42,.05);backdrop-filter:blur(14px)}
+nav button{border-radius:11px;color:#7a8696;font-size:10px;font-weight:650;gap:2px;position:relative}
+nav button svg{width:20px;height:20px}
+nav button.on{color:var(--blue);background:transparent}
+nav button.on:before{content:"";position:absolute;top:1px;width:18px;height:3px;border-radius:99px;background:var(--amber)}
+.seg{padding:3px;margin-bottom:11px;border-radius:12px;background:#edf1f5}
+.seg button{border-radius:9px;padding:9px 5px;font-size:13px;color:#64748b}
+.seg button.on{background:#fff;color:#1e293b;box-shadow:0 1px 5px rgba(15,23,42,.1)}
+.zone-tag{background:#334155}.zone-tag.sub{background:#0f766e}
+.tool{padding:11px 0}.badge{width:44px;height:44px;background:#eef4ff;color:var(--blue);border:1px solid #dbeafe;box-shadow:none}
+.badge.sub{background:#ecfdf5;color:#047857;border-color:#bbf7d0;box-shadow:none}
+.tool.empty .badge{background:#f1f5f9;color:#64748b;border-color:var(--line)}
+button.act{background:var(--blue);border-radius:11px;padding:11px 16px;font-size:14px;box-shadow:none}
+button.ghost{border-color:#d7dee8;color:#334155;border-radius:11px;padding:9px 12px;font-size:13px}
+button.ghost:hover{border-color:#b6c4d6;background:#f8fafc}
+input,select,textarea{padding:11px;border-color:#d7dee8;border-radius:11px;font-size:14px}
+input:focus,select:focus,textarea:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.big{font-size:26px;color:#1e293b}.result{border-radius:12px;background:#f8fafc;border:1px solid var(--line)}.result b{font-size:24px;color:#1e293b}
+.sim-card{padding:13px}.viewbar button{border-radius:999px;padding:7px 11px;font-size:12px;color:#64748b}
+.viewbar button.on{background:#1e293b;border-color:#1e293b;box-shadow:none}
+.stage{border-radius:14px;border-color:#dbe3ec;background:linear-gradient(180deg,#fbfcfe,#eef3f8 62%,#e5edf5)}
+.hud-card{border-color:rgba(226,232,240,.9);background:rgba(255,255,255,.88);border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+.coord-card,.channel-card,.toggle-btn,.lint-item,.cycle-box{border-radius:11px;box-shadow:none}
+.toggle-btn.on{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.query-shell{border-radius:14px}.query-head{padding:13px 14px 10px;border-bottom:1px solid var(--line);background:#fff}
+.query-frame{height:calc(100vh - 238px)}
+@media(max-width:560px){header{padding:13px 13px 11px}.head-chip{display:none}main{padding:11px 9px 18px}.card{padding:13px}.entry{min-height:64px;padding:11px}.entry .icon{width:35px;height:35px}.layout-grid{grid-template-columns:1fr 1fr}.query-head{align-items:flex-start}.query-frame{min-height:520px;height:calc(100vh - 232px)}}
+
 </style>
 </head>
 <body>
@@ -189,7 +274,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <div class="grid">
     <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><span><b>刀具</b><span>主轴 / 背轴分区</span></span></button>
     <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><span><b>程序</b><span>查看、编辑、复制</span></span></button>
-    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>3D 模拟</b><span>实机视角双通道</span></span></button>
+    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>程序模拟</b><span>编辑代码 · 3D 双通道</span></span></button>
+    <button class="entry" onclick="go('query')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></span><span><b>代码查询</b><span>G/M · 报警 · 面板</span></span></button>
     <button class="entry" onclick="go('calc')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span><b>计算</b><span>切削参数</span></span></button>
     <button class="entry" onclick="go('rec')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span><span><b>记录</b><span>生产记录</span></span></button>
     <button class="entry" onclick="go('set')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>设置 / 更新</b><span>OTA 自动检查</span></span></button>
@@ -210,6 +296,62 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <button onclick="setProd('1Q',this)">1Q401-C0380N</button>
   </div>
   <div class="card">
+    <div class="editor-head"><h2>机床刀位配置</h2><span class="pill">按每台机修改</span></div>
+    <p class="muted">可改每组刀位起止号、数量和顺序；保存后刀具页、2D/3D 模拟和程序刀号映射立即使用新配置。空刀位可点「添加」装刀。</p>
+    <div id="machineConfig"></div>
+    <div class="row">
+      <button class="act" onclick="saveMachineConfig()">保存刀位配置</button>
+      <button class="ghost" onclick="resetMachineConfig()">恢复 Sowin 325</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="ghost" onclick="exportToolConfig()">导出 JSON</button>
+      <button class="ghost" onclick="document.getElementById('toolImportFile').click()">导入 JSON</button>
+    </div>
+    <input id="toolImportFile" type="file" accept="application/json,.json" hidden onchange="importToolConfig(event)">
+    <textarea id="toolConfigJson" spellcheck="false" style="min-height:120px" placeholder="导出的刀具配置 JSON 会显示在这里，也可粘贴 JSON 后点导入文本"></textarea>
+    <button class="ghost" style="width:100%" onclick="importToolConfigText()">导入文本 JSON</button>
+    <p class="muted" id="toolConfigMsg"></p>
+  </div>
+  <div class="card" id="toolEditorCard" hidden>
+    <div class="editor-head"><h2 id="toolEditorTitle">编辑刀具</h2><span class="pill" id="toolEditorState">MAIN</span></div>
+    <div class="row">
+      <div><label>刀号 / 刀位</label><input id="teCode" placeholder="T0101 或 1"></div>
+      <div><label>名称 / 类型</label><input id="teName" placeholder="切断刀 2mm"></div>
+    </div>
+    <div class="row">
+      <div><label>通道</label><select id="teChannel"><option value="main">MAIN 主轴</option><option value="sub">SUB 背轴</option></select></div>
+      <div><label>刀组</label><select id="teGroup"><option>排刀</option><option>动力头</option><option>下挂</option><option>背轴固定刀位</option><option>特殊刀位</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>组内位置 / 顺序</label><input id="teOrder" type="number" step="1"></div>
+      <div><label>状态</label><select id="teEnabled"><option value="1">已装刀 / 启用</option><option value="0">空刀位 / 停用</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>刀杆</label><input id="teHolder"></div>
+      <div><label>刀片</label><input id="teInsert"></div>
+    </div>
+    <div class="row">
+      <div><label>R 角</label><input id="teR" placeholder="R0.2"></div>
+      <div><label>方向</label><input id="teDirection" placeholder="右手 / X+ / X-"></div>
+    </div>
+    <div class="row">
+      <div><label>寿命</label><input id="teLife" placeholder="480min"></div>
+      <div><label>夹长 / 伸出长</label><input id="teClamp" placeholder="25mm"></div>
+    </div>
+    <div class="row">
+      <div><label>推荐转速 S</label><input id="teSpeed" placeholder="2000"></div>
+      <div><label>推荐进给 F</label><input id="teFeed" placeholder="0.03"></div>
+    </div>
+    <label>规格 / 备注</label>
+    <textarea id="teSpec" spellcheck="false" style="min-height:92px"></textarea>
+    <div class="row">
+      <button class="act" onclick="saveToolEditor()">保存刀具</button>
+      <button class="ghost" onclick="closeToolEditor()">取消</button>
+    </div>
+    <button class="ghost" style="width:100%;margin-top:9px;color:var(--red);border-color:#f0b4b1" onclick="deleteToolEditor()">删除刀具（保留空刀位）</button>
+    <p class="muted" id="toolEditorMsg"></p>
+  </div>
+  <div class="card">
     <div class="zone-head"><span class="zone-tag">MAIN</span><h2 style="margin:0">主轴刀具</h2></div>
     <p class="muted" style="margin:0 0 4px">排刀 1–6 · 动力头 11–16 · 下挂 21–27，主轴夹料加工。</p>
     <div id="toolsMain"></div>
@@ -219,7 +361,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <p class="muted" style="margin:0 0 4px">背轴固定刀位 31–35，背轴夹料移动对刀。</p>
     <div id="toolsSub"></div>
   </div>
-  <p class="muted">点「编辑」可改规格，保存在本机。</p>
+  <p class="muted">点空刀位「添加」或已有刀具「编辑」，可改刀号、位置、刀杆、刀片、R 角、寿命和推荐参数，保存在本机。</p>
 </section>
 
 <section class="page" id="p-prog">
@@ -230,6 +372,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <div class="warn">草稿待核对：上机前单段确认零点、刀补与等待码，不能直接连续切削。</div>
     <textarea id="progText" spellcheck="false"></textarea>
     <div class="row"><button class="act" onclick="saveProg()">保存到本机</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
+    <button class="ghost" style="width:100%;margin-top:9px" onclick="sendArchiveToSim()">载入模拟编辑器</button>
     <p class="muted" id="progMsg"></p>
   </div>
 </section>
@@ -237,8 +380,17 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <section class="page" id="p-sim">
   <div class="card sim-card">
     <div class="sim-top">
-      <div><h2>双通道机床模拟</h2><p class="muted">主轴做新一件，背轴同时做上一件；对接切断时汇合。</p></div>
+      <div><h2>双通道程序模拟</h2><p class="muted">编辑主轴 / 背轴程序后逐行解释执行；主背轴同时运行，对接切断时汇合。</p></div>
       <div class="live-dot"><i></i>MAIN / SUB</div>
+    </div>
+    <div class="seg sim-source" id="simSourceSeg">
+      <button class="on" data-source="program" onclick="setSimSource('program',this)">程序模拟</button>
+      <button data-source="demo" onclick="setSimSource('demo',this)">工序演示</button>
+    </div>
+    <div class="seg sim-seg" id="channelModeSeg">
+      <button class="on" data-channel="sync" onclick="setChannelMode('sync',this)">双通道同步</button>
+      <button data-channel="main" onclick="setChannelMode('main',this)">只跑主轴</button>
+      <button data-channel="sub" onclick="setChannelMode('sub',this)">只跑背轴</button>
     </div>
     <div class="seg sim-seg" id="simModeSeg">
       <button class="on" data-mode="3d" onclick="setSimMode('3d',this)">3D 视角</button>
@@ -264,10 +416,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <div class="progress-meta"><span><b id="simStepName">—</b></span><span id="simStepCount">1 / 9</span></div>
       <input id="simProgress" type="range" min="0" max="800" value="0" step="1" aria-label="模拟进度">
     </div>
-    <div class="controls">
+    <div class="controls" style="grid-template-columns:48px 1fr 48px 48px 48px">
       <button class="icon-btn" onclick="stepSim(-1)" aria-label="上一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
       <button class="act play-btn" id="playBtn" onclick="togglePlay()"></button>
       <button class="icon-btn" onclick="stepSim(1)" aria-label="下一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button class="icon-btn" onclick="stopSim()" aria-label="停止"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
       <button class="icon-btn" onclick="replaySim()" aria-label="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6"/><path d="M5.5 11a8 8 0 1 1-1 5"/></svg></button>
     </div>
     <div class="seg speed-seg" id="speedSeg">
@@ -280,9 +433,74 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <div class="channel"><span class="chan">MAIN · Z1</span><b id="chanMainTitle">—</b><span id="chanMainText">—</span></div>
       <div class="channel sub"><span class="chan">SUB · Z2 / X2</span><b id="chanSubTitle">—</b><span id="chanSubText">—</span></div>
     </div>
-    <div class="legend">
-      <span>排刀 1–6</span><span>动力头 11–16</span><span>下挂 X1 / Y1</span><span>背轴刀 31–35 固定</span><span>无导套</span><span>示意模拟，尺寸不按比例</span>
+    <div class="coord-grid" aria-label="机床坐标">
+      <div class="coord"><b>Z1 主轴</b><span id="coordZ1">0.000</span><small>Z1+ 右 · Z1- 左</small></div>
+      <div class="coord"><b>X1 下挂</b><span id="coordX1">0.000</span><small>X1+ 上 · X1- 下</small></div>
+      <div class="coord"><b>Y1 下挂</b><span id="coordY1">0.000</span><small>Y1+ 左 · Y1- 右</small></div>
+      <div class="coord"><b>X2 背轴</b><span id="coordX2">0.000</span><small>X2- 上 · X2+ 下</small></div>
+      <div class="coord"><b>Z2 背轴</b><span id="coordZ2">0.000</span><small>Z2+ 右 · Z2- 左</small></div>
     </div>
+    <div class="axis-legend">
+      <div><b>MAIN 刀尖</b> <span id="tipMain">X— Z—</span><br>X 为直径值；排刀/动力头在主轴上方，下挂 X1/Y1 移动。</div>
+      <div><b>SUB 刀尖</b> <span id="tipSub">X— Z—</span><br>31–35 刀位固定，背轴夹料按 X2/Z2 移动对刀。</div>
+    </div>
+    <div class="motion-line" id="motionLine">运动方向：—</div>
+    <div class="toggle-grid">
+      <button id="toggleCoolant" class="on" onclick="toggleSimOption('coolant',this)">冷却液</button>
+      <button id="toggleToolpath" class="on" onclick="toggleSimOption('toolpath',this)">刀路轨迹</button>
+      <button id="toggleBlockSkip" class="on" onclick="toggleSimOption('blockSkip',this)">跳段 / ON</button>
+      <button id="toggleQuality" onclick="toggleSimOption('quality',this)">流畅画质</button>
+    </div>
+    <div class="cycle-box" id="cycleBox">节拍估算：—</div>
+    <div class="legend" id="simLegend"></div>
+  </div>
+
+  <div class="card editor-card">
+    <div class="editor-head">
+      <h2>程序编辑与模拟</h2><span class="pill">改码后自动重新编译</span>
+    </div>
+    <p class="muted">可直接改码或粘贴程序。模拟逐行执行 G/M/T/S/F、坐标、等待码与宏调用；未知行会标黄跳过，不会让模拟崩溃。</p>
+    <div class="seg" id="editorChannelSeg" style="margin-top:11px">
+      <button class="on" data-editor="main" onclick="setEditorChannel('main',this)">主轴 MAIN</button>
+      <button data-editor="sub" onclick="setEditorChannel('sub',this)">背轴 SUB</button>
+    </div>
+    <div class="editor-tools">
+      <select id="simProgPreset" onchange="loadSimPreset(this.value)">
+        <option value="030">030-020 V2（主 O3201 / 背 O3202）</option>
+        <option value="1Q">1Q401-C0380N 草稿</option>
+      </select>
+      <button class="ghost" onclick="compileProgramSim(true)">重新编译并模拟</button>
+    </div>
+    <div class="code-wrap">
+      <div class="code-lines" id="simCodeLines">1</div>
+      <textarea id="simCode" spellcheck="false" aria-label="模拟程序编辑器"></textarea>
+    </div>
+    <div class="current-line" id="currentLineBox">当前行：—</div>
+    <div class="row" style="margin-top:10px">
+      <button class="act" onclick="runEditedProgram()">运行模拟</button>
+      <button class="ghost" onclick="copySimProgram()">复制程序</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="ghost" onclick="saveSimToArchive()">存回程序档案</button>
+      <button class="ghost" onclick="restoreSimV2()">恢复 030-020 V2</button>
+    </div>
+    <p class="muted" id="simEditorMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>程序检查与撞刀提示</h2>
+    <p class="muted">红灯为明显风险，黄灯为需核对项，绿灯为当前简化检查通过。模拟不能保证实机不撞刀，上机前必须单段确认零点、刀补、刀长和夹持深度。</p>
+    <div class="lint-list" id="lintList"></div>
+  </div>
+</section>
+
+<section class="page" id="p-query">
+  <div class="card query-shell">
+    <div class="query-head">
+      <div><h2>G/M 代码与报警查询</h2><p class="muted">查询代码 · 计算工具 · 程序工具 · 术语对照 · 面板图解，离线可用。</p></div>
+      <button class="ghost" onclick="go('home')">返回首页</button>
+    </div>
+    <iframe class="query-frame" id="queryFrame" title="G/M 代码与报警查询工具" src="file:///android_asset/query.html"></iframe>
   </div>
 </section>
 
@@ -347,11 +565,12 @@ const ICONS={
   tools:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg>',
   prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg>',
   sim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  query:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg>',
   calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
   rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg>',
   set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'
 };
-const pages=[["home","首页"],["tools","刀具"],["prog","程序"],["sim","模拟"],["calc","计算"],["rec","记录"],["set","设置"]];
+const pages=[["home","首页"],["tools","刀具"],["prog","程序"],["sim","模拟"],["query","查询"],["calc","计算"],["rec","记录"],["set","设置"]];
 let currentPage="home";
 $("nav").innerHTML=pages.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')" aria-label="${p[1]}">${ICONS[p[0]]}<span>${p[1]}</span></button>`).join("");
 function go(id){
@@ -362,38 +581,269 @@ function go(id){
   if(id==="sim"){resizeSim();startSimLoop();}else{stopSimLoop();}
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function toolEdits(){return store.get("toolEdits",{});}
-function toolGroup(t,side){
-  const n=parseInt(String(t[0]).replace(/\D/g,""),10);
-  if(side==="sub")return "背轴固定刀位";
-  if(n>=11&&n<=16)return "动力头";
-  if(n>=21&&n<=27)return "下挂";
-  if(n>=90)return "特殊刀位";
-  return "排刀";
+const TOOL_GROUPS=[
+  {key:"gang",label:"排刀",channel:"main",start:1,end:6,reverse:false},
+  {key:"live",label:"动力头",channel:"main",start:11,end:16,reverse:false},
+  {key:"under",label:"下挂",channel:"main",start:21,end:27,reverse:false},
+  {key:"back",label:"背轴固定刀位",channel:"sub",start:31,end:35,reverse:false},
+  {key:"special",label:"特殊刀位",channel:"main",start:90,end:99,reverse:false}
+];
+function cloneJson(v){return JSON.parse(JSON.stringify(v));}
+function stationFromCode(code){
+  const digits=String(code||"").replace(/\D/g,"");
+  if(!digits)return null;
+  const n=parseInt(digits,10);
+  if(digits.length>=4)return Math.floor(n/100);
+  return n;
+}
+function groupForStation(station,channel){
+  if(channel==="sub")return station>=31&&station<=35?"背轴固定刀位":"特殊刀位";
+  if(station>=11&&station<=16)return "动力头";
+  if(station>=21&&station<=27)return "下挂";
+  if(station>=1&&station<=10)return "排刀";
+  return "特殊刀位";
+}
+function parseToolSpec(spec){
+  const s=String(spec||"");
+  const out={holder:"",insert:"",r:"",direction:"",life:"",speed:"",feed:"",clamp:""};
+  const parts=s.split("/").map(x=>x.trim()).filter(Boolean);
+  if(parts.length>1){out.holder=parts[0];out.insert=parts.slice(1).join(" / ");}
+  const r=s.match(/R\s?0?\.\d+/i);if(r)out.r=r[0].replace(/\s/g,"");
+  const life=s.match(/(\d+)\s*min/i);if(life)out.life=life[1]+"min";
+  const speed=s.match(/\bS\s?(\d{3,5})\b/i);if(speed)out.speed=speed[1];
+  const clamp=s.match(/夹长\s?(\d+(?:\.\d+)?)/);if(clamp)out.clamp=clamp[1]+"mm";
+  if(/右手/.test(s))out.direction="右手";
+  if(/X\+/.test(s))out.direction="X+";
+  if(/X-/.test(s))out.direction="X-";
+  return out;
+}
+function defaultToolConfig(){
+  const oldEdits=store.get("toolEdits",{});
+  const cfg={version:2,machine:{name:"ST_7X Sowin-SZ-325F",groups:{}},products:{}};
+  TOOL_GROUPS.forEach(g=>{cfg.machine.groups[g.key]={start:g.start,end:g.end,reverse:!!g.reverse};});
+  for(const product of Object.keys(TOOLS)){
+    cfg.products[product]={tools:[]};
+    for(const side of ["main","sub"]){
+      TOOLS[product][side].forEach((t,i)=>{
+        const station=stationFromCode(t[0]);
+        const spec=oldEdits[product+side+i]||t[2];
+        const parsed=parseToolSpec(spec);
+        cfg.products[product].tools.push(Object.assign({
+          id:product+"-"+side+"-"+i,code:t[0],station:station,name:t[1],channel:side,
+          group:groupForStation(station,side),order:station===null?99:station,spec:spec,enabled:true
+        },parsed));
+      });
+    }
+  }
+  return cfg;
+}
+let toolConfig=store.get("toolConfigV2",null);
+if(!toolConfig||!toolConfig.products||!toolConfig.machine){toolConfig=defaultToolConfig();store.set("toolConfigV2",toolConfig);}
+function saveToolConfig(){store.set("toolConfigV2",toolConfig);}
+function machineGroupConfig(key){
+  const base=TOOL_GROUPS.find(g=>g.key===key)||TOOL_GROUPS[0];
+  const saved=(toolConfig.machine.groups||{})[key]||{};
+  return {key:base.key,label:base.label,channel:base.channel,
+    start:Number.isFinite(+saved.start)?+saved.start:base.start,
+    end:Number.isFinite(+saved.end)?+saved.end:base.end,
+    reverse:!!saved.reverse};
+}
+function groupStations(key){
+  const g=machineGroupConfig(key);
+  const lo=Math.min(g.start,g.end),hi=Math.max(g.start,g.end),arr=[];
+  for(let n=lo;n<=hi&&arr.length<40;n++)arr.push(n);
+  return g.reverse?arr.reverse():arr;
+}
+function productTools(product){
+  product=product||prod;
+  if(!toolConfig.products[product])toolConfig.products[product]={tools:[]};
+  return toolConfig.products[product].tools;
+}
+function findTool(product,channel,station){
+  return productTools(product).find(t=>t.channel===channel&&Number(t.station)===Number(station)&&t.enabled!==false)||null;
+}
+function stationSlots(product,channel,groupLabel){
+  const group=TOOL_GROUPS.find(g=>g.label===groupLabel);
+  const tools=productTools(product).filter(t=>t.channel===channel&&t.group===groupLabel);
+  let stations=group?groupStations(group.key):[];
+  tools.forEach(t=>{if(t.station!==null&&t.station!==undefined&&!stations.includes(+t.station))stations.push(+t.station);});
+  const slots=stations.map((station,index)=>{
+    const tool=tools.find(t=>Number(t.station)===Number(station))||null;
+    return {station:station,channel:channel,group:groupLabel,index:index,tool:tool,
+      order:tool&&Number.isFinite(+tool.order)?+tool.order:index};
+  });
+  tools.filter(t=>t.station===null||t.station===undefined).forEach((tool,i)=>{
+    slots.push({station:null,channel:channel,group:groupLabel,index:slots.length+i,tool:tool,order:+tool.order||99});
+  });
+  slots.sort((a,b)=>(a.order-b.order)||((a.station||999)-(b.station||999)));
+  slots.forEach((s,i)=>s.index=i);
+  return slots;
+}
+function allStationSlots(product){
+  const out=[];
+  for(const side of ["main","sub"]){
+    const groups=side==="main"?["排刀","动力头","下挂","特殊刀位"]:["背轴固定刀位","特殊刀位"];
+    groups.forEach(g=>stationSlots(product,side,g).forEach(s=>out.push(s)));
+  }
+  return out;
+}
+function toolSpecText(t){
+  if(!t)return "空刀位，点添加装刀";
+  const bits=[];
+  if(t.holder)bits.push(t.holder);
+  if(t.insert)bits.push(t.insert);
+  if(t.r)bits.push(t.r);
+  if(t.direction)bits.push(t.direction);
+  if(t.life)bits.push("寿命"+t.life);
+  if(t.clamp)bits.push("夹长"+t.clamp);
+  if(t.speed)bits.push("S"+t.speed);
+  if(t.feed)bits.push("F"+t.feed);
+  if(t.spec&&!bits.length)bits.push(t.spec);
+  else if(t.spec&&t.spec.length>90)bits.push(t.spec);
+  return bits.join(" · ")||t.spec||"已装刀";
+}
+function renderMachineConfig(){
+  const el=$("machineConfig");if(!el)return;
+  el.innerHTML=TOOL_GROUPS.filter(g=>g.key!=="special").map(g=>{
+    const c=machineGroupConfig(g.key);
+    return `<div class="row" style="align-items:end">
+      <div><label>${g.label} 起始号</label><input id="cfg-${g.key}-start" type="number" value="${c.start}"></div>
+      <div><label>${g.label} 结束号</label><input id="cfg-${g.key}-end" type="number" value="${c.end}"></div>
+      <div><label>排列方向</label><select id="cfg-${g.key}-reverse">
+        <option value="0" ${c.reverse?"":"selected"}>小号到大号</option>
+        <option value="1" ${c.reverse?"selected":""}>大号到小号</option>
+      </select></div>
+    </div>`;
+  }).join("");
+}
+function saveMachineConfig(){
+  for(const g of TOOL_GROUPS.filter(x=>x.key!=="special")){
+    const start=parseInt($("cfg-"+g.key+"-start").value,10);
+    const end=parseInt($("cfg-"+g.key+"-end").value,10);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||Math.abs(end-start)>39){
+      $("toolConfigMsg").textContent=g.label+"刀位范围不正确，每组最多 40 个刀位。";return;
+    }
+    toolConfig.machine.groups[g.key]={start:start,end:end,reverse:$("cfg-"+g.key+"-reverse").value==="1"};
+  }
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("toolConfigMsg").textContent="刀位配置已保存，模拟和程序刀号映射已更新。";
+}
+function resetMachineConfig(){
+  toolConfig=defaultToolConfig();saveToolConfig();renderMachineConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("toolConfigMsg").textContent="已恢复 Sowin 325 默认刀具与刀位配置。";
+}
+function exportToolConfig(){
+  $("toolConfigJson").value=JSON.stringify(toolConfig,null,2);
+  $("toolConfigMsg").textContent="配置 JSON 已导出到文本框，可复制保存。";
+}
+function applyImportedToolConfig(text){
+  const cfg=JSON.parse(text);
+  if(!cfg||!cfg.machine||!cfg.products)throw new Error("JSON 缺少 machine/products");
+  toolConfig=cfg;saveToolConfig();renderMachineConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("toolConfigMsg").textContent="刀具配置导入成功。";
+}
+function importToolConfigText(){
+  try{applyImportedToolConfig($("toolConfigJson").value);}
+  catch(e){$("toolConfigMsg").textContent="导入失败："+e.message;}
+}
+function importToolConfig(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{applyImportedToolConfig(String(reader.result||""));}catch(e){$("toolConfigMsg").textContent="导入失败："+e.message;}};
+  reader.readAsText(file);
+}
+let editingToolId=null,editingToolStation=null,editingToolChannel="main",editingToolGroup="排刀";
+function openToolEditor(channel,group,station,toolId){
+  const tool=toolId?productTools().find(t=>t.id===toolId):null;
+  editingToolId=tool?tool.id:null;
+  editingToolStation=station===undefined||station===null?null:+station;
+  editingToolChannel=channel;editingToolGroup=group;
+  $("toolEditorCard").hidden=false;
+  $("toolEditorTitle").textContent=tool?"编辑刀具":"添加刀具";
+  $("toolEditorState").textContent=(channel==="main"?"MAIN":"SUB")+" · "+group;
+  $("teCode").value=tool?tool.code:(station===null?"":"T"+String(station).padStart(2,"0")+String(station).padStart(2,"0"));
+  $("teName").value=tool?tool.name:"";
+  $("teChannel").value=tool?tool.channel:channel;
+  $("teGroup").value=tool?tool.group:group;
+  $("teOrder").value=tool?tool.order:(station===null?99:station);
+  $("teEnabled").value=tool&&tool.enabled===false?"0":"1";
+  $("teHolder").value=tool?tool.holder||"":"";
+  $("teInsert").value=tool?tool.insert||"":"";
+  $("teR").value=tool?tool.r||"":"";
+  $("teDirection").value=tool?tool.direction||"":"";
+  $("teLife").value=tool?tool.life||"":"";
+  $("teClamp").value=tool?tool.clamp||"":"";
+  $("teSpeed").value=tool?tool.speed||"":"";
+  $("teFeed").value=tool?tool.feed||"":"";
+  $("teSpec").value=tool?tool.spec||"":"";
+  $("toolEditorMsg").textContent="";
+  $("toolEditorCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeToolEditor(){$("toolEditorCard").hidden=true;editingToolId=null;}
+function saveToolEditor(){
+  const code=$("teCode").value.trim().toUpperCase();
+  const station=stationFromCode(code);
+  const channel=$("teChannel").value;
+  const duplicate=productTools().find(t=>t.id!==editingToolId&&t.channel===channel&&station!==null&&Number(t.station)===station&&t.enabled!==false);
+  if(duplicate){
+    $("toolEditorMsg").textContent="警告："+(channel==="main"?"主轴":"背轴")+"已有 "+duplicate.code+" 占用 "+station+" 号刀位，请先改号或删除原刀具。";
+    return;
+  }
+  const data={
+    id:editingToolId||("tool-"+Date.now()),code:code||"T??",station:station,
+    name:$("teName").value.trim()||"未命名刀具",channel:channel,group:$("teGroup").value,
+    order:parseFloat($("teOrder").value)||0,enabled:$("teEnabled").value==="1",
+    holder:$("teHolder").value.trim(),insert:$("teInsert").value.trim(),r:$("teR").value.trim(),
+    direction:$("teDirection").value.trim(),life:$("teLife").value.trim(),clamp:$("teClamp").value.trim(),
+    speed:$("teSpeed").value.trim(),feed:$("teFeed").value.trim(),spec:$("teSpec").value.trim()
+  };
+  const tools=productTools();
+  const idx=tools.findIndex(t=>t.id===data.id);
+  if(idx>=0)tools[idx]=data;else tools.push(data);
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("toolEditorMsg").textContent="已保存，模拟刀位和程序映射已更新。";
+  setTimeout(closeToolEditor,450);
+}
+function deleteToolEditor(){
+  if(!editingToolId){closeToolEditor();return;}
+  toolConfig.products[prod].tools=productTools().filter(t=>t.id!==editingToolId);
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());closeToolEditor();
 }
 function renderTools(){
-  const ed=toolEdits();
-  for(const side of["main","sub"]){
-    $(side==="main"?"toolsMain":"toolsSub").innerHTML=TOOLS[prod][side].map((t,i)=>{
-      const key=prod+side+i;
-      const spec=ed[key]||t[2];
-      return `<div class="tool"><div class="badge ${side==="sub"?"sub":""}">${escapeHtml(t[0].replace("T",""))}</div>
-        <div class="tool-main"><b>${escapeHtml(t[0])} ${escapeHtml(t[1])}</b>
-        <div class="muted">${escapeHtml(toolGroup(t,side))} · ${escapeHtml(spec)}</div></div>
-        <button class="ghost" onclick="editTool('${key}')">编辑</button></div>`;
+  renderMachineConfig();
+  for(const side of ["main","sub"]){
+    const groups=side==="main"?["排刀","动力头","下挂","特殊刀位"]:["背轴固定刀位","特殊刀位"];
+    $(side==="main"?"toolsMain":"toolsSub").innerHTML=groups.map(group=>{
+      const slots=stationSlots(prod,side,group);
+      if(!slots.length)return "";
+      return `<div class="tool-group-title">${group}</div>`+slots.map(slot=>{
+        const t=slot.tool;
+        const badge=slot.station===null?"?":slot.station;
+        const title=t?(t.code+" "+t.name):((slot.station===null?"特殊刀位":slot.station+" 号刀位")+" · 空刀位");
+        const spec=t?toolSpecText(t):"空刀位，点添加装刀";
+        const action=t?`openToolEditor('${side}','${group}',${slot.station===null?"null":slot.station},'${t.id}')`
+                      :`openToolEditor('${side}','${group}',${slot.station===null?"null":slot.station},null)`;
+        return `<div class="tool ${t?"":"empty"}"><div class="badge ${side==="sub"?"sub":""}">${escapeHtml(badge)}</div>
+          <div class="tool-main"><b>${escapeHtml(title)}</b>
+          <div class="muted">位置 ${slot.index+1} · ${escapeHtml(spec)}</div></div>
+          <button class="ghost" onclick="${action}">${t?"编辑":"添加"}</button></div>`;
+      }).join("");
     }).join("");
   }
-}
-function editTool(key){
-  const ed=toolEdits();
-  const v=prompt("规格（刀杆 / 刀片 / R角 / 寿命 / 转速）",ed[key]||"");
-  if(v!==null){ed[key]=v;store.set("toolEdits",ed);renderTools();}
+  const legend=$("simLegend");
+  if(legend){
+    const counts=TOOL_GROUPS.filter(g=>g.key!=="special").map(g=>{
+      const c=machineGroupConfig(g.key);return `${g.label} ${c.start}–${c.end}`;
+    });
+    legend.innerHTML=counts.concat(["无导套","示意模拟，尺寸不按比例"]).map(x=>`<span>${escapeHtml(x)}</span>`).join("");
+  }
 }
 function setProd(p,btn){
   prod=p;
   document.querySelectorAll("#prodSeg button").forEach(b=>b.classList.toggle("on",b===btn));
   renderTools();
 }
+
 const progSel=$("progSel");
 progSel.innerHTML=Object.keys(PROGS).map(k=>`<option>${escapeHtml(k)}</option>`).join("");
 function loadProg(){
@@ -482,10 +932,61 @@ function updatePlayBtn(){
     ?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>暂停</span>'
     :'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg><span>播放</span>';
 }
-function updateSimUI(force){
+function demoRenderState(){
   const st=simState(),d=st.data;
+  const main={channel:"main",pos:{x:d.main.station>=21?0:26,z:0,y:0},tool:d.main.tool,station:d.main.station,
+    group:groupForProgramStation("main",d.main.station),s:d.main.s,f:d.main.f==="—"?null:parseFloat(String(d.main.f).replace("F","")),
+    feedMode:/mm\/min/.test(d.main.f)?"G98":"G99",motion:d.main.f==="—"?"G00":"G01",op:d.main.op,line:0,n:null,raw:d.main.op,
+    cutting:d.main.f!=="—"&&d.main.s>0,rapid:d.main.f==="—",coolant:true,catcher:st.step===2?1:0,vector:{x:0,z:0,y:0}};
+  const sub={channel:"sub",pos:{x:d.sub.station?25:0,z:st.step>=6&&st.step<=7?9:0,y:0},tool:d.sub.tool,station:d.sub.station,
+    group:groupForProgramStation("sub",d.sub.station),s:d.sub.s,f:d.sub.f==="—"?null:parseFloat(String(d.sub.f).replace("F","")),
+    feedMode:/mm\/min/.test(d.sub.f)?"G98":"G99",motion:d.sub.f==="—"?"G00":"G01",op:d.sub.op,line:0,n:null,raw:d.sub.op,
+    cutting:d.sub.f!=="—"&&d.sub.s>0,rapid:d.sub.f==="—",coolant:true,catcher:st.step===2?1:0,vector:{x:0,z:0,y:0}};
+  return {main:main,sub:sub,demo:st,data:d};
+}
+function currentRenderState(){
+  if(simSource==="demo")return demoRenderState();
+  const states=programStatesAt(programTime);
+  return {main:states.main,sub:states.sub,demo:null,data:null};
+}
+function updateCoordinateUI(main,sub){
+  const c=machineCoords(main,sub);
+  $("coordZ1").textContent=fmtNum(c.z1);
+  $("coordX1").textContent=fmtNum(c.x1);
+  $("coordY1").textContent=fmtNum(c.y1);
+  $("coordX2").textContent=fmtNum(c.x2);
+  $("coordZ2").textContent=fmtNum(c.z2);
+  $("tipMain").textContent="X"+fmtNum(main.pos.x)+" Z"+fmtNum(main.pos.z)+" · "+(main.tool||"—");
+  $("tipSub").textContent="X"+fmtNum(sub.pos.x)+" Z"+fmtNum(sub.pos.z)+" · "+(sub.tool||"—");
+  $("motionLine").textContent="运动方向："+motionDescription(main,sub);
+}
+function updateSimUI(force){
   const slider=$("simProgress");
-  slider.value=Math.round(st.p*100);
+  if(simSource==="program"){
+    if(!programSim)compileProgramSim(false);
+    const states=programStatesAt(programTime);
+    const main=states.main,sub=states.sub;
+    const frac=programSim.duration?clamp(programTime/programSim.duration,0,1):0;
+    slider.max=1000;slider.value=Math.round(frac*1000);
+    slider.style.setProperty("--fill",(frac*100)+"%");
+    $("simStepName").textContent=(channelMode==="sync"?"双通道同步":channelMode==="main"?"主轴单通道":"背轴单通道")+" · "+programTime.toFixed(1)+"s";
+    $("simStepCount").textContent=programSim.duration.toFixed(1)+"s";
+    $("hudMainOp").textContent=(main.n!==null&&main.n!==undefined?"N"+main.n+" ":"")+main.op;
+    $("hudSubOp").textContent=(sub.n!==null&&sub.n!==undefined?"N"+sub.n+" ":"")+sub.op;
+    $("hudMainSf").innerHTML=`${escapeHtml(main.tool||"—")} · <b>S${Math.round(main.s||0)}</b> ${escapeHtml(fmtFeed(main))}`;
+    $("hudSubSf").innerHTML=`${escapeHtml(sub.tool||"—")} · <b>S${Math.round(sub.s||0)}</b> ${escapeHtml(fmtFeed(sub))}`;
+    $("chanMainTitle").textContent="第 "+(main.line||"—")+" 行 · "+main.op;
+    $("chanMainText").textContent=`刀具 ${main.tool||"—"} · ${main.group||"—"} · X${fmtNum(main.pos.x)} Z${fmtNum(main.pos.z)} · ${main.spindle||""} · 夹头${main.chuck||""}`;
+    $("chanSubTitle").textContent="第 "+(sub.line||"—")+" 行 · "+sub.op;
+    $("chanSubText").textContent=`刀具 ${sub.tool||"—"} · ${sub.group||"—"} · X${fmtNum(sub.pos.x)} Z${fmtNum(sub.pos.z)} · ${sub.spindle||""} · 夹头${sub.chuck||""}`;
+    updateCoordinateUI(main,sub);
+    const current=editorChannel==="main"?main:sub;
+    $("currentLineBox").innerHTML=`<b>${editorChannel.toUpperCase()} 第 ${current.line||"—"} 行</b> ${escapeHtml(current.raw||current.op||"—")}`;
+    if(current.line)highlightEditorLine(current.line,false);
+    return;
+  }
+  const st=simState(),d=st.data;
+  slider.max=800;slider.value=Math.round(st.p*100);
   slider.style.setProperty("--fill",(st.p/(SIM_STEPS.length-1)*100)+"%");
   if(force||st.step!==simLastStep){
     simLastStep=st.step;
@@ -500,9 +1001,17 @@ function updateSimUI(force){
     $("chanSubTitle").textContent=d.sub.op;
     $("chanSubText").textContent=d.sub.text;
   }
+  const rs=demoRenderState();
+  updateCoordinateUI(rs.main,rs.sub);
+  $("currentLineBox").textContent="当前为工序演示；切换到「程序模拟」可逐行执行编辑器代码。";
 }
 function setSimProgress(v){
-  simProgress=clamp(v,0,SIM_STEPS.length-1);
+  if(simSource==="program"){
+    if(!programSim)compileProgramSim(false);
+    programTime=clamp(v,0,programSim.duration);
+  }else{
+    simProgress=clamp(v,0,SIM_STEPS.length-1);
+  }
   updateSimUI(false);
   drawSimFrame(performance.now());
 }
@@ -512,13 +1021,31 @@ function togglePlay(){
   updatePlayBtn();
   startSimLoop();
 }
+function programBoundaries(){
+  if(!programSim)compileProgramSim(false);
+  const vals=new Set([0,programSim.duration]);
+  programSim.mainEvents.concat(programSim.subEvents).forEach(e=>{vals.add(e.start);vals.add(e.end);});
+  return Array.from(vals).sort((a,b)=>a-b);
+}
 function stepSim(dir){
   simPlaying=false;updatePlayBtn();
-  const cur=Math.round(simProgress);
-  setSimProgress(clamp(cur+dir,0,SIM_STEPS.length-1));
+  if(simSource==="program"){
+    const bounds=programBoundaries();
+    let target=dir>0?programSim.duration:0;
+    if(dir>0){for(const b of bounds){if(b>programTime+0.001){target=b;break;}}}
+    else{for(let i=bounds.length-1;i>=0;i--){if(bounds[i]<programTime-0.001){target=bounds[i];break;}}}
+    setSimProgress(target);
+  }else{
+    const cur=Math.round(simProgress);
+    setSimProgress(clamp(cur+dir,0,SIM_STEPS.length-1));
+  }
+}
+function stopSim(){
+  simPlaying=false;updatePlayBtn();setSimProgress(0);
 }
 function replaySim(){
-  simProgress=0;simPlaying=true;simLastTs=0;updatePlayBtn();updateSimUI(true);startSimLoop();
+  if(simSource==="program")programTime=0;else simProgress=0;
+  simPlaying=true;simLastTs=0;updatePlayBtn();updateSimUI(true);startSimLoop();
 }
 function setSpeed(v,btn){
   simSpeed=v;
@@ -541,11 +1068,14 @@ function setView(name,btn){
 }
 $("simProgress").addEventListener("input",e=>{
   simPlaying=false;updatePlayBtn();
-  setSimProgress(+e.target.value/100);
+  if(simSource==="program"){
+    if(!programSim)compileProgramSim(false);
+    setSimProgress(+e.target.value/1000*programSim.duration);
+  }else setSimProgress(+e.target.value/100);
 });
 function resizeCanvas(c){
   const r=c.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1,1.75);
+  const dpr=Math.min(window.devicePixelRatio||1,typeof simOptions!=="undefined"&&simOptions.quality?2:1.35);
   const w=Math.max(320,Math.round(r.width*dpr));
   const h=Math.max(300,Math.round(r.height*dpr));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
@@ -567,8 +1097,14 @@ function startSimLoop(){
     if(currentPage!=="sim"||document.hidden)return;
     if(simPlaying){
       if(simLastTs){
-        simProgress+=(ts-simLastTs)/2400*simSpeed;
-        if(simProgress>=SIM_STEPS.length-1)simProgress=0;
+        if(simSource==="program"){
+          if(!programSim)compileProgramSim(false);
+          programTime+=(ts-simLastTs)/1000*simSpeed;
+          if(programTime>=programSim.duration){programTime=programSim.duration;simPlaying=false;updatePlayBtn();}
+        }else{
+          simProgress+=(ts-simLastTs)/2400*simSpeed;
+          if(simProgress>=SIM_STEPS.length-1)simProgress=0;
+        }
         updateSimUI(false);
       }
       simLastTs=ts;
@@ -620,16 +1156,32 @@ function draw3D(now){
   const c=$("cv3d"),ctx=c.getContext("2d");
   const {w,h}=resizeCanvas(c);
   const project=makeProjector(w,h);
-  const st=simState(),step=st.step,phase=st.phase,data=st.data;
+  const rs=currentRenderState();
+  const mainState=rs.main,subState=rs.sub;
+  const st=rs.demo||{step:0,phase:mainState.frac||0};
+  const step=st.step,phase=st.phase;
+  const data={
+    main:{s:mainState.s||0,f:mainState.cutting?fmtFeed(mainState):"—",station:mainState.station||0},
+    sub:{s:subState.s||0,f:subState.cutting?fmtFeed(subState):"—",station:subState.station||0}
+  };
   const next=Math.min(SIM_STEPS.length-1,step+1);
   const mix=(arr)=>lerp(arr[step],arr[next],smooth(phase));
-  const underAmt=mix([0,1,1,1,0,0,0,0,0]);
-  const backOff=mix([0,0,0,0,0,0,-2.32,-2.32,0]);
-  const catcherAmt=mix([0,0,1,0,0,0,0,0,0]);
-  const feedPulse=(step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0;
-  const mainX=-3.28+feedPulse;
-  const barEnd=-0.82+feedPulse;
+  const underAmt=simSource==="demo"?mix([0,1,1,1,0,0,0,0,0])
+    :(mainState.group==="下挂"?clamp(1-Math.abs(mainState.pos.x)/55,0.25,1):0);
+  let backOff;
+  if(simSource==="demo")backOff=mix([0,0,0,0,0,0,-2.32,-2.32,0]);
+  else if(/对接|夹持|M91|切断/.test(mainState.op+" "+subState.op)||(subState.pos.z>=5&&subState.pos.z<=15&&!subState.station))backOff=-2.62;
+  else if(subState.station)backOff=-0.72+clamp(subState.pos.z,-5,100)/160;
+  else backOff=clamp((subState.pos.z-100)/100,-1,0)*0.55;
+  const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
+  const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
+  const mainX=-3.28+(simSource==="program"?clamp(mainState.pos.z,-15,19)/90:feedPulse);
+  const barEnd=-0.82+(simSource==="program"?clamp(mainState.pos.z,-15,19)/110:feedPulse);
   const activeMain=data.main.station,activeSub=data.sub.station;
+  const gangSlots=stationSlots(prod,"main","排刀");
+  const liveSlots=stationSlots(prod,"main","动力头");
+  const underSlots=stationSlots(prod,"main","下挂");
+  const backSlots=stationSlots(prod,"sub","背轴固定刀位");
   const faces=[],lines=[],labels=[],discs=[];
   function face(pts,color,alpha){
     const pp=pts.map(project);
@@ -663,9 +1215,18 @@ function draw3D(now){
     face(ring.map(v=>v[0]),shade(color,.9));
     face(ring.map(v=>v[1]).reverse(),shade(color,1.05));
   }
-  function line(pts,color,width,alpha){
+  function line(pts,color,width,alpha,dash){
     const pp=pts.map(project);
-    lines.push({pp,color,width:width||2,alpha:alpha===undefined?1:alpha,z:pp.reduce((a,p)=>a+p.z,0)/pp.length});
+    lines.push({pp,color,width:width||2,alpha:alpha===undefined?1:alpha,dash:!!dash,z:pp.reduce((a,p)=>a+p.z,0)/pp.length});
+  }
+  function arrow(from,to,color,text){
+    line([from,to],color,3,.95);
+    const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+    const len=Math.max(.001,Math.hypot(dx,dy,dz)),ux=dx/len,uy=dy/len,uz=dz/len;
+    const side=Math.abs(uy)>0.8?[0.09,0,0]:[0,0.09,0];
+    line([[to[0]-ux*.18+side[0],to[1]-uy*.18+side[1],to[2]-uz*.18+side[2]],to,
+          [to[0]-ux*.18-side[0],to[1]-uy*.18-side[1],to[2]-uz*.18-side[2]]],color,3,.95);
+    if(text)label([to[0]+ux*.18,to[1]+uy*.18+0.08,to[2]+uz*.18],text);
   }
   function label(p,text,align){
     const pp=project(p);labels.push({x:pp.x,y:pp.y,z:pp.z,text,align:align||"center"});
@@ -687,68 +1248,109 @@ function draw3D(now){
   box(-4.15,0,-0.15,1.75,2.25,1.85,"#8fa8bc");
   box(-4.15,0.72,0.82,1.45,0.55,0.08,"#dbe7f2");
   cyl(mainX,0,0,0.72,0.34,"x","#263746",28);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(mainX+0.19,Math.cos(a)*0.56,Math.sin(a)*0.56,0.055,0.06,"x","#d7e3ee",10);}
   cyl(mainX+0.28,0,0,0.48,0.34,"x","#465d70",24);
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.4;box(mainX+0.48,Math.cos(a)*0.34,Math.sin(a)*0.34,0.22,0.16,0.16,"#718da3");}
   cyl((mainX+0.45+barEnd)/2,0,0,0.31,Math.max(.4,barEnd-mainX-0.45),"x","#b9c9d6",24);
-  const profileR=step<4?0.31:(step===4?0.42:0.47);
+  let profileR=0.31,boreR=0;
+  if(simSource==="demo"){profileR=step<4?0.31:(step===4?0.42:0.47);boreR=step>=1?0.17:0;}
+  else{
+    if(mainState.group==="排刀"&&Math.abs(mainState.pos.x)<40)profileR=clamp(Math.abs(mainState.pos.x)/55,0.16,0.5);
+    if(mainState.group==="下挂"&&mainState.pos.z<1)boreR=clamp(Math.abs(mainState.pos.x)/75,0.08,0.24);
+    if(/精车|粗车|切断/.test(mainState.op))profileR=Math.max(profileR,0.42);
+  }
   cyl(barEnd-0.28,0,0,profileR,0.56,"x","#d4e2ee",26);
-  if(step>=4)cyl(barEnd-0.72,0,0,0.30,0.34,"x","#c3d4e3",22);
-  if(step>=1)cyl(barEnd+0.012,0,0,0.17,0.025,"x","#33475a",20);
+  if(profileR>0.34)cyl(barEnd-0.72,0,0,0.30,0.34,"x","#c3d4e3",22);
+  if(boreR>0)cyl(barEnd+0.012,0,0,boreR,0.025,"x","#33475a",20);
   const rot=now*0.006*(data.main.s/1000);
   line([[mainX+0.47,Math.cos(rot)*0.34,Math.sin(rot)*0.34],[barEnd,Math.cos(rot)*0.31,Math.sin(rot)*0.31]],"#ffffff",2,.55);
   label([-4.15,1.42,0.75],"主轴 Z1");
   label([-1.75,-0.72,0.55],"无导套 · 夹头夹料");
-  /* 排刀 1-6：1 号最右 */
+  /* 排刀：按刀位配置排列，默认 1 号最右 */
   box(-2.62,1.72,-0.18,3.25,0.34,0.72,"#718da3");
-  for(let i=0;i<6;i++){
-    const n=i+1,x=-1.48-i*0.46,active=activeMain===n;
-    const drop=active?0.42+Math.sin(phase*Math.PI)*0.12:0;
-    box(x,1.28-drop,-0.05,0.34,0.72,0.46,active?"#f5a400":"#546f86");
-    box(x,0.82-drop,0.02,0.16,0.42,0.18,active?"#ffd166":"#d7e3ee");
-    disc([x,1.72,0.24],0.19,String(n),active,false);
-  }
-  label([-2.62,2.18,0.25],"排刀 1–6");
-  /* 动力头 11-16：11 号靠排刀一侧 */
+  gangSlots.forEach((slot,i)=>{
+    const n=slot.station,x=gangSlots.length<=1?-1.48:-1.48-i*(2.3/Math.max(1,gangSlots.length-1));
+    const active=activeMain===n;
+    const drop=active?(simSource==="program"?clamp(0.72-Math.abs(mainState.pos.x)/70,0.18,0.62):0.42+Math.sin(phase*Math.PI)*0.12):0;
+    const toolName=slot.tool?slot.tool.name:"";
+    box(x,1.28-drop,-0.05,0.34,0.72,0.46,active?"#f5a400":slot.tool?"#546f86":"#aebfcf");
+    box(x,0.82-drop,0.02,/切断|槽/.test(toolName)?0.09:0.16,0.42,0.18,active?"#ffd166":"#d7e3ee");
+    if(/切断|槽/.test(toolName))box(x,0.58-drop,0.02,0.07,0.18,0.2,active?"#fff3c4":"#eef6fc");
+    else line([[x-0.09,0.66-drop,0.13],[x+0.02,0.55-drop,0.13],[x+0.1,0.68-drop,0.13]],active?"#fff3c4":"#eef6fc",2,.9);
+    if(n!==null)disc([x,1.72,0.24],0.19,String(n),active,false);
+  });
+  label([-2.62,2.18,0.25],"排刀 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
+  /* 动力头：按刀位配置排列，默认 11 号靠排刀一侧 */
   box(-2.62,2.78,-0.42,3.25,0.3,0.62,"#829db2");
-  for(let i=0;i<6;i++){
-    const n=11+i,x=-1.48-i*0.46,active=activeMain===n;
-    box(x,2.43,-0.35,0.36,0.48,0.5,active?"#f5a400":"#647f96");
-    cyl(x,2.02,-0.28,0.075,0.48,"y",active?"#ffd166":"#cbd9e6",12);
-    disc([x,2.78,-0.05],0.19,String(n),active,false);
-  }
-  label([-2.62,3.22,0],"动力头 11–16");
-  /* 下挂 21-27：左前景初始位，X1/Y1 移动 */
+  liveSlots.forEach((slot,i)=>{
+    const n=slot.station,x=liveSlots.length<=1?-1.48:-1.48-i*(2.3/Math.max(1,liveSlots.length-1));
+    const active=activeMain===n;
+    const drop=active?0.22:0;
+    box(x,2.43-drop,-0.35,0.36,0.48,0.5,active?"#f5a400":slot.tool?"#647f96":"#aebfcf");
+    cyl(x,2.68-drop,-0.35,0.13,0.16,"y","#465d70",14);
+    cyl(x,2.02-drop,-0.28,0.075,0.48,"y",active?"#ffd166":"#cbd9e6",12);
+    for(let k=0;k<4;k++){
+      const a=now*0.01*(active?1:0.15)+k*1.7;
+      line([[x+Math.cos(a)*0.075,2.22-drop,-0.28+Math.sin(a)*0.075],
+            [x+Math.cos(a+1.2)*0.075,1.86-drop,-0.28+Math.sin(a+1.2)*0.075]],"#718da3",1.5,.75);
+    }
+    if(n!==null)disc([x,2.78,-0.05],0.19,String(n),active,false);
+  });
+  label([-2.62,3.22,0],"动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""));
+  /* 下挂：左前景初始位，按配置两列排列并以 X1/Y1 移动 */
   const ux=lerp(-3.15,-1.72,underAmt);
-  const uy=lerp(-1.42,-0.18,underAmt);
+  const uy=lerp(-1.42,-0.18,underAmt)+(simSource==="program"&&mainState.group==="下挂"?clamp(mainState.pos.x/90,-0.25,0.35):0);
   const uz=lerp(1.72,0.72,underAmt);
   box(ux,uy,uz,1.05,1.28,0.62,"#3d5266");
   box(ux,uy+0.72,uz,1.18,0.18,0.72,"#5d768c");
-  const underPos={21:[.28,.42],22:[.28,0],23:[.28,-.42],24:[-.28,.58],25:[-.28,.2],26:[-.28,-.2],27:[-.28,-.58]};
-  for(let n=21;n<=27;n++){
-    const off=underPos[n],active=activeMain===n;
-    const tx=ux+off[0],ty=uy+off[1];
-    const reach=active?0.72+Math.sin(phase*Math.PI*2)*0.08:0.38;
-    cyl(tx+reach/2,ty,uz-0.12,active?0.075:0.055,reach,"x",active?"#ffd166":"#d7e3ee",12);
-    disc([tx,ty,uz+0.34],0.17,String(n),active,false);
-  }
-  label([ux,uy-0.92,uz+0.25],"下挂 21–27 · X1/Y1");
-  /* 背轴固定刀位 31-35 */
+  box(ux-0.62,uy,uz-0.18,0.16,1.05,0.42,"#829db2");
+  underSlots.forEach((slot,i)=>{
+    const n=slot.station,active=activeMain===n;
+    const col=i<Math.ceil(underSlots.length/2)?0.28:-0.28;
+    const rowCount=col>0?Math.ceil(underSlots.length/2):Math.floor(underSlots.length/2);
+    const row=col>0?i:i-Math.ceil(underSlots.length/2);
+    const offY=rowCount<=1?0:0.48-row*(0.96/Math.max(1,rowCount-1));
+    const tx=ux+col,ty=uy+offY;
+    const reach=active?0.78+Math.sin(phase*Math.PI*2)*0.06:0.38;
+    const toolName=slot.tool?slot.tool.name:"";
+    if(/镗/.test(toolName)){
+      cyl(tx+reach/2,ty,uz-0.12,active?0.055:0.045,reach,"x",active?"#ffd166":"#d7e3ee",12);
+      box(tx+reach,ty+0.06,uz-0.12,0.12,0.12,0.12,active?"#fff3c4":"#eef6fc");
+    }else{
+      cyl(tx+reach/2,ty,uz-0.12,active?0.075:0.055,reach,"x",active?"#ffd166":slot.tool?"#d7e3ee":"#9fb4c6",12);
+      for(let k=0;k<3;k++){
+        const a=now*0.012*(active?1:0.1)+k*2.1;
+        line([[tx+0.12,ty+Math.cos(a)*0.07,uz-0.12+Math.sin(a)*0.07],
+              [tx+reach,ty+Math.cos(a+1.4)*0.07,uz-0.12+Math.sin(a+1.4)*0.07]],"#718da3",1.4,.7);
+      }
+      cyl(tx+reach+0.05,ty,uz-0.12,0.045,0.12,"x",active?"#fff3c4":"#b9c9d6",10);
+    }
+    if(n!==null)disc([tx,ty,uz+0.34],0.17,String(n),active,false);
+  });
+  label([ux,uy-0.92,uz+0.25],"下挂 "+(underSlots.length?underSlots[0].station+"–"+underSlots[underSlots.length-1].station:"")+" · X1/Y1");
+  /* 背轴固定刀位：按配置排列，刀位固定 */
   box(0.82,0.05,-0.42,0.58,2.55,0.66,"#718da3");
-  for(let i=0;i<5;i++){
-    const n=31+i,y=0.92-i*0.46,active=activeSub===n;
-    box(0.48,y,-0.18,0.48,0.3,0.42,active?"#f5a400":"#546f86");
-    box(0.16,y,-0.08,0.28,0.13,0.16,active?"#ffd166":"#d7e3ee");
-    disc([0.82,y,0.02],0.18,String(n),active,true);
-  }
-  label([0.82,1.62,0.1],"背轴固定刀 31–35");
+  backSlots.forEach((slot,i)=>{
+    const n=slot.station,y=backSlots.length<=1?0:0.92-i*(1.84/Math.max(1,backSlots.length-1));
+    const active=activeSub===n;
+    const toolName=slot.tool?slot.tool.name:"";
+    box(0.48,y,-0.18,0.48,0.3,0.42,active?"#f5a400":slot.tool?"#546f86":"#aebfcf");
+    if(/钻/.test(toolName))cyl(0.12,y,-0.08,0.07,0.42,"x",active?"#ffd166":"#d7e3ee",12);
+    else if(/螺纹/.test(toolName))line([[0.28,y-0.08,0.03],[0.12,y,0.03],[0.28,y+0.08,0.03]],active?"#fff3c4":"#eef6fc",2.5,.95);
+    else box(0.16,y,-0.08,0.28,/槽/.test(toolName)?0.07:0.13,0.16,active?"#ffd166":"#d7e3ee");
+    if(n!==null)disc([0.82,y,0.02],0.18,String(n),active,true);
+  });
+  label([0.82,1.62,0.1],"背轴固定刀 "+(backSlots.length?backSlots[0].station+"–"+backSlots[backSlots.length-1].station:""));
   /* 背轴：最右、夹头朝左，Z2/X2 移动 */
-  const subY=(step===1||step===8)?Math.sin(phase*Math.PI)*0.12:0;
+  const subY=simSource==="demo"?((step===1||step===8)?Math.sin(phase*Math.PI)*0.12:0):clamp(-subState.pos.x/95,-0.34,0.34);
   const subCx=3.72+backOff,subChuckX=2.62+backOff;
   box(subCx+0.55,-1.12,-0.25,2.0,0.34,1.25,"#829db2");
   cyl(subCx,subY,-0.15,0.92,1.95,"x","#8fa8bc",30);
   cyl(subCx-0.72,subY,-0.15,0.72,0.42,"x","#647f96",26);
   cyl(subChuckX,subY,-0.08,0.52,0.42,"x","#263746",26);
   cyl(subChuckX-0.28,subY,-0.08,0.36,0.24,"x","#465d70",22);
-  const subVisible=step<=1||(step===2&&phase<0.55)||step>=7;
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.2;box(subChuckX-0.46,subY+Math.cos(a)*0.27,-0.08+Math.sin(a)*0.27,0.18,0.14,0.14,"#718da3");}
+  const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7):(subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
   if(subVisible){
     cyl(subChuckX-0.72,subY,-0.08,0.43,0.72,"x","#d4e2ee",24);
     cyl(subChuckX-1.12,subY,-0.08,0.2,0.16,"x","#33475a",18);
@@ -761,8 +1363,8 @@ function draw3D(now){
   const catchY=-1.58+catcherAmt*0.22,catchZ=1.48-catcherAmt*0.28;
   box(1.62,catchY,catchZ,1.45,0.62,0.92,"#c3d2df");
   box(1.62,catchY+0.36,catchZ,1.52,0.12,0.98,catcherAmt>0.4?"#f5c04e":"#e2ecf5");
-  if(step===2&&phase>0.35&&phase<0.8){
-    cyl(1.62,lerp(0.1,-1.05,smooth((phase-.35)/.45)),0.75,0.28,0.22,"x","#d4e2ee",20);
+  if((simSource==="demo"&&step===2&&phase>0.35&&phase<0.8)||(simSource==="program"&&/落料|M117|M68/.test(subState.op))){
+    cyl(1.62,simSource==="demo"?lerp(0.1,-1.05,smooth((phase-.35)/.45)):-0.65,0.75,0.28,0.22,"x","#d4e2ee",20);
   }
   label([1.62,-2.18,1.65],"接料盒");
   /* 冷却管与喷嘴 */
@@ -770,20 +1372,51 @@ function draw3D(now){
   line([[-2.2,2.25,-1.0],[-1.75,1.35,-0.45],[-1.25,0.55,0.05]],"#eef6fc",5,.95);
   line([[0.65,2.25,-1.0],[0.75,1.45,-0.55],[0.45,0.75,-0.15]],"#eef6fc",5,.95);
   line([[2.8,2.25,-1.0],[2.75,1.35,-0.55],[2.45,0.65,-0.1]],"#eef6fc",5,.95);
-  const cutting=(data.main.f!=="—"&&data.main.s>0)||(data.sub.f!=="—"&&data.sub.s>0);
+  /* 程序刀路轨迹：G00 黄虚线，MAIN 红，SUB 青 */
+  if(simSource==="program"&&simOptions.toolpath&&programSim){
+    function tipPoint(channel,pos){
+      if(channel==="main")return [clamp(-1.55+pos.z*0.075,-2.7,0.4),clamp(pos.x/58,-0.55,1.05),0.34];
+      return [clamp(1.55+pos.z*0.025,0.15,3.2),clamp(-pos.x/58,-0.85,0.85),0.3];
+    }
+    [["main",programSim.mainEvents,"#d9534f"],["sub",programSim.subEvents,"#0e9bb5"]].forEach(pair=>{
+      pair[1].forEach(ev=>{
+        if(ev.start>programTime)return;
+        const endPos=ev.end<=programTime?ev.to.pos:eventStateAt(pair[1],programTime,pair[0]).pos;
+        const pts=ev.path&&ev.path.length?ev.path.map(pt=>tipPoint(pair[0],pt)):[tipPoint(pair[0],ev.from.pos),tipPoint(pair[0],endPos)];
+        line(pts,ev.rapid?"#f5a400":pair[2],ev.rapid?2:2.6,ev.rapid?0.75:0.9,ev.rapid);
+      });
+    });
+  }
+  /* 轴向箭头与当前运动方向 */
+  arrow([-4.55,-1.55,1.05],[-3.75,-1.55,1.05],"#1769c2","Z1+→");
+  arrow([ux-0.78,uy-0.45,uz+0.45],[ux-0.78,uy+0.35,uz+0.45],"#7a4fd0","X1+↑");
+  arrow([ux+0.72,uy-0.72,uz+0.45],[ux-0.05,uy-0.72,uz+0.45],"#7a4fd0","Y1+←");
+  arrow([subCx-0.25,-1.62,1.0],[subCx+0.55,-1.62,1.0],"#15936b","Z2+→");
+  arrow([subCx+0.82,0.75,0.75],[subCx+0.82,-0.05,0.75],"#15936b","X2+↓");
+  if(mainState.cutting||mainState.rapid){
+    const v=mainState.vector||{x:0,z:0};
+    if(Math.abs(v.x)>0.01||Math.abs(v.z)>0.01)
+      arrow([barEnd,0.62,0.48],[barEnd+clamp(v.z,-8,8)*0.055,0.62+clamp(v.x,-30,30)*0.012,0.48],"#d9534f","MAIN");
+  }
+  if(subState.cutting||subState.rapid){
+    const v=subState.vector||{x:0,z:0};
+    if(Math.abs(v.x)>0.01||Math.abs(v.z)>0.01)
+      arrow([subChuckX-0.75,subY+0.62,0.48],[subChuckX-0.75+clamp(v.z,-20,20)*0.035,subY+0.62-clamp(v.x,-30,30)*0.012,0.48],"#0e9bb5","SUB");
+  }
+  const cutting=simOptions.coolant&&((mainState.cutting&&mainState.s>0)||(subState.cutting&&subState.s>0));
   if(cutting){
     const targets=[];
-    if(data.main.f!=="—")targets.push([barEnd-0.15,0.22,0.22]);
-    if(data.sub.f!=="—"&&step!==6)targets.push([subChuckX-0.75,subY+0.25,0.12]);
+    if(mainState.cutting)targets.push([barEnd-0.15,0.22,0.22]);
+    if(subState.cutting)targets.push([subChuckX-0.75,subY+0.25,0.12]);
     targets.forEach((t,ti)=>{
       const src=ti===0?[-1.25,0.62,0.12]:[0.48,0.82,0.05];
-      for(let i=0;i<16;i++){
+      for(let i=0;i<(simOptions.quality?24:14);i++){
         const seed=(i*37+Math.floor(now/90)*13+ti*101)%100/100;
         const a=seed*Math.PI*2,r=0.08+seed*0.22;
         const px=lerp(src[0],t[0],seed),py=lerp(src[1],t[1],seed)+Math.sin(a)*r*0.35,pz=lerp(src[2],t[2],seed)+Math.cos(a)*r;
         line([[px,py,pz],[px+0.035,py-0.05,pz]],"#63c7e8",2,.55);
       }
-      for(let i=0;i<10;i++){
+      for(let i=0;i<(simOptions.quality?16:9);i++){
         const seed=(i*53+Math.floor(now/120)*17)%100/100;
         const px=t[0]+(seed-.5)*.55,py=t[1]+seed*.38,pz=t[2]+((i%3)-1)*.14;
         line([[px,py,pz],[px+.045,py+.035,pz]],"#f5a400",2,.8);
@@ -808,7 +1441,7 @@ function draw3D(now){
   for(const l of lines){
     ctx.beginPath();
     l.pp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-    ctx.globalAlpha=l.alpha;ctx.strokeStyle=l.color;ctx.lineWidth=l.width*Math.min(w,h)/520;ctx.stroke();
+    ctx.globalAlpha=l.alpha;ctx.strokeStyle=l.color;ctx.lineWidth=l.width*Math.min(w,h)/520;ctx.setLineDash(l.dash?[7,6]:[]);ctx.stroke();ctx.setLineDash([]);
   }
   ctx.globalAlpha=1;
   discs.sort((a,b)=>a.z-b.z);
@@ -839,12 +1472,25 @@ function draw3D(now){
 function draw2D(now){
   const c=$("cv2d"),ctx=c.getContext("2d");
   const {w,h}=resizeCanvas(c);
-  const st=simState(),step=st.step,phase=st.phase,data=st.data;
+  const rs=currentRenderState(),mainState=rs.main,subState=rs.sub;
+  const st=rs.demo||{step:0,phase:mainState.frac||0};
+  const step=st.step,phase=st.phase;
+  const data={main:{station:mainState.station||0,s:mainState.s||0,f:mainState.cutting?fmtFeed(mainState):"—"},
+              sub:{station:subState.station||0,s:subState.s||0,f:subState.cutting?fmtFeed(subState):"—"}};
   const next=Math.min(SIM_STEPS.length-1,step+1);
   const mix=arr=>lerp(arr[step],arr[next],smooth(phase));
-  const underAmt=mix([0,1,1,1,0,0,0,0,0]);
-  const backOff=mix([0,0,0,0,0,0,-1, -1,0]);
-  const catcherAmt=mix([0,0,1,0,0,0,0,0,0]);
+  const underAmt=simSource==="demo"?mix([0,1,1,1,0,0,0,0,0])
+    :(mainState.group==="下挂"?clamp(1-Math.abs(mainState.pos.x)/55,0.25,1):0);
+  let backOff;
+  if(simSource==="demo")backOff=mix([0,0,0,0,0,0,-1,-1,0]);
+  else if(/对接|夹持|M91|切断/.test(mainState.op+" "+subState.op))backOff=-1.55;
+  else if(subState.station)backOff=-0.42;
+  else backOff=clamp((subState.pos.z-100)/100,-1,0)*0.3;
+  const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
+  const gangSlots=stationSlots(prod,"main","排刀");
+  const liveSlots=stationSlots(prod,"main","动力头");
+  const underSlots=stationSlots(prod,"main","下挂");
+  const backSlots=stationSlots(prod,"sub","背轴固定刀位");
   const unit=Math.min(w/1000,h/620),sx=unit,sy=unit;
   const ox=(w-1000*unit)/2,oy=(h-620*unit)/2+18*unit;
   const X=v=>ox+v*sx,Y=v=>oy+v*sy;
@@ -869,54 +1515,91 @@ function draw2D(now){
     ctx.fillStyle=color||"#31506f";ctx.font=`700 ${size*sx}px sans-serif`;
     ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(t,X(x),Y(y));
   }
-  /* 主轴、棒料 */
+  function arrow2(x1,y1,x2,y2,color,label){
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3*sx;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.stroke();
+    const a=Math.atan2(y2-y1,x2-x1);
+    ctx.beginPath();ctx.moveTo(X(x2),Y(y2));
+    ctx.lineTo(X(x2-Math.cos(a-.45)*18),Y(y2-Math.sin(a-.45)*18));
+    ctx.lineTo(X(x2-Math.cos(a+.45)*18),Y(y2-Math.sin(a+.45)*18));ctx.closePath();ctx.fill();
+    if(label)text(label,x2,y2-20,16,color);
+  }
+  /* 主轴、夹头、棒料与工件变形 */
   rect(55,245,150,190,"#8fa8bc",14);
   rect(190,285,48,110,"#263746",10);
+  for(let i=0;i<3;i++)rect(228,300+i*28,24,16,"#718da3",5);
   rect(238,322,190,34,"#b9c9d6",8);
-  rect(382,306,58,66,step>=5?"#d4e2ee":"#c3d4e3",8);
-  if(step>=1){ctx.beginPath();ctx.arc(X(442),Y(339),15*sx,0,Math.PI*2);ctx.fillStyle="#33475a";ctx.fill();}
+  let profileH=66,bore=false;
+  if(simSource==="demo"){profileH=step>=5?76:66;bore=step>=1;}
+  else{
+    if(mainState.group==="排刀")profileH=clamp(Math.abs(mainState.pos.x)*1.25,34,82);
+    if(mainState.group==="下挂"&&mainState.pos.z<1)bore=true;
+    if(/精车|粗车|切断/.test(mainState.op))profileH=Math.max(profileH,72);
+  }
+  rect(382,339-profileH/2,58,profileH,"#d4e2ee",8);
+  if(bore){ctx.beginPath();ctx.arc(X(442),Y(339),15*sx,0,Math.PI*2);ctx.fillStyle="#33475a";ctx.fill();}
   text("主轴 Z1",130,222,20);text("无导套",315,392,17,"#687789");
-  /* 动力头与排刀 */
-  for(let i=0;i<6;i++){
-    const n=11+i,x=455-i*52;
-    rect(x-18,92,36,58,data.main.station===n?"#f5a400":"#647f96",8);
-    rect(x-4,150,8,42,"#cbd9e6",4);
-    circ(x,72,21,String(n),data.main.station===n,false);
-  }
-  text("动力头 11–16",325,32,19);
+  /* 动力头与排刀：按配置 */
+  liveSlots.forEach((slot,i)=>{
+    const n=slot.station,x=liveSlots.length<=1?455:455-i*(260/Math.max(1,liveSlots.length-1));
+    const active=data.main.station===n;
+    rect(x-18,92+(active?16:0),36,58,active?"#f5a400":slot.tool?"#647f96":"#aebfcf",8);
+    rect(x-4,150+(active?16:0),8,42,active?"#ffd166":"#cbd9e6",4);
+    for(let k=0;k<3;k++){
+      ctx.strokeStyle="#718da3";ctx.lineWidth=2*sx;
+      ctx.beginPath();ctx.moveTo(X(x-5),Y(158+(active?16:0)+k*11));ctx.lineTo(X(x+5),Y(166+(active?16:0)+k*11));ctx.stroke();
+    }
+    if(n!==null)circ(x,72,21,String(n),active,false);
+  });
+  text("动力头 "+(liveSlots.length?liveSlots[0].station+"–"+liveSlots[liveSlots.length-1].station:""),325,32,19);
   rect(180,205,330,24,"#718da3",8);
-  for(let i=0;i<6;i++){
-    const n=i+1,x=455-i*52,active=data.main.station===n;
-    rect(x-17,229+(active?28:0),34,58,active?"#f5a400":"#546f86",8);
-    rect(x-6,287+(active?28:0),12,34,active?"#ffd166":"#d7e3ee",4);
-    circ(x,194,21,String(n),active,false);
-  }
-  text("排刀 1–6",325,164,19);
-  /* 下挂 */
+  gangSlots.forEach((slot,i)=>{
+    const n=slot.station,x=gangSlots.length<=1?455:455-i*(260/Math.max(1,gangSlots.length-1));
+    const active=data.main.station===n;
+    const drop=active?(simSource==="program"?clamp(48-Math.abs(mainState.pos.x)*0.55,12,42):28):0;
+    rect(x-17,229+drop,34,58,active?"#f5a400":slot.tool?"#546f86":"#aebfcf",8);
+    const toolName=slot.tool?slot.tool.name:"";
+    rect(x-(/切断|槽/.test(toolName)?3:6),287+drop,/切断|槽/.test(toolName)?6:12,34,active?"#ffd166":"#d7e3ee",4);
+    if(n!==null)circ(x,194,21,String(n),active,false);
+  });
+  text("排刀 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""),325,164,19);
+  /* 下挂：按配置两列 */
   const ux=lerp(72,150,underAmt),uy=lerp(455,345,underAmt);
   rect(ux,uy,118,112,"#3d5266",14);
-  const pos={21:[88,28],22:[88,56],23:[88,84],24:[34,18],25:[34,46],26:[34,74],27:[34,98]};
-  for(let n=21;n<=27;n++){
-    const p=pos[n],active=data.main.station===n;
-    ctx.strokeStyle=active?"#f5a400":"#d7e3ee";ctx.lineWidth=(active?7:5)*sx;ctx.lineCap="round";
-    ctx.beginPath();ctx.moveTo(X(ux+p[0]+18),Y(uy+p[1]));ctx.lineTo(X(ux+p[0]+(active?118:72)),Y(uy+p[1]));ctx.stroke();
-    circ(ux+p[0],uy+p[1],19,String(n),active,false);
-  }
+  underSlots.forEach((slot,i)=>{
+    const n=slot.station,active=data.main.station===n;
+    const col=i<Math.ceil(underSlots.length/2)?88:34;
+    const rowCount=col===88?Math.ceil(underSlots.length/2):Math.floor(underSlots.length/2);
+    const row=col===88?i:i-Math.ceil(underSlots.length/2);
+    const py=rowCount<=1?56:24+row*(72/Math.max(1,rowCount-1));
+    ctx.strokeStyle=active?"#f5a400":slot.tool?"#d7e3ee":"#9fb4c6";ctx.lineWidth=(active?7:5)*sx;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(X(ux+col+18),Y(uy+py));ctx.lineTo(X(ux+col+(active?118:72)),Y(uy+py));ctx.stroke();
+    if(!/镗/.test(slot.tool?slot.tool.name:"")){
+      ctx.strokeStyle="#718da3";ctx.lineWidth=2*sx;
+      for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(X(ux+col+34+k*18),Y(uy+py-5));ctx.lineTo(X(ux+col+46+k*18),Y(uy+py+5));ctx.stroke();}
+    }
+    if(n!==null)circ(ux+col,uy+py,19,String(n),active,false);
+  });
   text("下挂 X1/Y1",ux+59,uy+132,17);
-  /* 背轴固定刀 */
+  /* 背轴固定刀：按配置 */
   rect(585,205,72,250,"#718da3",12);
-  for(let i=0;i<5;i++){
-    const n=31+i,y=238+i*48,active=data.sub.station===n;
-    rect(535,y-14,58,28,active?"#f5a400":"#546f86",7);
-    circ(621,y,20,String(n),active,true);
-  }
-  text("背轴刀 31–35",621,178,19);
+  backSlots.forEach((slot,i)=>{
+    const n=slot.station,y=backSlots.length<=1?330:238+i*(192/Math.max(1,backSlots.length-1));
+    const active=data.sub.station===n;
+    rect(535,y-14,58,28,active?"#f5a400":slot.tool?"#546f86":"#aebfcf",7);
+    rect(512,y-5,28,/槽/.test(slot.tool?slot.tool.name:"")?6:10,active?"#ffd166":"#d7e3ee",4);
+    if(n!==null)circ(621,y,20,String(n),active,true);
+  });
+  text("背轴刀 "+(backSlots.length?backSlots[0].station+"–"+backSlots[backSlots.length-1].station:""),621,178,19);
   /* 背轴 */
   const bx=backOff*150;
-  rect(790+bx,245,155,190,"#8fa8bc",18);
-  rect(742+bx,285,58,110,"#263746",10);
-  const subVisible=step<=1||(step===2&&phase<0.55)||step>=7;
-  if(subVisible)rect(672+bx,306,72,66,"#d4e2ee",8);
+  const subDy=simSource==="program"?clamp(-subState.pos.x*0.55,-28,28):0;
+  rect(790+bx,245+subDy,155,190,"#8fa8bc",18);
+  rect(742+bx,285+subDy,58,110,"#263746",10);
+  for(let i=0;i<3;i++)rect(718+bx,300+subDy+i*28,24,16,"#718da3",5);
+  const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7)
+    :(subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
+  if(subVisible)rect(672+bx,306+subDy,72,66,"#d4e2ee",8);
   text("背轴 Z2/X2",867+bx,222,20);
   /* 接料盒与冷却 */
   rect(650,478-catcherAmt*28,170,58,catcherAmt>0.4?"#f5c04e":"#c3d2df",12);
@@ -924,11 +1607,46 @@ function draw2D(now){
   ctx.strokeStyle="#9fd4ec";ctx.lineWidth=5*sx;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(X(250),Y(120));ctx.quadraticCurveTo(X(390),Y(210),X(430),Y(300));ctx.stroke();
   ctx.beginPath();ctx.moveTo(X(650),Y(120));ctx.quadraticCurveTo(X(640),Y(220),X(610),Y(300));ctx.stroke();
-  if((data.main.f!=="—"&&data.main.s>0)||(data.sub.f!=="—"&&data.sub.s>0)){
+  /* 程序刀路 */
+  if(simSource==="program"&&simOptions.toolpath&&programSim){
+    function tip2(channel,pos){
+      if(channel==="main")return [clamp(430+pos.z*7,250,560),clamp(339-pos.x*1.25,250,430)];
+      return [clamp(650+pos.z*1.6,520,900),clamp(339+pos.x*1.1,230,450)];
+    }
+    [["main",programSim.mainEvents,"#d9534f"],["sub",programSim.subEvents,"#0e9bb5"]].forEach(pair=>{
+      pair[1].forEach(ev=>{
+        if(ev.start>programTime)return;
+        const endPos=ev.end<=programTime?ev.to.pos:eventStateAt(pair[1],programTime,pair[0]).pos;
+        const pts=ev.path&&ev.path.length?ev.path.map(pt=>tip2(pair[0],pt)):[tip2(pair[0],ev.from.pos),tip2(pair[0],endPos)];
+        ctx.strokeStyle=ev.rapid?"#f5a400":pair[2];ctx.lineWidth=3*sx;ctx.setLineDash(ev.rapid?[8,7]:[]);
+        ctx.beginPath();pts.forEach((pt,i)=>i?ctx.lineTo(X(pt[0]),Y(pt[1])):ctx.moveTo(X(pt[0]),Y(pt[1])));ctx.stroke();ctx.setLineDash([]);
+      });
+    });
+  }
+  /* 轴向与运动方向 */
+  arrow2(70,490,150,490,"#1769c2","Z1+");
+  arrow2(ux-22,uy+92,ux-22,uy+22,"#7a4fd0","X1+");
+  arrow2(ux+118,uy+126,ux+42,uy+126,"#7a4fd0","Y1+");
+  arrow2(790+bx,490,870+bx,490,"#15936b","Z2+");
+  arrow2(962+bx,285+subDy,962+bx,355+subDy,"#15936b","X2+");
+  if(mainState.cutting||mainState.rapid){
+    const v=mainState.vector||{x:0,z:0};
+    if(Math.abs(v.x)>0.01||Math.abs(v.z)>0.01)
+      arrow2(440,285,440+clamp(v.z,-10,10)*7,285-clamp(v.x,-30,30)*1.4,"#d9534f","MAIN");
+  }
+  if(subState.cutting||subState.rapid){
+    const v=subState.vector||{x:0,z:0};
+    if(Math.abs(v.x)>0.01||Math.abs(v.z)>0.01)
+      arrow2(690+bx,285+subDy,690+bx+clamp(v.z,-30,30)*3,285+subDy+clamp(v.x,-30,30)*1.2,"#0e9bb5","SUB");
+  }
+  if(simOptions.coolant&&((mainState.cutting&&mainState.s>0)||(subState.cutting&&subState.s>0))){
     ctx.fillStyle="#63c7e8";
-    for(let i=0;i<22;i++){
+    for(let i=0;i<(simOptions.quality?34:20);i++){
       const seed=(i*41+Math.floor(now/100)*19)%100/100;
       ctx.beginPath();ctx.arc(X(405+seed*70),Y(275+seed*55),3.2*sx,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#f5a400";
+      ctx.beginPath();ctx.arc(X(420+seed*55),Y(300-seed*35),2.2*sx,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#63c7e8";
     }
   }
 }
@@ -972,6 +1690,686 @@ function draw2D(now){
     drawSimFrame(performance.now());
   },{passive:false});
 })();
+/* ===== 程序编辑器 + NC 解释器 + 双通道调度 ===== */
+let simSource="program";
+let channelMode="sync";
+let editorChannel="main";
+let programTime=0;
+let programSim=null;
+let simOptions={coolant:true,toolpath:true,blockSkip:true,quality:false};
+const SIM_PRESETS={
+  "030":{main:"030-020 主轴 O3201 V2",sub:"030-020 背轴 O3202 V2"},
+  "1Q":{main:"1Q401 主轴草稿",sub:"1Q401 副轴草稿"}
+};
+function editorKey(channel){return channel==="main"?"simEditorMain":"simEditorSub";}
+function defaultEditorProgram(channel){
+  return store.get("prog:"+SIM_PRESETS["030"][channel],PROGS[SIM_PRESETS["030"][channel]]);
+}
+let editorPrograms={
+  main:store.get(editorKey("main"),defaultEditorProgram("main")),
+  sub:store.get(editorKey("sub"),defaultEditorProgram("sub"))
+};
+function stripNcComment(line){
+  return String(line||"").replace(/\([^)]*\)/g," ").replace(/;.*$/," ").trim();
+}
+function ncComment(line){
+  const m=String(line||"").match(/\(([^)]*)\)/);
+  return m?m[1].trim():"";
+}
+function parseNcWords(text){
+  const words={};
+  const re=/([A-Z])\s*(-?(?:\d+(?:\.\d*)?|\.\d+))/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+    const letter=m[1].toUpperCase();
+    if(!words[letter])words[letter]=[];
+    words[letter].push(parseFloat(m[2]));
+  }
+  return words;
+}
+function firstWord(words,letter,fallback){
+  return words[letter]&&words[letter].length?words[letter][0]:fallback;
+}
+function hasWord(words,letter){return !!(words[letter]&&words[letter].length);}
+function parseProgramLines(text){
+  return String(text||"").split(/\r?\n/).map((raw,index)=>{
+    const trimmed=raw.trim();
+    const blockSkip=trimmed.startsWith("/");
+    const clean=stripNcComment(trimmed.replace(/^\//,""));
+    const words=parseNcWords(clean.toUpperCase());
+    const gotoMatch=clean.toUpperCase().match(/GOTO\s*(\d+)/);
+    return {index:index,line:index+1,raw:raw,clean:clean,comment:ncComment(raw),words:words,
+      blockSkip:blockSkip,goto:gotoMatch?parseInt(gotoMatch[1],10):null,
+      n:hasWord(words,"N")?Math.round(firstWord(words,"N")):null};
+  });
+}
+const KNOWN_G=new Set([0,1,2,3,4,18,21,28,40,69.1,70,71,72,73,74,75,76,80,90,92,94,97,98,99,150,266,300]);
+const KNOWN_M=new Set([1,3,4,5,8,9,10,11,26,27,30,51,54,55,56,57,61,64,66,68,69,91,92,93,103,104,105,117,118,180,181,273,274,511,512,513,514,515]);
+function initialChannelState(channel){
+  return {
+    channel:channel,pos:channel==="main"?{x:70,z:19,y:0}:{x:0,z:100,y:0},
+    tool:"—",station:0,group:"",s:0,f:null,feedMode:"G99",motion:"G00",
+    spindle:"停",coolant:false,chuck:channel==="main"?"夹紧":"夹紧",catcher:0,openClose:"关闭",
+    sync:"",n:null,line:0,raw:"",op:"等待",wait:null,macro:"",cutting:false,rapid:false,
+    vector:{x:0,z:0,y:0},stopped:false,unknown:false
+  };
+}
+function cloneState(st){
+  return Object.assign({},st,{pos:Object.assign({},st.pos),vector:Object.assign({},st.vector)});
+}
+function stationForToolCode(code,channel){
+  if(!code)return 0;
+  const digits=String(code).replace(/\D/g,"");
+  if(!digits)return 0;
+  const n=parseInt(digits,10);
+  if(digits.length>=4)return Math.floor(n/100);
+  return n;
+}
+function toolLabelForStation(channel,station,fallback){
+  const tool=findTool(prod,channel,station);
+  if(tool)return tool.code+" "+tool.name;
+  return fallback||("T"+station);
+}
+function groupForProgramStation(channel,station){
+  const tool=findTool(prod,channel,station);
+  if(tool)return tool.group;
+  const slot=allStationSlots(prod).find(s=>s.channel===channel&&Number(s.station)===Number(station));
+  return slot?slot.group:groupForStation(station,channel);
+}
+function lintItem(level,channel,line,text){return {level:level,channel:channel,line:line,text:text};}
+function compileChannel(channel,text,options){
+  options=options||{};
+  const lines=parseProgramLines(text);
+  const byN={};
+  lines.forEach(l=>{if(l.n!==null&&byN[l.n]===undefined)byN[l.n]=l.index;});
+  const events=[],lint=[];
+  let state=initialChannelState(channel);
+  let time=0,pc=0,guard=0,seenDocking=false,seenUnloading=false,lastCycleParams=null;
+  const visitedGoto=new Set();
+  function pushEvent(duration,op,mutator,meta){
+    meta=meta||{};
+    const from=cloneState(state);
+    if(mutator)mutator(state);
+    state.op=op;
+    state.cutting=!!meta.cutting;
+    state.rapid=!!meta.rapid;
+    state.unknown=!!meta.unknown;
+    state.vector=meta.vector||{x:state.pos.x-from.pos.x,z:state.pos.z-from.pos.z,y:state.pos.y-from.pos.y};
+    const ev={
+      channel:channel,start:time,end:time+Math.max(0.08,duration),duration:Math.max(0.08,duration),
+      line:meta.line||state.line,raw:meta.raw||state.raw,n:meta.n!==undefined?meta.n:state.n,
+      op:op,from:from,to:cloneState(state),path:meta.path||null,wait:meta.wait||null,
+      cutting:!!meta.cutting,rapid:!!meta.rapid,unknown:!!meta.unknown,
+      generated:!!meta.generated
+    };
+    events.push(ev);time=ev.end;
+    return ev;
+  }
+  function moveDuration(from,to,rapid){
+    const dx=(to.x-from.x)/2,dz=to.z-from.z,dy=(to.y||0)-(from.y||0);
+    const dist=Math.hypot(dx,dz,dy);
+    if(dist<0.001)return 0.18;
+    if(rapid)return clamp(0.22+dist/55,0.22,1.6);
+    let mmMin=120;
+    if(state.feedMode==="G98"&&state.f)mmMin=Math.max(20,state.f);
+    else if(state.f&&state.s)mmMin=Math.max(12,state.f*state.s);
+    else if(state.f)mmMin=Math.max(20,state.f*1000);
+    return clamp(dist/mmMin*60,0.22,4.5);
+  }
+  function moveTo(target,op,meta){
+    meta=meta||{};
+    const from=Object.assign({},state.pos);
+    const rapid=meta.rapid!==undefined?meta.rapid:state.motion==="G00";
+    const duration=meta.duration||moveDuration(from,target,rapid);
+    if(rapid&&segmentHitsMaterial(channel,from,target)){
+      lint.push(lintItem("red",channel,meta.line||state.line,"G00 快移轨迹穿过工件材料区，可能撞刀"));
+    }
+    return pushEvent(duration,op,st=>{
+      st.pos=Object.assign({},target);
+      st.motion=rapid?"G00":(meta.motion||"G01");
+    },Object.assign({},meta,{rapid:rapid,cutting:!rapid&&meta.cutting!==false,
+      vector:{x:target.x-from.x,z:target.z-from.z,y:(target.y||0)-(from.y||0)}}));
+  }
+  function profilePoints(p,q){
+    const pts=[];
+    if(byN[p]===undefined||byN[q]===undefined)return pts;
+    let x=state.pos.x,z=state.pos.z;
+    for(let i=byN[p];i<=byN[q]&&i<lines.length;i++){
+      const w=lines[i].words;
+      if(hasWord(w,"X"))x=firstWord(w,"X");
+      if(hasWord(w,"Z"))z=firstWord(w,"Z");
+      if(hasWord(w,"U"))x+=firstWord(w,"U");
+      if(hasWord(w,"W"))z+=firstWord(w,"W");
+      if(hasWord(w,"X")||hasWord(w,"Z")||hasWord(w,"U")||hasWord(w,"W"))pts.push({x:x,z:z,y:0,line:lines[i].line});
+    }
+    return pts;
+  }
+  function executeProfile(p,q,op,meta){
+    const pts=profilePoints(p,q);
+    if(!pts.length){
+      lint.push(lintItem("yellow",channel,meta.line,"固定循环找不到 P"+p+"–Q"+q+" 轮廓段，已跳过"));
+      pushEvent(0.25,op+"（轮廓缺失，已跳过）",null,Object.assign({},meta,{unknown:true}));
+      return;
+    }
+    pts.forEach((pt,i)=>{
+      moveTo({x:pt.x,z:pt.z,y:state.pos.y},op+" "+(i+1)+"/"+pts.length,
+        Object.assign({},meta,{line:pt.line,rapid:false,cutting:true,generated:true}));
+    });
+  }
+  function executeCanned(g,words,lineObj){
+    const meta={line:lineObj.line,raw:lineObj.raw,n:state.n,generated:true};
+    const target={x:hasWord(words,"X")?firstWord(words,"X"):state.pos.x+(firstWord(words,"U",0)||0),
+      z:hasWord(words,"Z")?firstWord(words,"Z"):state.pos.z+(firstWord(words,"W",0)||0),y:state.pos.y};
+    if(g===70){
+      executeProfile(Math.round(firstWord(words,"P",0)),Math.round(firstWord(words,"Q",0)),"G70 精车轮廓",meta);return;
+    }
+    if(g===71||g===72||g===73){
+      const p=Math.round(firstWord(words,"P",0)),q=Math.round(firstWord(words,"Q",0));
+      const pts=profilePoints(p,q);
+      if(!pts.length){executeProfile(p,q,"G"+g+" 粗车轮廓",meta);return;}
+      const maxX=Math.max.apply(null,pts.map(v=>Math.abs(v.x)));
+      const minX=Math.min.apply(null,pts.map(v=>Math.abs(v.x)));
+      const depth=Math.abs(firstWord(words,"U",1))||1;
+      const passes=clamp(Math.ceil(Math.max(1,maxX-minX)/Math.max(.5,depth*2)),1,8);
+      for(let i=1;i<=passes;i++){
+        const offset=(passes-i)*depth*2;
+        pts.forEach((pt,j)=>{
+          const sign=pt.x<0?-1:1;
+          moveTo({x:pt.x+sign*offset,z:pt.z+(g===72?offset/2:0),y:state.pos.y},
+            "G"+g+" 粗车第"+i+"刀 "+(j+1)+"/"+pts.length,
+            Object.assign({},meta,{line:pt.line,rapid:false,cutting:true}));
+        });
+        moveTo({x:state.pos.x+(state.pos.x<0?-2:2),z:state.pos.z+1,y:state.pos.y},"G"+g+" 退刀",
+          Object.assign({},meta,{rapid:true,cutting:false}));
+      }
+      return;
+    }
+    if(g===74||g===75){
+      const peck=Math.abs(firstWord(words,"Q",2))/1000||2;
+      const axis=g===74?"z":"x";
+      const start=state.pos[axis],end=target[axis],dir=Math.sign(end-start)||1;
+      let cur=start,pass=0;
+      while((dir>0?cur<end:cur>end)&&pass<30){
+        pass++;cur=dir>0?Math.min(end,cur+peck):Math.max(end,cur-peck);
+        const t=Object.assign({},target);t[axis]=cur;
+        moveTo(t,"G"+g+" 分段切削 "+pass,Object.assign({},meta,{rapid:false,cutting:true}));
+        const back=Object.assign({},t);back[axis]=cur-dir*0.5;
+        moveTo(back,"G"+g+" 退屑",Object.assign({},meta,{rapid:true,cutting:false}));
+      }
+      return;
+    }
+    if(g===76){
+      if(hasWord(words,"P")&&hasWord(words,"Q")&&!hasWord(words,"X")&&!hasWord(words,"Z")){
+        lastCycleParams={p:firstWord(words,"P"),q:firstWord(words,"Q"),r:firstWord(words,"R",0)};
+        pushEvent(0.2,"G76 螺纹参数",null,meta);return;
+      }
+      const height=Math.abs(firstWord(words,"P",780))/1000||0.78;
+      const pitch=firstWord(words,"F",state.f||1.411);
+      const passes=clamp(Math.ceil(height/0.16),3,10);
+      const startX=state.pos.x,startZ=state.pos.z;
+      for(let i=1;i<=passes;i++){
+        const frac=Math.sqrt(i/passes);
+        const x=lerp(startX,target.x,frac);
+        moveTo({x:x,z:startZ,y:state.pos.y},"G76 螺纹第"+i+"刀进刀",Object.assign({},meta,{rapid:true,cutting:false}));
+        const oldF=state.f;state.f=pitch;
+        moveTo({x:x,z:target.z,y:state.pos.y},"G76 螺纹第"+i+"刀",Object.assign({},meta,{rapid:false,cutting:true}));
+        state.f=oldF;
+        moveTo({x:startX,z:target.z,y:state.pos.y},"G76 退刀",Object.assign({},meta,{rapid:true,cutting:false}));
+        moveTo({x:startX,z:startZ,y:state.pos.y},"G76 返回",Object.assign({},meta,{rapid:true,cutting:false}));
+      }
+      return;
+    }
+    if(g===90||g===92||g===94){
+      const start=Object.assign({},state.pos);
+      const passes=g===92?5:1;
+      for(let i=1;i<=passes;i++){
+        const x=lerp(start.x,target.x,i/passes);
+        moveTo({x:x,z:start.z,y:start.y},"G"+g+" 进刀",Object.assign({},meta,{rapid:true,cutting:false}));
+        moveTo({x:x,z:target.z,y:start.y},"G"+g+(g===92?" 螺纹":" 车削")+" "+i,Object.assign({},meta,{rapid:false,cutting:true}));
+        moveTo({x:start.x,z:target.z,y:start.y},"G"+g+" 退刀",Object.assign({},meta,{rapid:true,cutting:false}));
+        moveTo(start,"G"+g+" 返回",Object.assign({},meta,{rapid:true,cutting:false}));
+      }
+      return;
+    }
+  }
+  while(pc<lines.length&&guard++<3000){
+    const lineObj=lines[pc];
+    const words=lineObj.words;
+    state.line=lineObj.line;state.raw=lineObj.raw;
+    if(lineObj.n!==null)state.n=lineObj.n;
+    if(/UNLOADING|落料/i.test(lineObj.comment))seenUnloading=true;
+    if(state.n!==null&&state.n>=101)seenDocking=true;
+    if(!lineObj.clean){pc++;continue;}
+    if(lineObj.blockSkip&&options.blockSkip){
+      pushEvent(0.12,"跳段："+lineObj.clean,null,{line:lineObj.line,raw:lineObj.raw});
+      pc++;continue;
+    }
+    if(lineObj.goto!==null){
+      const target=byN[lineObj.goto];
+      pushEvent(0.18,"GOTO"+lineObj.goto,null,{line:lineObj.line,raw:lineObj.raw});
+      if(target===undefined){
+        lint.push(lintItem("red",channel,lineObj.line,"GOTO"+lineObj.goto+" 找不到目标 N"+lineObj.goto));
+        pc++;
+      }else if(visitedGoto.has(lineObj.goto+":"+pc)){
+        lint.push(lintItem("yellow",channel,lineObj.line,"GOTO 循环已停止，避免死循环"));
+        pc++;
+      }else{
+        visitedGoto.add(lineObj.goto+":"+pc);pc=target;
+      }
+      continue;
+    }
+    const gCodes=(words.G||[]).map(v=>Math.round(v*10)/10);
+    const mCodes=(words.M||[]).map(v=>Math.round(v));
+    gCodes.forEach(g=>{
+      if(!KNOWN_G.has(g))lint.push(lintItem("yellow",channel,lineObj.line,"未知 G 代码 G"+g+"，已显示并跳过该功能"));
+    });
+    mCodes.forEach(m=>{
+      if(!KNOWN_M.has(m))lint.push(lintItem("yellow",channel,lineObj.line,"未知 M 代码 M"+m+"，已显示并跳过该功能"));
+    });
+    if(hasWord(words,"S"))state.s=Math.abs(firstWord(words,"S"));
+    if(hasWord(words,"F"))state.f=Math.abs(firstWord(words,"F"));
+    if(gCodes.includes(98))state.feedMode="G98";
+    if(gCodes.includes(99))state.feedMode="G99";
+    if(gCodes.includes(97))state.motion=state.motion||"G00";
+    let opParts=[];
+    if(lineObj.comment)opParts.push(lineObj.comment);
+    /* 刀具调用 */
+    if(hasWord(words,"T")){
+      const rawT=String(Math.round(firstWord(words,"T"))).padStart(4,"0");
+      const station=stationForToolCode(rawT,channel);
+      const nearMaterial=channel==="main"
+        ?(Math.abs(state.pos.x)<32&&state.pos.z<6)
+        :(Math.abs(state.pos.x)<32&&state.pos.z<6);
+      if(station&&nearMaterial&&state.station&&station!==state.station){
+        lint.push(lintItem("yellow",channel,lineObj.line,"换刀前刀尖接近工件区，建议先退到安全位"));
+      }
+      if(station&&!findTool(prod,channel,station)){
+        lint.push(lintItem("yellow",channel,lineObj.line,station+" 号刀位未配置或为空刀位"));
+      }
+      pushEvent(0.42,"换刀 T"+rawT,st=>{
+        st.tool="T"+rawT;st.station=station;st.group=groupForProgramStation(channel,station);
+      },{line:lineObj.line,raw:lineObj.raw});
+      opParts.push("T"+rawT);
+    }
+    /* M 代码状态 */
+    let waitCode=null,macroOp="",stop=false;
+    for(const m of mCodes){
+      if(m===3||m===103){state.spindle="正转";}
+      else if(m===4||m===104){state.spindle="反转";}
+      else if(m===5||m===105){state.spindle="停";state.s=0;}
+      else if(m===8||m===273){state.coolant=true;}
+      else if(m===9||m===274){state.coolant=false;}
+      else if(m===10){state.chuck="夹紧";}
+      else if(m===11){state.chuck="松开";}
+      else if(m===51){state.sync="背轴定位";}
+      else if(m===54){state.sync="相位同步开";}
+      else if(m===55){state.sync="相位同步关";}
+      else if(m===56){state.sync="转速同步开";}
+      else if(m===57){state.sync="转速同步关";}
+      else if(m===61){macroOp="M61 送料扭矩开";}
+      else if(m===64||m===66){macroOp="M"+m+" 机床功能（含义待核对）";}
+      else if(m===68||m===69){
+        state.openClose=m===68?"打开":"关闭";
+        macroOp=m===68?"M68 打开（落料）":"M69 关闭（落料）";
+        if(seenDocking&&!seenUnloading){
+          lint.push(lintItem("red",channel,lineObj.line,"M"+m+" 出现在对接段；按习惯 M68/M69 只用于落料段"));
+        }
+      }
+      else if(m===117){state.catcher=1;macroOp="M117 接料盒向前";}
+      else if(m===118){state.catcher=0;macroOp="M118 接料盒回退";}
+      else if(m===180){macroOp="M180 切断检测开";}
+      else if(m===181){macroOp="M181 切断检测关";}
+      else if(m>=511&&m<=515){waitCode=m;state.wait=m;macroOp="M"+m+" 双通道等待";}
+      else if(m===91||m===92||m===93){macroOp="M"+m+" 宏程序";}
+      else if(m===1){macroOp="M01 选择停止点";}
+      else if(m===30){macroOp="M30 程序结束";stop=true;}
+    }
+    const canned=gCodes.find(g=>[70,71,72,73,74,75,76,90,92,94].includes(g));
+    const motionG=gCodes.find(g=>[0,1,2,3].includes(g));
+    const hasCoord=["X","Z","Y","U","W"].some(k=>hasWord(words,k));
+    if(gCodes.includes(4)){
+      const dwell=Math.abs(firstWord(words,"U",firstWord(words,"X",0.5)))||0.5;
+      pushEvent(clamp(dwell,0.15,3),"G04 暂停 "+dwell+"s",null,{line:lineObj.line,raw:lineObj.raw});
+    }else if(canned!==undefined){
+      if(state.f===null&&canned!==76)lint.push(lintItem("red",channel,lineObj.line,"G"+canned+" 固定循环没有 F 进给"));
+      executeCanned(canned,words,lineObj);
+    }else if(hasCoord||motionG!==undefined){
+      if(motionG!==undefined)state.motion="G0"+motionG;
+      const target={
+        x:hasWord(words,"X")?firstWord(words,"X"):state.pos.x+(firstWord(words,"U",0)||0),
+        z:hasWord(words,"Z")?firstWord(words,"Z"):state.pos.z+(firstWord(words,"W",0)||0),
+        y:hasWord(words,"Y")?firstWord(words,"Y"):state.pos.y
+      };
+      if(gCodes.includes(28)){
+        if(hasWord(words,"W"))target.z=channel==="sub"?100:19;
+        if(hasWord(words,"U"))target.x=channel==="main"?70:0;
+      }
+      const rapid=state.motion==="G00";
+      if(!rapid&&state.f===null){
+        lint.push(lintItem("red",channel,lineObj.line,state.motion+" 切削没有 F 进给"));
+      }
+      if(!rapid&&(!state.s||state.spindle==="停")){
+        lint.push(lintItem("yellow",channel,lineObj.line,state.motion+" 切削时主轴未转或 S 为 0"));
+      }
+      if(channel==="main"&&target.x<-2)lint.push(lintItem("red",channel,lineObj.line,"主轴 X 直径值异常为负：X"+target.x));
+      if(Math.abs(target.x)>110||Math.abs(target.z)>130)lint.push(lintItem("yellow",channel,lineObj.line,"坐标超出常用行程范围，请核对"));
+      let path=null;
+      if(state.motion==="G02"||state.motion==="G03"){
+        path=arcPath(state.pos,target,words,state.motion==="G02");
+      }
+      const op=(opParts.join(" · ")||state.motion+" X"+fmtNum(target.x)+" Z"+fmtNum(target.z));
+      const ev=moveTo(target,op,{line:lineObj.line,raw:lineObj.raw,rapid:rapid,cutting:!rapid,path:path,motion:state.motion});
+      if(path)ev.duration=Math.max(ev.duration,0.45),ev.end=ev.start+ev.duration,time=ev.end;
+    }else if(mCodes.includes(91)){
+      const startX=state.pos.x;
+      moveTo({x:-2,z:state.pos.z,y:state.pos.y},"M91 切断宏 9001",{line:lineObj.line,raw:lineObj.raw,rapid:false,cutting:true,duration:1.15});
+      moveTo({x:Math.max(30,startX),z:state.pos.z,y:state.pos.y},"M91 切断退刀",{line:lineObj.line,raw:lineObj.raw,rapid:true,cutting:false,duration:0.45});
+    }else if(mCodes.includes(92)){
+      moveTo({x:state.pos.x,z:state.pos.z-4,y:state.pos.y},"M92 换料/送料宏 9002",{line:lineObj.line,raw:lineObj.raw,rapid:false,cutting:false,duration:0.8});
+    }else if(mCodes.includes(93)){
+      pushEvent(0.55,"M93 判料宏 9003",null,{line:lineObj.line,raw:lineObj.raw});
+    }else if(mCodes.length||gCodes.length||hasWord(words,"S")||hasWord(words,"F")){
+      const unknown=gCodes.some(g=>!KNOWN_G.has(g))||mCodes.some(m=>!KNOWN_M.has(m));
+      pushEvent(waitCode?0.35:0.28,macroOp||opParts.join(" · ")||lineObj.clean,st=>{
+        st.wait=waitCode;
+      },{line:lineObj.line,raw:lineObj.raw,wait:waitCode,unknown:unknown});
+    }else if(lineObj.clean&&!/^O\d+/.test(lineObj.clean)&&lineObj.clean!=="%"){
+      lint.push(lintItem("yellow",channel,lineObj.line,"未识别行，已跳过："+lineObj.clean));
+      pushEvent(0.18,"未识别，已跳过",null,{line:lineObj.line,raw:lineObj.raw,unknown:true});
+    }
+    if(waitCode&&!events.some(e=>e.line===lineObj.line&&e.wait===waitCode)){
+      pushEvent(0.35,"M"+waitCode+" 双通道等待",st=>{st.wait=waitCode;},
+        {line:lineObj.line,raw:lineObj.raw,wait:waitCode});
+    }
+    if(stop){state.stopped=true;break;}
+    pc++;
+  }
+  return {channel:channel,events:events,lint:lint,duration:time,lines:lines,finalState:cloneState(state)};
+}
+function segmentHitsMaterial(channel,from,to){
+  const radius=channel==="main"?13.5:13.5;
+  const zMin=-6,zMax=0.8;
+  for(let i=0;i<=20;i++){
+    const t=i/20,x=lerp(from.x,to.x,t),z=lerp(from.z,to.z,t);
+    if(Math.abs(x)<radius&&z>zMin&&z<zMax)return true;
+  }
+  return false;
+}
+function arcPath(from,to,words,clockwise){
+  const pts=[];
+  let cx,cz;
+  if(hasWord(words,"I")||hasWord(words,"K")){
+    cx=from.x/2+(firstWord(words,"I",0)||0);
+    cz=from.z+(firstWord(words,"K",0)||0);
+  }else{
+    cx=(from.x/2+to.x/2)/2;cz=(from.z+to.z)/2;
+  }
+  const r1=Math.hypot(from.x/2-cx,from.z-cz),r2=Math.hypot(to.x/2-cx,to.z-cz);
+  const r=Math.max(0.1,(r1+r2)/2);
+  let a0=Math.atan2(from.z-cz,from.x/2-cx),a1=Math.atan2(to.z-cz,to.x/2-cx);
+  let delta=a1-a0;
+  if(clockwise){while(delta>0)delta-=Math.PI*2;}
+  else{while(delta<0)delta+=Math.PI*2;}
+  for(let i=0;i<=24;i++){
+    const a=a0+delta*i/24;
+    pts.push({x:(cx+Math.cos(a)*r)*2,z:cz+Math.sin(a)*r,y:from.y||0});
+  }
+  pts[pts.length-1]=Object.assign({},to);
+  return pts;
+}
+function scheduleDual(mainCompiled,subCompiled,mode){
+  const main=cloneJson(mainCompiled.events),sub=cloneJson(subCompiled.events);
+  const lint=[];
+  let waitTotal=0;
+  function shift(events,fromIndex,delta){
+    for(let i=fromIndex;i<events.length;i++){events[i].start+=delta;events[i].end+=delta;}
+  }
+  if(mode==="sync"){
+    let i=0,j=0,guard=0;
+    while((i<main.length||j<sub.length)&&guard++<5000){
+      const mw=main.slice(i).findIndex(e=>e.wait);
+      const sw=sub.slice(j).findIndex(e=>e.wait);
+      if(mw<0&&sw<0)break;
+      if(mw>=0&&sw>=0&&main[i+mw].wait===sub[j+sw].wait){
+        const mi=i+mw,sj=j+sw;
+        const meet=Math.max(main[mi].start,sub[sj].start);
+        const dm=meet-main[mi].start,ds=meet-sub[sj].start;
+        if(dm>0){shift(main,mi,dm);waitTotal+=dm;}
+        if(ds>0){shift(sub,sj,ds);waitTotal+=ds;}
+        i=mi+1;j=sj+1;
+      }else if(mw>=0&&(sw<0||main[i+mw].start<=sub[j+sw].start)){
+        lint.push(lintItem("yellow","main",main[i+mw].line,"M"+main[i+mw].wait+" 等待码在背轴程序中无配对"));
+        i=i+mw+1;
+      }else if(sw>=0){
+        lint.push(lintItem("yellow","sub",sub[j+sw].line,"M"+sub[j+sw].wait+" 等待码在主轴程序中无配对"));
+        j=j+sw+1;
+      }
+    }
+  }
+  const duration=Math.max(
+    mode==="sub"?0:(main.length?main[main.length-1].end:0),
+    mode==="main"?0:(sub.length?sub[sub.length-1].end:0),0.1);
+  return {mainEvents:main,subEvents:sub,duration:duration,waitTotal:waitTotal,lint:lint};
+}
+function compileProgramSim(announce){
+  const main=compileChannel("main",editorPrograms.main,{blockSkip:simOptions.blockSkip});
+  const sub=compileChannel("sub",editorPrograms.sub,{blockSkip:simOptions.blockSkip});
+  const scheduled=scheduleDual(main,sub,channelMode);
+  const lint=main.lint.concat(sub.lint,scheduled.lint);
+  if(!lint.some(x=>x.level==="red"||x.level==="yellow")){
+    lint.push(lintItem("green","main",1,"简化检查未发现明显风险；仍需实机单段确认"));
+  }
+  programSim={main:main,sub:sub,mainEvents:scheduled.mainEvents,subEvents:scheduled.subEvents,
+    duration:scheduled.duration,waitTotal:scheduled.waitTotal,lint:lint};
+  programTime=clamp(programTime,0,programSim.duration);
+  renderLint();updateCycleBox();updateSimUI(true);drawSimFrame(performance.now());
+  if(announce)$("simEditorMsg").textContent="已重新编译：主轴 "+main.events.length+" 步，背轴 "+sub.events.length+" 步。";
+  return programSim;
+}
+function eventStateAt(events,t,channel){
+  if(!events.length)return initialChannelState(channel);
+  if(t<=events[0].start)return cloneState(events[0].from);
+  let ev=events[events.length-1];
+  for(const e of events){if(t>=e.start&&t<=e.end){ev=e;break;}if(t<e.start){ev=e;break;}}
+  const frac=clamp((t-ev.start)/Math.max(.001,ev.end-ev.start),0,1);
+  const st=cloneState(ev.to);
+  if(ev.path&&ev.path.length){
+    const idx=clamp(frac*(ev.path.length-1),0,ev.path.length-1);
+    const i=Math.floor(idx),j=Math.min(ev.path.length-1,i+1),f=idx-i;
+    st.pos={x:lerp(ev.path[i].x,ev.path[j].x,f),z:lerp(ev.path[i].z,ev.path[j].z,f),y:lerp(ev.path[i].y||0,ev.path[j].y||0,f)};
+  }else{
+    st.pos={x:lerp(ev.from.pos.x,ev.to.pos.x,frac),z:lerp(ev.from.pos.z,ev.to.pos.z,frac),
+      y:lerp(ev.from.pos.y||0,ev.to.pos.y||0,frac)};
+  }
+  st.line=ev.line;st.raw=ev.raw;st.n=ev.n;st.op=ev.op;st.cutting=ev.cutting;st.rapid=ev.rapid;
+  st.vector=ev.to.vector||{x:0,z:0,y:0};
+  st.event=ev;st.frac=frac;
+  return st;
+}
+function programStatesAt(t){
+  if(!programSim)compileProgramSim(false);
+  return {
+    main:channelMode==="sub"?initialChannelState("main"):eventStateAt(programSim.mainEvents,t,"main"),
+    sub:channelMode==="main"?initialChannelState("sub"):eventStateAt(programSim.subEvents,t,"sub")
+  };
+}
+function fmtNum(v){
+  if(v===null||v===undefined||!Number.isFinite(+v))return "—";
+  return (+v).toFixed(3);
+}
+function fmtFeed(st){
+  if(st.rapid)return "快移 G00";
+  if(st.f===null||st.f===undefined)return "F—";
+  return "F"+st.f+(st.feedMode==="G98"?" mm/min":" mm/rev");
+}
+function machineCoords(main,sub){
+  const under=main.group==="下挂";
+  return {
+    z1:clamp(main.pos.z,-20,25),
+    x1:under?main.pos.x/2:-28,
+    y1:under?-main.pos.z:32,
+    x2:-sub.pos.x/2,
+    z2:sub.pos.z
+  };
+}
+function motionDescription(main,sub){
+  function dir(st,label){
+    const v=st.vector||{x:0,z:0,y:0};
+    const parts=[];
+    if(Math.abs(v.z)>0.01)parts.push("Z"+(v.z>0?"+ 向右":"- 向左"));
+    if(Math.abs(v.x)>0.01)parts.push("X"+(v.x>0?"+ 退刀/向上":"- 进刀/向下"));
+    if(Math.abs(v.y||0)>0.01)parts.push("Y"+(v.y>0?"+ 向左":"- 向右"));
+    return label+"："+(parts.length?parts.join("，"):(st.wait?"等待 M"+st.wait:"静止/状态动作"));
+  }
+  return dir(main,"MAIN")+"；"+dir(sub,"SUB");
+}
+function renderLint(){
+  const el=$("lintList");if(!el||!programSim)return;
+  const order={red:0,yellow:1,green:2};
+  const items=programSim.lint.slice().sort((a,b)=>order[a.level]-order[b.level]).slice(0,80);
+  el.innerHTML=items.map(item=>{
+    const chan=item.channel==="main"?"MAIN":"SUB";
+    const icon=item.level==="red"?"红灯":item.level==="yellow"?"黄灯":"绿灯";
+    return `<button class="lint-item ${item.level}" onclick="jumpToLint('${item.channel}',${item.line})">
+      <b>${icon}</b>${chan} 第 ${item.line} 行：${escapeHtml(item.text)}</button>`;
+  }).join("");
+}
+function jumpToLint(channel,line){
+  setEditorChannel(channel,document.querySelector(`#editorChannelSeg button[data-editor="${channel}"]`));
+  highlightEditorLine(line,true);
+  $("simCode").focus();
+}
+function updateCycleBox(){
+  const el=$("cycleBox");if(!el||!programSim)return;
+  const mainDur=programSim.mainEvents.length?programSim.mainEvents[programSim.mainEvents.length-1].end:0;
+  const subDur=programSim.subEvents.length?programSim.subEvents[programSim.subEvents.length-1].end:0;
+  el.innerHTML=`节拍估算：单件约 <b>${programSim.duration.toFixed(1)}s</b> · MAIN ${mainDur.toFixed(1)}s · SUB ${subDur.toFixed(1)}s · 等待合计 ${programSim.waitTotal.toFixed(1)}s<br>`+
+    `估算含快移、进给、暂停和等待码；宏程序内部时间按示意值，实机节拍以机床为准。`;
+}
+function updateCodeLines(){
+  const ta=$("simCode");if(!ta)return;
+  const count=ta.value.split(/\r?\n/).length;
+  $("simCodeLines").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
+  $("simCodeLines").scrollTop=ta.scrollTop;
+}
+function highlightEditorLine(line,select){
+  const ta=$("simCode");if(!ta)return;
+  const lines=ta.value.split(/\r?\n/);
+  const idx=clamp(line-1,0,Math.max(0,lines.length-1));
+  let start=0;
+  for(let i=0;i<idx;i++)start+=lines[i].length+1;
+  const end=start+(lines[idx]||"").length;
+  if(select)ta.setSelectionRange(start,end);
+  const lineHeight=parseFloat(getComputedStyle(ta).lineHeight)||20;
+  ta.scrollTop=Math.max(0,idx*lineHeight-ta.clientHeight*0.35);
+  updateCodeLines();
+}
+function setEditorChannel(channel,btn){
+  editorPrograms[editorChannel]=$("simCode").value;
+  store.set(editorKey(editorChannel),editorPrograms[editorChannel]);
+  editorChannel=channel;
+  document.querySelectorAll("#editorChannelSeg button").forEach(b=>b.classList.toggle("on",b.dataset.editor===channel));
+  $("simCode").value=editorPrograms[channel]||"";
+  updateCodeLines();updateSimUI(true);
+}
+function loadSimPreset(product){
+  const preset=SIM_PRESETS[product];if(!preset)return;
+  editorPrograms.main=store.get("prog:"+preset.main,PROGS[preset.main]);
+  editorPrograms.sub=store.get("prog:"+preset.sub,PROGS[preset.sub]);
+  store.set(editorKey("main"),editorPrograms.main);
+  store.set(editorKey("sub"),editorPrograms.sub);
+  $("simCode").value=editorPrograms[editorChannel];
+  updateCodeLines();programTime=0;compileProgramSim(true);
+  $("simEditorMsg").textContent="已载入 "+product+" 主轴/背轴程序到模拟编辑器。";
+}
+function restoreSimV2(){
+  $("simProgPreset").value="030";
+  editorPrograms.main=PROGS[SIM_PRESETS["030"].main];
+  editorPrograms.sub=PROGS[SIM_PRESETS["030"].sub];
+  store.set(editorKey("main"),editorPrograms.main);
+  store.set(editorKey("sub"),editorPrograms.sub);
+  $("simCode").value=editorPrograms[editorChannel];
+  updateCodeLines();programTime=0;compileProgramSim(true);
+  $("simEditorMsg").textContent="已恢复 030-020 V2。";
+}
+function sendArchiveToSim(){
+  const key=$("progSel").value;
+  const channel=/背轴|副轴/.test(key)?"sub":"main";
+  editorPrograms[channel]=$("progText").value;
+  store.set(editorKey(channel),editorPrograms[channel]);
+  go("sim");
+  setEditorChannel(channel,document.querySelector(`#editorChannelSeg button[data-editor="${channel}"]`));
+  programTime=0;compileProgramSim(true);
+  $("simEditorMsg").textContent="已把程序档案「"+key+"」载入模拟编辑器。";
+}
+function saveSimToArchive(){
+  editorPrograms[editorChannel]=$("simCode").value;
+  const product=$("simProgPreset").value||"030";
+  const key=SIM_PRESETS[product][editorChannel];
+  store.set("prog:"+key,editorPrograms[editorChannel]);
+  if($("progSel").value===key)$("progText").value=editorPrograms[editorChannel];
+  $("simEditorMsg").textContent="已存回程序档案："+key;
+}
+function copySimProgram(){
+  const ta=$("simCode");ta.focus();ta.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(()=>{$("simEditorMsg").textContent="程序已复制，上机前请单段核对。";})
+      .catch(()=>{$("simEditorMsg").textContent="已选中程序，请手动复制。";});
+  }else{
+    try{document.execCommand("copy");$("simEditorMsg").textContent="程序已复制，上机前请单段核对。";}
+    catch(e){$("simEditorMsg").textContent="已选中程序，请手动复制。";}
+  }
+}
+function runEditedProgram(){
+  editorPrograms[editorChannel]=$("simCode").value;
+  store.set(editorKey(editorChannel),editorPrograms[editorChannel]);
+  setSimSource("program",document.querySelector('#simSourceSeg button[data-source="program"]'));
+  programTime=0;compileProgramSim(true);
+  simPlaying=true;simLastTs=0;updatePlayBtn();startSimLoop();
+  $("simStage").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function setSimSource(source,btn){
+  simSource=source;simPlaying=false;updatePlayBtn();
+  document.querySelectorAll("#simSourceSeg button").forEach(b=>b.classList.toggle("on",b.dataset.source===source));
+  if(source==="program")compileProgramSim(false);
+  updateSimUI(true);drawSimFrame(performance.now());
+}
+function setChannelMode(mode,btn){
+  channelMode=mode;simPlaying=false;updatePlayBtn();
+  document.querySelectorAll("#channelModeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.channel===mode));
+  programTime=0;compileProgramSim(false);updateSimUI(true);drawSimFrame(performance.now());
+}
+function toggleSimOption(name,btn){
+  if(name==="quality"){
+    simOptions.quality=!simOptions.quality;
+    btn.textContent=simOptions.quality?"高画质":"流畅画质";
+    btn.classList.toggle("on",simOptions.quality);
+  }else{
+    simOptions[name]=!simOptions[name];
+    btn.classList.toggle("on",simOptions[name]);
+    if(name==="blockSkip"){
+      btn.textContent="跳段 / "+(simOptions.blockSkip?"ON":"OFF");
+      programTime=0;compileProgramSim(false);
+    }
+  }
+  resizeSim();drawSimFrame(performance.now());
+}
+let editorCompileTimer=0;
+function initProgramEditor(){
+  const ta=$("simCode");if(!ta)return;
+  ta.value=editorPrograms[editorChannel]||"";
+  updateCodeLines();
+  ta.addEventListener("input",()=>{
+    editorPrograms[editorChannel]=ta.value;
+    store.set(editorKey(editorChannel),ta.value);
+    updateCodeLines();
+    clearTimeout(editorCompileTimer);
+    editorCompileTimer=setTimeout(()=>compileProgramSim(false),350);
+  });
+  ta.addEventListener("scroll",updateCodeLines);
+  compileProgramSim(false);
+}
+
 /* ===== OTA ===== */
 const DEFAULT_OTA_URL="https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json";
 function bridge(){return window.AndroidBridge||null;}
@@ -999,7 +2397,7 @@ function rollback(){
   const b=bridge();
   if(b)b.rollbackHtml();else $("otaMsg").textContent="网页预览无内置版概念。";
 }
-renderTools();loadProg();renderRec();calc();updatePlayBtn();updateSimUI(true);initSet();go("home");
+renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();updateSimUI(true);initSet();go("home");
 </script>
 </body>
 </html>
