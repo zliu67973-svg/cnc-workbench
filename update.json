@@ -1,10 +1,10 @@
 {
-  "version": "1.5.5",
-  "versionCode": 12,
-  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86488f63c57d426f7a5436d89389a86059f5ab04/CNC-Workbench.apk",
-  "apkSha256": "b54b5df4def919869f6fc2c390f77cae96b205f88538393b2bdf4305b6843763",
-  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86488f63c57d426f7a5436d89389a86059f5ab04/index.html",
-  "htmlSha256": "7f6c0e4ec7e7d946c6c0d7ade3d7160f22d539d2c1b7068901ed651caaa1b9f4",
-  "notes": "按实机照片修正排刀位置；新增本地文件导入/导出程序；OTA更新源自动迁移",
+  "version": "1.5.6",
+  "versionCode": 13,
+  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2b9bc4ce2de12320bbb34686e754023615b2455d/CNC-Workbench.apk",
+  "apkSha256": "1a176713b9633caadabf636fadc0516b8f7d1f0ed73f4aed6fb84d5ecb035c1c",
+  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2b9bc4ce2de12320bbb34686e754023615b2455d/index.html",
+  "htmlSha256": "f2dc466a4784cfbc166f62cea65d4cf35314514aa578801f6f079aaabb6ba51f",
+  "notes": "CNC工作台图标与名称",
   "mandatory": false
 }
