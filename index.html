@@ -500,6 +500,9 @@ body.sim-expanded{overflow:hidden}
     <textarea id="progText" spellcheck="false"></textarea>
     <div class="row"><button class="act" onclick="saveProg()">保存到本机</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
     <button class="ghost" style="width:100%;margin-top:9px" onclick="sendArchiveToSim()">载入模拟编辑器</button>
+    <div class="row" style="margin-top:9px"><button class="act" onclick="pickLocalPrograms('archive')">选取本地文件导入</button><button class="ghost" onclick="exportArchiveProgram()">导出到本地文件</button></div>
+    <p class="muted">支持 .nc/.txt/.cnc/.tap/.gcode/无扩展名，可多选；只在本机读取，不上传服务器。电脑编辑好保存到手机后，在这里选取即可。</p>
+    <div id="importPreviewArchive"></div>
     <p class="muted" id="progMsg"></p>
   </div>
   <div class="card secondary-panel" id="progPanelEdit" hidden>
@@ -696,6 +699,11 @@ body.sim-expanded{overflow:hidden}
       <button class="ghost" onclick="saveSimToArchive()">存回程序档案</button>
       <button class="ghost" onclick="restoreSimV2()">恢复 030-020 V2</button>
     </div>
+    <div class="row" style="margin-top:9px"><button class="act" onclick="pickLocalPrograms('editor')">选取本地文件导入程序</button><button class="ghost" onclick="exportEditorProgram()">导出当前程序</button>
+    </div>
+    <div id="importPreviewEditor"></div>
+    <div class="row" style="display:none"><button class="ghost" onclick="restoreSimV2()">恢复</button>
+    </div>
     <p class="muted" id="simEditorMsg"></p>
   </div>
 
@@ -769,7 +777,7 @@ body.sim-expanded{overflow:hidden}
     <h2>设置与更新</h2>
     <p class="muted">当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
     <label>更新源地址（update.json 的 HTTPS 地址）</label>
-    <input id="otaUrl" placeholder="https://…/update.json">
+    <input type="file" id="localProgInput" multiple accept=".nc,.txt,.cnc,.tap,.gcode,text/plain" hidden onchange="handleLocalProgramFiles(this.files)"><input id="otaUrl" placeholder="https://…/update.json">
     <button class="ghost" onclick="saveOta()">保存更新源</button>
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
@@ -1303,10 +1311,16 @@ function setProd(p,btn){
 }
 
 const progSel=$("progSel");
-progSel.innerHTML=Object.keys(PROGS).map(k=>`<option>${escapeHtml(k)}</option>`).join("");
+function refreshProgSel(selected){
+  const imported=store.get("importedProgNames",[]);
+  const keys=Object.keys(PROGS).concat(imported.filter(k=>!PROGS[k]));
+  progSel.innerHTML=keys.map(k=>`<option>${escapeHtml(k)}</option>`).join("");
+  if(selected&&keys.includes(selected))progSel.value=selected;
+}
+refreshProgSel();
 function loadProg(){
   const k=progSel.value;
-  $("progText").value=store.get("prog:"+k,PROGS[k]);
+  $("progText").value=store.get("prog:"+k,PROGS[k]||"");
   $("progMsg").textContent="";
 }
 function saveProg(){
@@ -4682,6 +4696,83 @@ function restoreSimPanelState(){
   c.addEventListener("click",e=>selectComponentAt(c,e.clientX,e.clientY));
 })();
 
+
+
+/* ===== 本地文件导入/导出程序（只在本机读取，不上传） ===== */
+let pendingImports=[],importTarget="archive";
+function pickLocalPrograms(target){importTarget=target;const inp=$("localProgInput");inp.value="";inp.click();}
+function detectProgramMeta(name,text){
+  const o=(text.match(/(?:^|\n)\s*O\s*(\d{3,5})\b/i)||name.match(/O\s*(\d{3,5})/i)||[])[1];
+  const sub=/背轴|副轴|SUB|PATH2|O3202|O4383/i.test(name+" "+text.slice(0,600));
+  const base=name.replace(/\.[^.]*$/,"")||"导入程序";
+  return {o:o?"O"+o:"",channel:sub?"sub":"main",archiveName:(o?base+" "+("O"+o):base)};
+}
+function decodeProgramBytes(buf){
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(buf);}
+  catch(e){try{return new TextDecoder("gbk").decode(buf);}catch(e2){return new TextDecoder("utf-8").decode(buf);}}
+}
+async function handleLocalProgramFiles(files){
+  const list=Array.from(files||[]);pendingImports=[];
+  const box=$(importTarget==="editor"?"importPreviewEditor":"importPreviewArchive");
+  if(!list.length){box.innerHTML="";return;}
+  for(const f of list.slice(0,8)){
+    if(f.size>2*1024*1024){pendingImports.push({name:f.name,size:f.size,error:"文件超过 2MB，已跳过"});continue;}
+    if(/\.(exe|apk|zip|rar|pdf|docx?|xlsx?)$/i.test(f.name)){pendingImports.push({name:f.name,size:f.size,error:"不是程序文本文件，已跳过"});continue;}
+    try{
+      const text=decodeProgramBytes(await f.arrayBuffer());
+      if(/\u0000/.test(text.slice(0,2000)))throw new Error("疑似二进制文件");
+      const meta=detectProgramMeta(f.name,text);
+      pendingImports.push({name:f.name,size:f.size,text:text,meta:meta,assign:pendingImports.filter(x=>x.text).length===1?(meta.channel==="main"?"sub":"main"):meta.channel});
+    }catch(e){pendingImports.push({name:f.name,size:f.size,error:"读取失败："+e.message});}
+  }
+  renderImportPreview(box);
+}
+function renderImportPreview(box){
+  if(!pendingImports.length){box.innerHTML="";return;}
+  box.innerHTML='<div class="warn" style="margin-top:10px"><b>导入预览</b>（确认后保存到本机，可编辑/复制/模拟/撞刀检查）'+
+    pendingImports.map((it,i)=>{
+      if(it.error)return `<p>${escapeHtml(it.name)}（${it.size} B）：${escapeHtml(it.error)}</p>`;
+      const first=it.text.split(/\r?\n/).filter(x=>x.trim()).slice(0,3).join(" / ");
+      return `<p><b>${escapeHtml(it.name)}</b> · ${it.size} B · ${escapeHtml(it.meta.o||"未识别O号")}<br><span class="muted">${escapeHtml(first.slice(0,160))}</span><br>
+      <select id="importAssign${i}"><option value="main" ${it.assign==="main"?"selected":""}>主轴 MAIN</option><option value="sub" ${it.assign==="sub"?"selected":""}>背轴 SUB</option><option value="archive" ${it.assign==="archive"?"selected":""}>新建程序档案</option></select></p>`;
+    }).join("")+
+    '<button class="act" style="width:100%" onclick="confirmImportPrograms()">确认导入</button></div>';
+}
+function confirmImportPrograms(){
+  const done=[];
+  pendingImports.forEach((it,i)=>{
+    if(!it.text)return;
+    const assign=($("importAssign"+i)||{}).value||it.assign;
+    if(assign==="archive"){
+      const name=it.meta.archiveName;
+      const existing=store.get("prog:"+name,null);
+      if(existing&&existing!==it.text&&!confirm("程序档案「"+name+"」已存在，覆盖吗？"))return;
+      store.set("prog:"+name,it.text);
+      const names=store.get("importedProgNames",[]);if(!names.includes(name)){names.push(name);store.set("importedProgNames",names);}
+      refreshProgSel(name);loadProg();done.push(name+"→档案");
+    }else{
+      if(editorPrograms[assign]&&editorPrograms[assign]!==it.text&&!confirm((assign==="main"?"主轴 MAIN":"背轴 SUB")+"编辑器已有程序，覆盖吗？"))return;
+      editorPrograms[assign]=it.text;store.set(editorKey(assign),it.text);
+      const name=it.meta.archiveName;store.set("prog:"+name,it.text);
+      const names=store.get("importedProgNames",[]);if(!names.includes(name)){names.push(name);store.set("importedProgNames",names);}
+      refreshProgSel(name);done.push(it.name+"→"+assign.toUpperCase());
+    }
+  });
+  pendingImports=[];
+  $("importPreviewArchive").innerHTML="";$("importPreviewEditor").innerHTML="";
+  if(done.length){
+    $("simCode").value=editorPrograms[editorChannel];updateCodeLines();programTime=0;compileProgramSim(true);
+    const msg="已导入："+done.join("；")+"。已保存到本机，可直接编辑/复制/模拟。";
+    $("progMsg").textContent=msg;$("simEditorMsg").textContent=msg;
+  }
+}
+function exportProgramFile(name,text){
+  const b=bridge();
+  if(b&&b.saveTextFile){b.saveTextFile(name,text);return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportArchiveProgram(){exportProgramFile(($("progSel").value||"program").replace(/[\\/:*?"<>|]/g,"_")+".nc",$("progText").value);}
+function exportEditorProgram(){exportProgramFile((editorChannel==="main"?"MAIN":"SUB")+".nc",$("simCode").value);}
 
 /* ===== OTA ===== */
 const DEFAULT_OTA_URL="https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/update.json";
