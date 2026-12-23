@@ -771,8 +771,9 @@ body.sim-expanded{overflow:hidden}
     <label>更新源地址（update.json 的 HTTPS 地址）</label>
     <input id="otaUrl" placeholder="https://…/update.json">
     <button class="ghost" onclick="saveOta()">保存更新源</button>
-    <button class="act" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
-    <p class="muted" id="otaMsg">更新源已内置，打开应用会自动检查更新；也可手动点检查更新。</p>
+    <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
+    <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate()">检查更新</button>
+    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（jsDelivr CDN 优先，GitHub API/Raw 自动备用），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
@@ -4552,25 +4553,28 @@ function restoreSimPanelState(){
 
 
 /* ===== OTA ===== */
-const DEFAULT_OTA_URL="https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json";
+const DEFAULT_OTA_URL="https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/update.json";
 function bridge(){return window.AndroidBridge||null;}
 function initSet(){
   const b=bridge();
   $("ver").textContent=b?b.getVersion():"网页预览";
-  $("otaUrl").value=store.get("otaUrl","")||DEFAULT_OTA_URL;
+  const savedOta=store.get("otaUrl","");
+  const knownRepoOta=/^https:\/\/(raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|cdn\.jsdelivr\.net\/gh\/zliu67973-svg\/cnc-workbench@|api\.github\.com\/repos\/zliu67973-svg\/cnc-workbench\/contents\/).*update\.json/.test(savedOta);
+  $("otaUrl").value=(!savedOta||knownRepoOta)?DEFAULT_OTA_URL:savedOta;
   store.set("otaUrl",$("otaUrl").value);
   $("lastCheck").textContent=store.get("lastCheck","从未");
   if(b&&$("otaUrl").value)setTimeout(checkUpdate,1500);
 }
 function saveOta(){store.set("otaUrl",$("otaUrl").value.trim());$("otaMsg").textContent="更新源已保存";}
+function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaMsg").textContent="已恢复默认更新源（jsDelivr CDN，自动备用 GitHub API/Raw）";}
 function checkUpdate(){
   const url=$("otaUrl").value.trim(),b=bridge();
   if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
   if(!b){$("otaMsg").textContent="网页预览无法执行更新，请在安卓应用内操作。";return;}
-  $("otaMsg").textContent="正在检查更新…";b.checkUpdate(url);
+  store.set("otaUrl",url);$("otaCheckBtn").disabled=true;$("otaMsg").textContent="正在检查更新（CDN 优先，失败自动换备用源）…";b.checkUpdate(url);
 }
 window.onOtaResult=function(msg){
-  $("otaMsg").textContent=msg;
+  $("otaMsg").textContent=msg;const btn=$("otaCheckBtn");if(btn)btn.disabled=false;
   const t=new Date().toLocaleString();
   store.set("lastCheck",t);$("lastCheck").textContent=t;
 };
