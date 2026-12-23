@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>CNC 工作台</title>
+<title>CNC工作台</title>
 <style>
 :root{
   --bg:#eef3f8;--surface:#fff;--surface2:#f7fafc;--ink:#172433;--muted:#687789;
@@ -350,7 +350,7 @@ body.sim-expanded{overflow:hidden}
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3.2"/><path d="M10.2 12h6.3M14 8.5h5M14 15.5h5M17 5v4M17 15v4"/></svg>
     </div>
-    <div><h1>CNC 工作台</h1><p id="headerModel">ST_7X Sowin-SZ-325F · 无导套 · MAIN/SUB 双通道</p></div>
+    <div><h1>CNC工作台</h1><p id="headerModel">ST_7X Sowin-SZ-325F · 无导套 · MAIN/SUB 双通道</p></div>
     <div class="head-chip">离线可用</div>
   </div>
 </header>
@@ -775,7 +775,7 @@ body.sim-expanded{overflow:hidden}
   <div class="page-head"><div><h2>设置与更新</h2><p>更多 · OTA 与数据</p></div><button class="ghost back-btn" onclick="go('more')">返回更多</button></div>
   <div class="card">
     <h2>设置与更新</h2>
-    <p class="muted">当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
+    <p class="muted">应用名称：<b>CNC工作台</b><br>当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
     <label>更新源地址（update.json 的 HTTPS 地址）</label>
     <input type="file" id="localProgInput" multiple accept=".nc,.txt,.cnc,.tap,.gcode,text/plain" hidden onchange="handleLocalProgramFiles(this.files)"><input id="otaUrl" placeholder="https://…/update.json">
     <button class="ghost" onclick="saveOta()">保存更新源</button>
