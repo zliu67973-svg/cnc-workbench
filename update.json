@@ -1,10 +1,10 @@
 {
-  "version": "1.6.4",
-  "versionCode": 21,
-  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e154ab986d4b31bf0e6d13b3acb8f6a8017637a3/CNC-Workbench.apk",
-  "apkSha256": "0ac5ba6f2f12a0cc3165b721d33225ae389bc35200a5d362cd872e45d7f28b3c",
-  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e154ab986d4b31bf0e6d13b3acb8f6a8017637a3/index.html",
-  "htmlSha256": "e0113291eb564bcd734a1dd850426e5a003405dd223a29800831880a9b84c79c",
-  "notes": "排刀1-6沿主轴排列刀尖朝下",
+  "version": "1.6.5",
+  "versionCode": 22,
+  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2cd9d75c49320b334191bacea476e82201c9413b/CNC-Workbench.apk",
+  "apkSha256": "98fbe29fccc91ddc404d366d7c8b0b2280c2c629d074cc039bcdca82f0bbeed2",
+  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2cd9d75c49320b334191bacea476e82201c9413b/index.html",
+  "htmlSha256": "f586d3a03b3a6646b29dc569525a14dadc00f6eebd40294ca6e7f939cf78e518",
+  "notes": "UI与布局优化：模拟舞台回首屏、入口上移、触摸目标加大；OTA新增ghproxy.net/Statically并行源",
   "mandatory": false
 }
