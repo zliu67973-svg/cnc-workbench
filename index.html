@@ -1648,6 +1648,27 @@ function followKindForState(channel,st){
   if(st.station>=31)return "back";
   return "back-chuck";
 }
+function backMotionForState(mainState,subState){
+  /* 背轴真实运动（机主纠正：不能原地转）：固定背轴刀不动，背轴夹料
+     沿 Z2 轴向进/退刀、沿 X2 径向对刀到刀尖接触面。程序 Z 每 1mm
+     显示移动 0.14 世界单位（旧版 /190 只有 0.005，看不见动）；
+     X 为直径值，径向偏移=切削半径，刀尖贴工件表面；钻/镗/内径刀
+     中心对刀。325/326 中心线高度 Y=0 固定；206/207 竖排刀板靠
+     Y2 平滑对齐所选刀位（阻尼移动，不是上下抖动）。 */
+  const op=String((mainState&&mainState.op)||"")+" "+String((subState&&subState.op)||"");
+  const z=subState&&subState.pos?subState.pos.z:100;
+  const x=subState&&subState.pos?subState.pos.x:0;
+  if(/对接|夹持|M91|切断/.test(op)||(z>=5&&z<=15&&!(subState&&subState.station)))
+    return {off:-2.28,radial:0,center:true,docking:true};
+  if(subState&&subState.station){
+    const tool=findTool(prod,"sub",subState.station);
+    const name=(tool?tool.name:"")+" "+op;
+    const center=/钻|镗|内径|内孔|攻牙|丝锥/.test(name);
+    const r=clamp(Math.abs(x)/68,0.14,0.37)*(x<0?-1:1);
+    return {off:-0.18+clamp(z,-2.5,4.5)*0.14,radial:center?0:r,center:center,docking:false};
+  }
+  return {off:0.1+clamp(z,0,100)/100*0.5,radial:0,center:true,docking:false};
+}
 function tipWorldForState(channel,st){
   const kind=followKindForState(channel,st);
   const base={station:st.station||0,group:st.group||"",kind:kind,channel:channel};
@@ -1692,11 +1713,8 @@ function tipWorldForState(channel,st){
     const mainMove=clamp(st.pos.z,-15,19)/105;
     return Object.assign(base,{x:-0.9+mainMove,y:0,z:0,source:"layout"});
   }
-  let backOff;
-  if(/对接|夹持|M91|切断/.test(st.op)||(st.pos.z>=5&&st.pos.z<=15&&!st.station))backOff=-2.28;
-  else if(st.station)backOff=-0.72+clamp(st.pos.z,-5,100)/190;
-  else backOff=clamp((st.pos.z-100)/100,-1,0)*0.55;
-  return Object.assign(base,{x:1.45+backOff,y:0,z:-0.1,source:"layout"});
+  const bm=backMotionForState(null,st);
+  return Object.assign(base,{x:1.72+bm.off,y:0,z:-0.1,source:"layout"});
 }
 function chooseFollowChannel(rs){
   /* 所选通道优先：双通道同时加工也跟随所选刀尖 */
@@ -1729,8 +1747,17 @@ function updateFollowCamera(now){
   simCamera.ty+=(followTarget.y-simCamera.ty)*k;
   simCamera.tz+=(followTarget.z-simCamera.tz)*k;
   simCamera.dist+=(clamp(followDist,6.2,10.5)-simCamera.dist)*(1-Math.exp(-dt*2.2));
-  /* 环绕追踪：播放中缓慢环绕加工点；用户刚拖动过则暂停环绕几秒 */
-  if(simPlaying&&now-(window.__followDragTs||0)>3500)simCamera.yaw+=dt*0.07;
+  /* 环绕追踪：播放中缓慢环绕加工点；用户刚拖动过则暂停环绕几秒。
+     背轴跟随先平滑转到能看清固定刀与工件接触的一侧（yaw≈-0.55，
+     否则背轴体挡住切削点），再缓慢环绕。 */
+  if(now-(window.__followDragTs||0)>3500){
+    if(followChannel==="sub"){
+      let dy=-0.55-simCamera.yaw;
+      while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2;
+      simCamera.yaw+=dy*(1-Math.exp(-dt*1.6));
+      if(simPlaying&&Math.abs(dy)<0.08)simCamera.yaw+=dt*0.05;
+    }else if(simPlaying)simCamera.yaw+=dt*0.07;
+  }
   simCamera.pitch+=(0.38-simCamera.pitch)*(1-Math.exp(-dt*0.8));
   simCamera.pitch=clamp(simCamera.pitch,-0.05,1.0);
 }
@@ -2039,9 +2066,7 @@ function draw3DLegacy(now){
     :(mainState.group==="下挂"?clamp(1-Math.abs(mainState.pos.x)/55,0.25,1):0);
   let backOff;
   if(simSource==="demo")backOff=mix([0,0,0,0,0,0,-2.32,-2.32,0]);
-  else if(/对接|夹持|M91|切断/.test(mainState.op+" "+subState.op)||(subState.pos.z>=5&&subState.pos.z<=15&&!subState.station))backOff=-2.62;
-  else if(subState.station)backOff=-0.72+clamp(subState.pos.z,-5,100)/160;
-  else backOff=clamp((subState.pos.z-100)/100,-1,0)*0.55;
+  else backOff=backMotionForState(mainState,subState).off-0.34;
   const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
   const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
   const jog=jogOffsets;
@@ -2260,10 +2285,11 @@ function draw3DLegacy(now){
   }
   /* 背轴：最右、夹头朝左，Z2/X2 移动 */
   const backIdxL=backSlots.findIndex(sl=>sl.station===activeSub);
-  const subAlignZ=backIdxL>=0?backLayoutL.positions[backIdxL].z:0;
-  /* 背轴夹料物理（机主纠正）：中心线高度固定，只绕中心线旋转+沿轴线移动，
-     禁止上下抖动——不做正弦摆动、不按刀位高度上下对齐 */
-  const subY=0;
+  const bmL=backMotionForState(mainState,subState);
+  const subAlignZ=(backIdxL>=0?backLayoutL.positions[backIdxL].z+0.15+bmL.radial:0);
+  /* 背轴夹料物理：325/326 中心线高度固定 Y=0；206/207 竖排靠 Y2
+     平滑对齐刀位。只绕中心线旋转+Z2/X2 移动，禁止上下抖动。 */
+  const subY=(backLayoutL.vertical&&backIdxL>=0)?backLayoutL.positions[backIdxL].y+bmL.radial:0;
   const subCx=3.72+backOff+jog.z2*0.035,subChuckX=2.62+backOff+jog.z2*0.035;
   box(subCx+0.55,-1.12,-0.25+subAlignZ,2.0,0.34,1.25,"#829db2");
   cyl(subCx,subY,-0.15+subAlignZ,0.92,1.95,"x","#8fa8bc",30);
@@ -2277,8 +2303,8 @@ function draw3DLegacy(now){
     cyl(subChuckX-1.12,subY,-0.08+subAlignZ,0.2,0.16,"x","#33475a",18);
   }
   const rot2=-now*0.006*(data.sub.s/1000);
-  line([[subChuckX-0.42,subY+Math.cos(rot2)*0.36,-0.08+Math.sin(rot2)*0.36],
-        [subChuckX-0.05,subY+Math.cos(rot2)*0.36,-0.08+Math.sin(rot2)*0.36]],"#ffffff",2,.5);
+  line([[subChuckX-0.42,subY+Math.cos(rot2)*0.36,-0.08+subAlignZ+Math.sin(rot2)*0.36],
+        [subChuckX-0.05,subY+Math.cos(rot2)*0.36,-0.08+subAlignZ+Math.sin(rot2)*0.36]],"#ffffff",2,.5);
   hit3("back-spindle",[subCx,subY,0.65],125);hit3("back-chuck",[subChuckX-0.2,subY,0.55],72);
   label([3.72,1.32,0.35],"背轴 Z2 / X2");
   /* 接料盒：中心偏右前景 */
@@ -3351,7 +3377,7 @@ function latheFromProfile(profile,material,segments){
 /* 材料去除量：由已执行程序段推导（当前时刻之前切削过的最小直径/
    最大孔径），退刀不回长、拖动进度可复现。 */
 function materialRemovalAt(){
-  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.37,subBossR:0.37};
+  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.37,subBossR:0.37,subBore:0};
   if(simSource!=="program"||!programSim)return out;
   const t=programTime;
   const cache=materialRemovalAt._cache;
@@ -3369,9 +3395,15 @@ function materialRemovalAt(){
       }
       else if(channel==="main"&&station>=21&&st.pos.z<3)
         out.mainBore=Math.max(out.mainBore,clamp(Math.abs(st.pos.x)/76,0.08,0.2));
-      else if(channel==="sub"&&station>=31&&Math.abs(st.pos.x)>=8){
-        const r=clamp(Math.abs(st.pos.x)/68,0.22,0.37);
-        out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,r);
+      else if(channel==="sub"&&station>=31&&Math.abs(st.pos.x)>=4){
+        const tool=findTool(prod,"sub",station);
+        const nm=(tool?tool.name:"")+" "+ev.op;
+        if(/钻|镗|内径|内孔/.test(nm)){
+          out.subBore=Math.max(out.subBore,clamp(Math.abs(st.pos.x)/80,0.05,0.2));
+        }else{
+          const r=clamp(Math.abs(st.pos.x)/74,0.14,0.37);
+          out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,r);
+        }
       }
     }
   }
@@ -3423,22 +3455,28 @@ function buildMainProfile(rs,step,phase){
 function buildSubProfile(rs,step,phase,visible){
   const G=WEBGL_SIM;
   if(G.subProfile){G.groups.back.remove(G.subProfile);disposeWebglObject(G.subProfile);}
-  const group=new THREE.Group();G.groups.back.add(group);G.subProfile=group;
+  const group=new THREE.Group();group.position.z=-0.1;
+  G.groups.back.add(group);G.subProfile=group;
   group.visible=!!visible;
   if(!visible)return;
   const polished=webglMaterial(0xc9d6e2,0.28,0.62,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
   let flangeR=0.37,bossR=0.23,boreR=0.15;
-  if(simSource!=="demo"){const rem2=materialRemovalAt();flangeR=0.37;bossR=Math.min(rem2.subBossR,flangeR);}
+  if(simSource!=="demo"){const rem2=materialRemovalAt();flangeR=0.37;
+    bossR=Math.min(rem2.subBossR,flangeR);boreR=Math.max(0.1,rem2.subBore+0.05);}
   const profile=[
     [0.001,-0.4],[bossR*0.9,-0.4],[bossR,-0.32],[bossR,-0.08],
     [flangeR,0.02],[flangeR,0.34],[flangeR*0.92,0.42],[0.001,0.42]
   ];
   const part=latheFromProfile(profile,polished,56);
-  part.position.set(1.72,0,-0.1);part.userData.componentId="back-chuck";group.add(part);
-  addCyl(group,"back-chuck",1.3,0,-0.1,boreR,0.035,"x",dark,40);
-  addTorus(group,"back-chuck",1.285,0,-0.1,boreR,0.018,"x",
+  part.position.set(1.72,0,0);part.userData.componentId="back-chuck";group.add(part);
+  addCyl(group,"back-chuck",1.3,0,0,boreR,0.035,"x",dark,40);
+  addTorus(group,"back-chuck",1.285,0,0,boreR,0.018,"x",
     webglMaterial(0xc7d3df,0.2,0.9));
+  /* 旋转标记：工件随背轴转速旋转要看得见（与主轴工件白标记一致） */
+  const subMark=addBox(group,"back-chuck",1.58,bossR,0,0.62,0.02,0.05,
+    webglMaterial(0xffffff,0.25,0.65));
+  subMark.castShadow=false;
   markPickable(group,"back-chuck");
 }
 function webglModelKey(){
@@ -3639,12 +3677,10 @@ function drawWebglSim(now){
   const mix=function(arr){return lerp(arr[step],arr[next],smooth(phase));};
   const underAmt=simSource==="demo"?mix([0,1,1,1,0,0,0,0,0]):
     (mainState.group==="下挂"?clamp(1-Math.abs(mainState.pos.x)/55,0.28,1):0);
+  const bm=backMotionForState(mainState,subState);
   let backOff;
   if(simSource==="demo")backOff=mix([0,0,0,0,0,0,-2.05,-2.05,0]);
-  else if(/对接|夹持|M91|切断/.test(mainState.op+" "+subState.op)||
-      (subState.pos.z>=5&&subState.pos.z<=15&&!subState.station))backOff=-2.28;
-  else if(subState.station)backOff=-0.72+clamp(subState.pos.z,-5,100)/190;
-  else backOff=clamp((subState.pos.z-100)/100,-1,0)*0.55;
+  else backOff=bm.off;
   const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
   const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
   const jog=jogOffsets;
@@ -3684,15 +3720,19 @@ function drawWebglSim(now){
   const backSlotsAnim=stationSlots(prod,"sub","背轴固定刀位");
   const backLayoutAnim=backToolLayout(backSlotsAnim);
   const backIdx=backSlotsAnim.findIndex(function(sl){return sl.station===subState.station;});
-  let backTargetZ=0;
-  if(backIdx>=0)backTargetZ=backLayoutAnim.positions[backIdx].z;
-  G.backAlignZ+=(backTargetZ-G.backAlignZ)*Math.min(1,dt*7);
-  /* 背轴夹料物理（机主纠正）：中心线高度固定(Y=0)，只绕中心线旋转+
-     沿轴线移动，禁止上下抖动/正弦摆动/按刀位高度上下对齐 */
-  G.backAlignY=0;
-  const subY=0;
+  /* X2 径向对刀：工件中心偏移切削半径，固定刀刀尖贴工件表面；
+     钻/镗中心对刀。325/326 沿横向(Z)对齐且 Y=0 固定；206/207
+     竖排沿 Y2 平滑对齐所选刀位。阻尼移动，禁止上下抖动。 */
+  let backTargetZ=0,backTargetY=0;
+  if(backIdx>=0&&simSource!=="demo"){
+    if(backLayoutAnim.vertical)backTargetY=backLayoutAnim.positions[backIdx].y+bm.radial;
+    else backTargetZ=backLayoutAnim.positions[backIdx].z+0.1+bm.radial;
+  }
+  G.backAlignZ+=(backTargetZ-G.backAlignZ)*(1-Math.exp(-dt*10));
+  G.backAlignY+=(backTargetY-G.backAlignY)*(1-Math.exp(-dt*10));
+  const subY=G.backAlignY;
   if(G.smoothBack===null||Math.abs(backOff-G.smoothBack)>1.2)G.smoothBack=backOff;
-  G.smoothBack+=(backOff-G.smoothBack)*(1-Math.exp(-dt*6));
+  G.smoothBack+=(backOff-G.smoothBack)*(1-Math.exp(-dt*10));
   const backOffS=G.smoothBack;
   G.groups.back.position.set(backOffS+jog.z2*0.035,subY,
     G.backAlignZ+(currentMachineModel().layout==="dualplate"?(jog.y2||0)*0.035:0));
@@ -3736,7 +3776,7 @@ function drawWebglSim(now){
     (subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
   const remKey=materialRemovalAt();
   const profileKey=[simSource,step,Math.round(phase*24),mainState.station,
-    remKey.mainBossR.toFixed(3),remKey.mainBore.toFixed(3),remKey.subBossR.toFixed(3),
+    remKey.mainBossR.toFixed(3),remKey.mainBore.toFixed(3),remKey.subBossR.toFixed(3),remKey.subBore.toFixed(3),
     subVisible].join("|");
   if(profileKey!==G.profileKey){
     G.profileKey=profileKey;
@@ -3809,9 +3849,7 @@ function draw2D(now){
     :(mainState.group==="下挂"?clamp(1-Math.abs(mainState.pos.x)/55,0.25,1):0);
   let backOff;
   if(simSource==="demo")backOff=mix([0,0,0,0,0,0,-1,-1,0]);
-  else if(/对接|夹持|M91|切断/.test(mainState.op+" "+subState.op))backOff=-1.55;
-  else if(subState.station)backOff=-0.42;
-  else backOff=clamp((subState.pos.z-100)/100,-1,0)*0.3;
+  else backOff=backMotionForState(mainState,subState).off*0.62-0.28;
   const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
   const gangSlots=stationSlots(prod,"main","排刀");
   const liveSlots=stationSlots(prod,"main","动力头");
