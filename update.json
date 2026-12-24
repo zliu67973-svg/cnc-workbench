@@ -1,10 +1,10 @@
 {
-  "version": "1.6.9",
-  "versionCode": 26,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f08b7e47a73855ed466186074632f1f83021e75c/CNC-Workbench.apk",
-  "apkSha256": "3eb9244ca248a3f5065c300c79c75a787d9d392e06a70a9da97e25faab453fd3",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f08b7e47a73855ed466186074632f1f83021e75c/index.html",
-  "htmlSha256": "4a587f5ac24eb44f825f36272c2dce1eba099f1e207d8d4078570dfcd7cd754c",
-  "notes": "新增硕方SZ-206F：B轴摆动刀座、背轴与207共用竖立布局、三个正对动力头；共4款机型",
+  "version": "1.7.0",
+  "versionCode": 27,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@31d7d12049e63a39a9d192f8a5365c215054ee06/CNC-Workbench.apk",
+  "apkSha256": "51216407723466cf9f84ee3eaea7d8a4030e45f37514780da7b465f9c72131f0",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@31d7d12049e63a39a9d192f8a5365c215054ee06/index.html",
+  "htmlSha256": "e9d607c83df17b59b341d3230c120aeeadb90f88bc5062735967852e8c9db262",
+  "notes": "206 B轴移到下挂旁90度面对主轴；背轴对面三个动力头竖排正对不移偏；背轴夹料无上下抖动；Meta/苹果风格界面美化",
   "mandatory": false
 }
