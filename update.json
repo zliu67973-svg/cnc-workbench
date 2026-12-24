@@ -1,10 +1,10 @@
 {
-  "version": "1.6.8",
-  "versionCode": 25,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f97eee88d11745e4c3b0acbbf8ed9e0f8a9bc132/CNC-Workbench.apk",
-  "apkSha256": "39dcd7a2a347c16855adbf54952cb10fbcff4994418d6701846dcd2f320f95a3",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f97eee88d11745e4c3b0acbbf8ed9e0f8a9bc132/index.html",
-  "htmlSha256": "d0ad1208f48197dd41bd67f08af3ed2f9d66d4348c5598ec6670b3f9126097d4",
-  "notes": "最新稳定更新源已内置：GH Proxy默认、GitHub API与jsDelivr多域名多源并行，旧更新源自动迁移",
+  "version": "1.6.9",
+  "versionCode": 26,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f08b7e47a73855ed466186074632f1f83021e75c/CNC-Workbench.apk",
+  "apkSha256": "3eb9244ca248a3f5065c300c79c75a787d9d392e06a70a9da97e25faab453fd3",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@f08b7e47a73855ed466186074632f1f83021e75c/index.html",
+  "htmlSha256": "4a587f5ac24eb44f825f36272c2dce1eba099f1e207d8d4078570dfcd7cd754c",
+  "notes": "新增硕方SZ-206F：B轴摆动刀座、背轴与207共用竖立布局、三个正对动力头；共4款机型",
   "mandatory": false
 }
