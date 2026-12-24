@@ -1,10 +1,10 @@
 {
-  "version": "1.6.6",
-  "versionCode": 23,
-  "apkUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@fe131714f74f6f97b2cc1004cc8c8dcdaa8f512f/CNC-Workbench.apk",
-  "apkSha256": "7d30d59723c6576c898ac9930a77f49e4c626c163ca369415fff209fef63e527",
-  "htmlUrl": "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@fe131714f74f6f97b2cc1004cc8c8dcdaa8f512f/index.html",
-  "htmlSha256": "6c4ef6d432fa6f906ccb1874cd1398306cb6f262ee91b78dfa0da8398451e516",
-  "notes": "工作台同布局+Filament渲染+三机型207F/325F1/326F+程序驱动模拟+无冷却管",
+  "version": "1.6.7",
+  "versionCode": 24,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@fef2a63176b9e402634565c038a1cb9f20ef03fe/CNC-Workbench.apk",
+  "apkSha256": "0c997dbb2eed0ee8a847c768fdefe66f5821b3ea8fa1b30d2a21a73bfa36bde4",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@fef2a63176b9e402634565c038a1cb9f20ef03fe/index.html",
+  "htmlSha256": "6f59efdc308b93ff68ccfdfae72bbd3ca7707b38ea270b51de0303efd306c3cc",
+  "notes": "修复App内检测升级：jsDelivr Fastly/Gcore/TestingCF多域名并行、旧缓存不掩盖新版、慢源不放弃、下载快速切源",
   "mandatory": false
 }
