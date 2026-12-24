@@ -1630,18 +1630,73 @@ function cycleSimFollow(btn){
   setSimFollowMode(simFollowMode==="manual"?"main":(simFollowMode==="main"?"sub":"manual"),true);
 }
 function toggleSimFollow(btn){cycleSimFollow(btn);}
-/* 当前刀尖/切削点世界坐标估算（与 WebGL 布局同一坐标系） */
+/* 当前刀尖/切削点世界坐标（机主2026-12-25纠正：跟随覆盖所有刀）。
+   排刀1-6/动力头11-16/下挂21-27/206 B轴/背轴刀31起/对面三个动力头，
+   当前切削刀即跟随对象。优先取 WebGL 场景中该刀位组的真实世界位置
+   +刀尖偏移（横梁横移/下挂整块移动/背轴对齐都已包含）；Filament 模式
+   WebGL 场景未更新时按同一定版布局公式算 settled 刀尖，两边一致。 */
+function followKindForState(channel,st){
+  const text=String(st.group||"")+" "+String(st.tool||"")+" "+String(st.op||"")+" "+String(st.raw||"");
+  if(channel==="main"){
+    if(currentMachineModel().bAxis&&(/B轴/.test(text)||st.station>=90||st.group==="特殊刀位"))return "baxis";
+    if(st.group==="下挂"||(st.station>=21&&st.station<=29))return "under";
+    if(st.group==="动力头"||(st.station>=11&&st.station<=19))return "live";
+    if(st.group==="排刀"||(st.station>=1&&st.station<=9))return "gang";
+    return "main-chuck";
+  }
+  if(currentMachineModel().layout==="dualplate"&&/对面|背轴动力|端面动力/.test(text))return "back-live";
+  if(st.station>=31)return "back";
+  return "back-chuck";
+}
 function tipWorldForState(channel,st){
+  const kind=followKindForState(channel,st);
+  const base={station:st.station||0,group:st.group||"",kind:kind,channel:channel};
+  /* 1) 真实场景刀位组世界坐标 + 刀尖偏移 */
+  try{
+    const G=(typeof WEBGL_SIM!=="undefined")?WEBGL_SIM:null;
+    if(G&&G.ready&&G.modelKey===webglModelKey()&&G.stationGroups&&(kind==="gang"||kind==="live"||kind==="under"||kind==="back")){
+      const g=G.stationGroups["station:"+channel+":"+st.station];
+      if(g&&g.getWorldPosition&&typeof THREE!=="undefined"){
+        const v=new THREE.Vector3();g.getWorldPosition(v);
+        const off=kind==="gang"?{x:0,y:0.12,z:0}:kind==="live"?{x:0,y:0.18,z:0}:
+          kind==="under"?{x:-0.8,y:0,z:0}:{x:0.8,y:0,z:0};
+        return Object.assign(base,{x:v.x+off.x,y:v.y+off.y,z:v.z+off.z,source:"scene"});
+      }
+    }
+    if(G&&G.ready&&G.modelKey===webglModelKey()&&G.componentObjects){
+      if(kind==="baxis"&&G.componentObjects["b-axis"]){
+        const v=new THREE.Vector3();G.componentObjects["b-axis"].getWorldPosition(v);
+        return Object.assign(base,{x:v.x,y:v.y,z:v.z-0.69,source:"scene"});
+      }
+      if(kind==="back-live"&&G.componentObjects["back-live-opposite"]){
+        return Object.assign(base,{x:1.02,y:0.45,z:-0.7,source:"scene"});
+      }
+    }
+  }catch(e){}
+  /* 2) 布局公式（与 buildGangAndLive/buildUnderhang/buildBAxis/buildBackTools 同坐标） */
+  if(kind==="gang"||kind==="live")return Object.assign(base,{x:-0.78,y:kind==="gang"?0.02:0.04,z:0,source:"layout"});
+  if(kind==="under")return Object.assign(base,{x:-0.77,y:0,z:0,source:"layout"});
+  if(kind==="baxis")return Object.assign(base,{x:-2.02,y:-1.02,z:1.26,source:"layout"});
+  if(kind==="back-live")return Object.assign(base,{x:1.02,y:0.45,z:-0.7,source:"layout"});
+  if(kind==="back"){
+    const slots=stationSlots(prod,"sub","背轴固定刀位");
+    const layout=backToolLayout(slots);
+    const idx=slots.findIndex(function(sl){return sl.station===st.station;});
+    if(idx>=0&&layout.positions[idx]){
+      const pos=layout.positions[idx];
+      return Object.assign(base,{x:pos.x+0.8,y:pos.y,z:pos.z,source:"layout"});
+    }
+    return Object.assign(base,{x:1.7,y:0,z:-0.53,source:"layout"});
+  }
   if(channel==="main"){
     const mainMove=clamp(st.pos.z,-15,19)/105;
-    if(st.group==="下挂")return {x:-0.28+mainMove,y:0,z:0};
-    return {x:-0.62+mainMove,y:clamp(Math.abs(st.pos.x)/74,0.02,0.4),z:0};
+    return Object.assign(base,{x:-0.9+mainMove,y:0,z:0,source:"layout"});
   }
   let backOff;
   if(/对接|夹持|M91|切断/.test(st.op)||(st.pos.z>=5&&st.pos.z<=15&&!st.station))backOff=-2.28;
   else if(st.station)backOff=-0.72+clamp(st.pos.z,-5,100)/190;
   else backOff=clamp((st.pos.z-100)/100,-1,0)*0.55;
-  return {x:1.45+backOff,y:clamp(Math.abs(st.pos.x)/68,0.02,0.4),z:0};
+  return Object.assign(base,{x:1.45+backOff,y:0,z:-0.1,source:"layout"});
 }
 function chooseFollowChannel(rs){
   /* 所选通道优先：双通道同时加工也跟随所选刀尖 */
@@ -1665,10 +1720,11 @@ function updateFollowCamera(now){
   followChannel=chooseFollowChannel(rs);
   const st=followChannel==="main"?rs.main:rs.sub;
   followTip=tipWorldForState(followChannel,st);
-  /* 注视点略偏向工件中心，让刀尖和棒料同框 */
-  followTarget={x:clamp(followTip.x,-2.8,3.0),
-    y:clamp(followTip.y*0.7,-0.1,0.4),z:0};
-  const k=1-Math.exp(-dt*3.2); /* 阻尼跟随：帧率无关、不抖 */
+  /* 注视点=当前刀尖本身（所有刀类），换刀靠阻尼平滑转移不跳变 */
+  followTarget={x:clamp(followTip.x,-3.2,3.4),
+    y:clamp(followTip.y,-1.8,1.8),z:clamp(followTip.z,-1.8,2.4)};
+  const gap=Math.hypot(followTarget.x-simCamera.tx,followTarget.y-simCamera.ty,followTarget.z-simCamera.tz);
+  const k=1-Math.exp(-dt*(gap>0.6?1.9:3.2)); /* 阻尼跟随：换刀远距离慢转移不跳变，近距离紧跟刀尖 */
   simCamera.tx+=(followTarget.x-simCamera.tx)*k;
   simCamera.ty+=(followTarget.y-simCamera.ty)*k;
   simCamera.tz+=(followTarget.z-simCamera.tz)*k;
@@ -3701,8 +3757,8 @@ function drawWebglSim(now){
   updateStationActive(mainState.station||0,subState.station||0);
   updateToolpaths(rs);
   const mt=tipWorldForState("main",mainState),sb2=tipWorldForState("sub",subState);
-  const mainTip=[mt.x,mt.y,0.12];
-  const subTip=[sb2.x+(backOffS-backOff)+jog.z2*0.035,subY+sb2.y,0.12];
+  const mainTip=[mt.x,mt.y,mt.z];
+  const subTip=[sb2.x,sb2.y,sb2.z];
   updateEffects(now,rs,mainTip,subTip);
   const pos=simCameraPosition(simCamera);
   G.camera.position.set(pos.x,pos.y,pos.z);
