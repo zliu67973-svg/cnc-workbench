@@ -2292,8 +2292,10 @@ function draw3DLegacy(now){
   const subY=(backLayoutL.vertical&&backIdxL>=0)?backLayoutL.positions[backIdxL].y+bmL.radial:0;
   const subCx=3.72+backOff+jog.z2*0.035,subChuckX=2.62+backOff+jog.z2*0.035;
   box(subCx+0.55,-1.12,-0.25+subAlignZ,2.0,0.34,1.25,"#829db2");
-  cyl(subCx,subY,-0.15+subAlignZ,0.92,1.95,"x","#8fa8bc",30);
-  cyl(subCx-0.72,subY,-0.15+subAlignZ,0.72,0.42,"x","#647f96",26);
+  /* 背轴体缩小后移（机主纠正），与 WebGL 同比例：细颈+小壳体 */
+  cyl(subCx+0.3,subY,-0.12+subAlignZ,0.64,1.55,"x","#8fa8bc",30);
+  cyl(subCx-0.72,subY,-0.12+subAlignZ,0.48,0.62,"x","#647f96",26);
+  box(subCx+0.3,-0.9+subY,-0.12+subAlignZ,1.1,0.4,0.9,"#526b80");
   cyl(subChuckX,subY,-0.08+subAlignZ,0.52,0.42,"x","#263746",26);
   cyl(subChuckX-0.28,subY,-0.08+subAlignZ,0.36,0.24,"x","#465d70",22);
   for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.2;box(subChuckX-0.46,subY+Math.cos(a)*0.27,-0.08+subAlignZ+Math.sin(a)*0.27,0.18,0.14,0.14,"#718da3");}
@@ -2306,7 +2308,7 @@ function draw3DLegacy(now){
   line([[subChuckX-0.42,subY+Math.cos(rot2)*0.36,-0.08+subAlignZ+Math.sin(rot2)*0.36],
         [subChuckX-0.05,subY+Math.cos(rot2)*0.36,-0.08+subAlignZ+Math.sin(rot2)*0.36]],"#ffffff",2,.5);
   hit3("back-spindle",[subCx,subY,0.65],125);hit3("back-chuck",[subChuckX-0.2,subY,0.55],72);
-  label([3.72,1.32,0.35],"背轴 Z2 / X2");
+  label([4.02,1.05,0.35],"背轴 Z2 / X2");
   /* 接料盒：中心偏右前景 */
   const catchY=-1.48+catcherAmt*0.1,catchZ=0.55-catcherAmt*0.18;
   box(-0.78,-2.14,0.55,2.4,0.12,1.3,"#526b80");
@@ -3156,20 +3158,21 @@ function buildBackSpindle(root){
     webglMaterial(0x718da3,0.32,0.82));
   addBox(slide,"back-spindle",5.35,-1.35,0.42,0.34,0.48,0.48,webglMaterial(0x3d5266,0.4,0.68));
   const body=new THREE.Group();assembly.add(body);G.groups.backBody=body;
+  /* 背轴体缩小（机主2026-12-25纠正：后面那个东西没那么大，不然夹头
+     和刀架距离太近）：壳体直径/长度按实机比例缩小并后移，前端面
+     由 x≈3.26 退到 x≈3.72，与夹头法兰之间留出细颈段，夹头到刀架
+     的工作空间拉开；中心线与夹头一致 y=0、z=-0.1。 */
   const shell=webglMaterial(0xe8f0f6,0.16,0.72,"brushed");
-  addCyl(body,"back-spindle",4.38,0,-0.18,1.04,2.25,"x",shell,56);
-addCyl(body,"back-spindle",3.18,0,-0.18,0.76,0.48,"x",webglMaterial(0xb9c9d6,0.2,0.9,"brushed"),44);
-  addCyl(body,"back-spindle",3.02,0,-0.18,0.8,0.16,"x",webglMaterial(0x111417,0.36,0.68),44);
-  addCyl(body,"back-spindle",4.95,0,-0.18,0.82,0.34,"x",webglMaterial(0x718da3,0.4,0.64),44);
-  for(let i=0;i<2;i++)addTorus(body,"back-spindle",4.95+i*0.3,0,-0.18,1.05,0.025,"x",
+  addCyl(body,"back-spindle",4.58,0,-0.1,0.72,1.72,"x",shell,56); /* 主壳体 r1.04→0.72、长2.25→1.72 */
+  addCyl(body,"back-spindle",3.38,0,-0.1,0.5,0.78,"x",webglMaterial(0xb9c9d6,0.2,0.9,"brushed"),44); /* 细颈段连接法兰与壳体 */
+  addCyl(body,"back-spindle",3.06,0,-0.1,0.56,0.14,"x",webglMaterial(0x111417,0.36,0.68),44); /* 前端黑环缩小 */
+  addCyl(body,"back-spindle",5.32,0,-0.1,0.58,0.3,"x",webglMaterial(0x718da3,0.4,0.64),44); /* 后端盖缩小 */
+  for(let i=0;i<2;i++)addTorus(body,"back-spindle",5.02+i*0.26,0,-0.1,0.73,0.022,"x",
     webglMaterial(0x647f96,0.4,0.68));
-  for(let i=0;i<0;i++){
-    const a=i/12*Math.PI*2;
-    addBox(body,"back-spindle",4.05,Math.cos(a)*0.96,-0.18+Math.sin(a)*0.96,1.55,0.035,0.035,
-      webglMaterial(0x718da3,0.42,0.62));
-  }
-  addBox(body,"back-spindle",4.15,0.92,0.25,1.15,0.22,0.55,webglMaterial(0xdbe7f2,0.38,0.4,"brushed"));
-  for(let i=0;i<5;i++)addBox(body,"back-spindle",3.78+i*0.19,0.92,0.55,0.09,0.13,0.025,
+  /* 壳体支座落到滑台，不悬空 */
+  addBox(body,"back-spindle",4.58,-0.9,-0.1,1.25,0.42,0.95,webglMaterial(0x526b80,0.42,0.65,"cast"));
+  addBox(body,"back-spindle",4.45,0.68,0.12,0.95,0.18,0.45,webglMaterial(0xdbe7f2,0.38,0.4,"brushed"));
+  for(let i=0;i<5;i++)addBox(body,"back-spindle",4.14+i*0.16,0.68,0.36,0.08,0.11,0.025,
     webglMaterial(0x263746,0.4,0.7));
   markPickable(body,"back-spindle");G.componentObjects["back-spindle"]=body;
   const spin=new THREE.Group();assembly.add(spin);G.subSpin=spin;
@@ -3201,7 +3204,7 @@ addCyl(body,"back-spindle",3.18,0,-0.18,0.76,0.48,"x",webglMaterial(0xb9c9d6,0.2
     slit.rotation.x=-a;
   }
   markPickable(spin,"back-chuck");G.componentObjects["back-chuck"]=spin;
-  addLabel(assembly,currentMachineModel().layout==="dualplate"?"背轴 Z2 / X2 / Y2":"背轴 Z2 / X2",4.05,1.34,0.55,0.2,"back-spindle");
+  addLabel(assembly,currentMachineModel().layout==="dualplate"?"背轴 Z2 / X2 / Y2":"背轴 Z2 / X2",4.45,1.05,0.45,0.2,"back-spindle");
 }
 function buildEnclosure(root){
   /* 外观壳严格按照机主实机照片颜色形状搭配：
@@ -4014,14 +4017,16 @@ function draw2D(now){
   /* 背轴 */
   const bx=backOff*150+jz2;
   const subDy=(simSource==="program"?clamp(-subState.pos.x*0.55,-28,28):0)+jx2;
-  rect(790+bx,245+subDy,155,190,"#8fa8bc",18);
+  /* 背轴体缩小后移（机主纠正），细颈连接夹头，拉开与刀架距离 */
+  rect(826+bx,274+subDy,116,132,"#8fa8bc",16);
+  rect(792+bx,302+subDy,40,76,"#647f96",8);
   rect(742+bx,285+subDy,58,110,"#263746",10);
   for(let i=0;i<3;i++)rect(718+bx,300+subDy+i*28,24,16,"#718da3",5);
   const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7)
     :(subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
   if(subVisible)rect(672+bx,306+subDy,72,66,"#d4e2ee",8);
-  hit2("back-spindle",867+bx,340+subDy,120);hit2("back-chuck",752+bx,340+subDy,68);
-  text(currentMachineModel().layout==="dualplate"?"背轴 Z2/X2/Y2":"背轴 Z2/X2",867+bx,222,20);
+  hit2("back-spindle",884+bx,340+subDy,105);hit2("back-chuck",752+bx,340+subDy,68);
+  text(currentMachineModel().layout==="dualplate"?"背轴 Z2/X2/Y2":"背轴 Z2/X2",884+bx,252,20);
   /* 接料盒落主轴正下方、滑座贴床身 */
   rect(345,532,290,14,"#526b80",6);
   rect(360,468-catcherAmt*28,260,64,(catcherAmt>0.4||selectedComponentId==="catcher")?"#f5c04e":"#eef1f3",12);
