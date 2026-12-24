@@ -1,10 +1,10 @@
 {
-  "version": "1.7.6",
-  "versionCode": 33,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a49232b9b4039fd7ccac5fe307856031d2fbb62b/CNC-Workbench.apk",
-  "apkSha256": "4c7de00397a11d687f23c971d1f0f5cb0152adbf7b1b31c10da9af8def8ede7a",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a49232b9b4039fd7ccac5fe307856031d2fbb62b/index.html",
-  "htmlSha256": "57be212a132852b405186f4d4f75a4f0cd809ab20a1f7312ea283a8fd7914e12",
-  "notes": "背轴后部壳体缩小后移，拉开背轴夹头与刀架距离",
+  "version": "1.7.7",
+  "versionCode": 34,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@29215360d5e3a78596b75baca60435733fd9dabf/CNC-Workbench.apk",
+  "apkSha256": "dc6e477dffc6872d1f71aff0862882a9487ecea9d2c6d1c5495b664b9dde8c90",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@29215360d5e3a78596b75baca60435733fd9dabf/index.html",
+  "htmlSha256": "f9dd3f472722668892eb59a1362dc1a2859714b1a40cb64ed7df07273a9010a5",
+  "notes": "背轴夹头缩小：长度缩短直径变细，中心线对齐",
   "mandatory": false
 }
