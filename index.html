@@ -898,7 +898,7 @@ nav button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate(false)">检查更新</button>
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
-    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（GitHub API/GitHack/GH Proxy/ghproxy.net/Statically 并行检查取最高版本，jsDelivr/Raw 仅最后备用），打开应用会自动检查更新；也可手动点检查更新。</p>
+    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（jsDelivr Fastly/Gcore/TestingCF、GitHub API、GH Proxy 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
@@ -4871,8 +4871,8 @@ function bridge(){return window.AndroidBridge||null;}
 function otaSourceStatusText(migrated){
   return (migrated?"已自动迁移旧更新源到 resilient 默认源。\n":"")+
     "当前默认源：GitHub API（最新清单）\n"+DEFAULT_OTA_URL+
-    "\n检查方式：GitHub API、GitHack、GH Proxy、jsDelivr、Raw 并行请求，取最高版本；单个源失败不会掩盖其他源成功，Raw 不再决定成败"+
-    "\n下载顺序：清单内 commit 固定 jsDelivr 地址 → GitHub API → GitHack → GH Proxy → jsDelivr @main → Raw 最后备用；APK/界面均校验 SHA-256";
+    "\n检查方式：jsDelivr Fastly/Gcore/TestingCF、GitHub API、GH Proxy 等多源并行请求，取最高版本；旧缓存源不会掩盖新版，单个源失败不决定成败"+
+    "\n下载顺序：清单内 commit 固定地址（Fastly/Gcore/TestingCF 优先）→ GitHub API → GH Proxy → 其他备用源；APK/界面均校验 SHA-256";
 }
 function initSet(){
   const b=bridge();
@@ -4893,7 +4893,7 @@ function saveOta(){
   store.set("otaUrl",url);$("otaSourceStatus").textContent=otaSourceStatusText(known);
   $("otaMsg").textContent=known?"已规范为默认 resilient 更新源":"更新源已保存（自定义源优先，失败自动备用默认源）";
 }
-function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaSourceStatus").textContent=otaSourceStatusText(false);$("otaMsg").textContent="已恢复默认更新源（GitHub API + GitHack + GH Proxy 并行，jsDelivr/Raw 最后备用）";}
+function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaSourceStatus").textContent=otaSourceStatusText(false);$("otaMsg").textContent="已恢复默认更新源（jsDelivr Fastly/Gcore/TestingCF + GitHub API + GH Proxy 并行）";}
 let otaCheckInFlight=false;
 function checkUpdate(auto){
   const url=$("otaUrl").value.trim(),b=bridge();
