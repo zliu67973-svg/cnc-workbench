@@ -342,6 +342,87 @@ body.sim-expanded{overflow:hidden}
 .model-source{font-size:12px;line-height:1.7}.model-source a{color:var(--blue2);font-weight:750;word-break:break-all}
 .model-note{padding:10px 12px;border:1px solid #f3d48a;background:#fff8e6;border-radius:11px;color:#7a5510;font-size:13px;line-height:1.65}
 @media(max-width:560px){.model-grid{grid-template-columns:1fr}}
+
+/* v1.6.5 UI/layout polish (Gemini-reviewed): stage-first sim, bigger touch
+   targets, clearer hierarchy. Clean light theme kept; blue is accent only. */
+:root{--nav-h:68px;--radius:16px}
+header{padding:12px 16px 10px}
+.logo{width:40px;height:40px;border-radius:11px}
+header h1{font-size:20px}
+header p{font-size:12.5px}
+main{padding:12px 12px 18px}
+.card{padding:14px;margin-bottom:12px}
+.card h2{font-size:17px}
+.page-head{margin:2px 2px 12px}
+.page-head h2{font-size:20px}
+.page-head p{font-size:12.5px}
+.hero-body{padding:14px 14px 10px}
+.layout-map{margin:0 14px 14px;padding:12px;background:#f8fafc}
+.layout-cell b{font-size:14px}
+.layout-cell span{font-size:12px;line-height:1.45}
+.pill{font-size:12.5px;padding:6px 10px}
+.model-summary span{font-size:12.5px;padding:6px 10px}
+.entry{min-height:72px;padding:13px}
+.entry b{font-size:16px}
+.entry span{font-size:12px}
+nav button{font-size:11px;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button.on{background:var(--sky);border-radius:12px}
+nav button.on:before{display:none}
+.seg button,.subnav button{min-height:44px;font-size:14px;padding:10px 8px}
+.subnav button{font-size:14.5px}
+#prodSeg{background:transparent;border:0;padding:0;gap:8px}
+#prodSeg button{border:1px solid var(--line);background:#fff;border-radius:12px;font-size:13.5px;color:#64748b}
+#prodSeg button.on{border-color:#93c5fd;color:var(--blue2);background:var(--sky);box-shadow:none}
+button.act,button.ghost{min-height:48px;font-size:15px}
+input,select{min-height:48px;font-size:15px}
+input[type=range]{min-height:0;height:7px;padding:0;margin:13px 0}
+textarea{font-size:14px;line-height:1.6;background:#f8fafc;color:#1e293b}
+.tool{padding:12px 0}
+.tool b{font-size:15.5px}
+.tool button{min-height:44px;min-width:68px;font-size:14px}
+.badge{width:46px;height:46px;font-size:14px}
+.more-item{padding:15px 14px}
+.more-item b{font-size:16px}
+.more-item .chev{color:#64748b;font-weight:800}
+.more-item .icon{background:var(--sky);color:var(--blue2)}
+.data-note{border-left:3px solid var(--amber)}
+.data-warn{color:#92400e}
+.sim-card{padding:13px}
+.sim-top{margin-bottom:8px;align-items:center}
+.sim-top h2{font-size:18px;margin:0}
+.viewbar{padding:1px 1px 9px}
+.viewbar button{min-height:40px;padding:8px 14px;font-size:13px}
+.stage{aspect-ratio:3/3.55;min-height:420px}
+.sim-mode-overlay{position:absolute;left:10px;bottom:42px;z-index:5;display:flex;gap:3px;
+  padding:3px;margin:0;border:1px solid rgba(203,217,232,.95);border-radius:999px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(15,23,42,.12)}
+.sim-mode-overlay button{flex:none;min-height:36px;padding:6px 16px;border-radius:999px;font-size:13px}
+.sim-mode-overlay button.on{background:#1e293b;color:#fff;box-shadow:none}
+.stage-tools button{min-height:40px;padding:8px 12px;font-size:12px}
+.hud-card{background:rgba(255,255,255,.93);padding:8px 10px}
+.hud-card .chan{font-size:11px}
+.hud-card .op{font-size:14px;font-weight:800}
+.hud-card .sf{font-size:12px}
+.hud-card .sf b{font-size:17px}
+.controls .icon-btn{min-height:52px}
+.controls .play-btn{min-height:52px;font-size:16px}
+.speed-seg button,.op-row button{min-height:44px;font-size:13px}
+.sim-settings-label{margin:13px 2px 7px;font-size:12.5px;font-weight:800;color:#64748b;letter-spacing:.04em}
+.sim-machine{border:1px solid var(--line);border-radius:13px;background:#f8fafc;padding:0 13px;margin-bottom:11px}
+.sim-machine summary{min-height:48px;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;cursor:pointer;list-style:none}
+.sim-machine summary::-webkit-details-marker{display:none}
+.sim-machine summary span{margin-left:auto;font-size:12px;font-weight:700;color:#94a3b8}
+.sim-machine[open]{padding-bottom:13px}
+.jog-btn{height:48px}
+.component-chips button{min-height:40px;font-size:13px}
+.query-tabs span{font-size:12px;padding:6px 10px}
+button.ghost{background:#f8fafc;border-color:#e2e8f0}
+@media(max-width:560px){
+  .stage{aspect-ratio:3/3.55;min-height:400px;max-height:62vh}
+  main{padding:11px 10px 18px}
+  .card{padding:13px}
+}
 </style>
 </head>
 <body>
@@ -360,9 +441,6 @@ body.sim-expanded{overflow:hidden}
     <div class="hero-body">
       <h2>机床概览</h2>
       <p class="muted">FANUC / 三菱 / 新代 SYNTEC，背轴与动力刀具；常用材料不锈钢 304 / 316L，车床与加工中心。</p>
-      <div class="status-row">
-        <span class="pill"><i></i>双通道同时运行</span><span class="pill" id="homeGuidePill">无导套</span><span class="pill" id="homeModelPill">我的325实机</span>
-      </div>
     </div>
     <div class="layout-map">
       <div class="layout-title"><span id="homeLayoutTitle">实机布局</span><span class="muted small">以主轴夹头为中心</span></div>
@@ -374,6 +452,13 @@ body.sim-expanded{overflow:hidden}
     </div>
   </div>
 
+  <div class="grid">
+    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>模拟</b><span>3D · 实时数据</span></span></button>
+    <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><span><b>刀具</b><span>主轴 / 背轴 / 机床配置</span></span></button>
+    <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><span><b>程序</b><span>档案 · 载入模拟</span></span></button>
+    <button class="entry" onclick="go('query')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></span><span><b>查询</b><span>代码 · 报警 · 面板</span></span></button>
+    <button class="entry" onclick="go('more')"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span><b>更多</b><span>计算 · 记录 · 更新</span></span></button>
+  </div>
   <div class="card model-card">
     <div class="panel-head"><div><h2>硕方机型库</h2><p>切换机型后，模拟布局、刀位、导套、轴与参数同步变化；每台机配置独立保存。</p></div><span class="pill">官网导入</span></div>
     <div class="model-grid">
@@ -383,13 +468,6 @@ body.sim-expanded{overflow:hidden}
     <div class="model-summary" id="homeModelSummary"></div>
     <div class="row" style="margin-top:11px"><button class="act" onclick="goSimPanel('model')">查看机型参数与对比</button><button class="ghost" onclick="go('sim')">打开模拟</button></div>
     <p class="muted">官网无独立 SZ-325F / SZ-207 页面，最接近的官方机型为 SZ-325F1、SZ-325F2、SZ-326F、SZ-207N；你的 325 实机档案单独保留。</p>
-  </div>
-  <div class="grid">
-    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>模拟</b><span>3D · 实时数据 · 程序编辑</span></span></button>
-    <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><span><b>刀具</b><span>主轴 / 背轴 / 机床配置</span></span></button>
-    <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><span><b>程序</b><span>档案 · 载入模拟</span></span></button>
-    <button class="entry" onclick="go('query')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></span><span><b>查询</b><span>代码 · 报警 · 面板</span></span></button>
-    <button class="entry" onclick="go('more')"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span><b>更多</b><span>计算 · 记录 · 设置更新</span></span></button>
   </div>
   <div class="card">
     <h2>产品</h2>
@@ -498,9 +576,9 @@ body.sim-expanded{overflow:hidden}
     <select id="progSel" onchange="loadProg()"></select>
     <div class="warn">草稿待核对：上机前单段确认零点、刀补与等待码，不能直接连续切削。</div>
     <textarea id="progText" spellcheck="false"></textarea>
-    <div class="row"><button class="act" onclick="saveProg()">保存到本机</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
-    <button class="ghost" style="width:100%;margin-top:9px" onclick="sendArchiveToSim()">载入模拟编辑器</button>
-    <div class="row" style="margin-top:9px"><button class="act" onclick="pickLocalPrograms('archive')">选取本地文件导入</button><button class="ghost" onclick="exportArchiveProgram()">导出到本地文件</button></div>
+    <button class="act" style="width:100%" onclick="sendArchiveToSim()">载入模拟编辑器</button>
+    <div class="row" style="margin-top:9px"><button class="ghost" onclick="saveProg()">保存到本机</button><button class="ghost" onclick="copyProg()">复制程序</button></div>
+    <div class="row" style="margin-top:9px"><button class="ghost" onclick="pickLocalPrograms('archive')">选取本地文件导入</button><button class="ghost" onclick="exportArchiveProgram()">导出到本地文件</button></div>
     <p class="muted">支持 .nc/.txt/.cnc/.tap/.gcode/无扩展名，可多选；只在本机读取，不上传服务器。电脑编辑好保存到手机后，在这里选取即可。</p>
     <div id="importPreviewArchive"></div>
     <p class="muted" id="progMsg"></p>
@@ -518,26 +596,8 @@ body.sim-expanded{overflow:hidden}
 <section class="page" id="p-sim">
   <div class="card sim-card">
     <div class="sim-top">
-      <div><h2>双通道程序模拟</h2><p class="muted">编辑主轴 / 背轴程序后逐行解释执行；主背轴同时运行，对接切断时汇合。</p></div>
+      <div><h2>双通道程序模拟</h2></div>
       <div class="live-dot"><i></i>MAIN / SUB</div>
-    </div>
-    <div class="model-grid" style="margin-bottom:10px">
-      <div><label>模拟机型</label><select class="machine-model-select" onchange="setMachineModel(this.value)"></select></div>
-      <div><label>导套模式</label><select class="guide-mode-select" onchange="setGuideMode(this.value)"></select></div>
-    </div>
-    <div class="model-summary" id="simModelSummary" style="margin:0 0 11px"></div>
-    <div class="seg sim-source" id="simSourceSeg">
-      <button class="on" data-source="program" onclick="setSimSource('program',this)">程序模拟</button>
-      <button data-source="demo" onclick="setSimSource('demo',this)">工序演示</button>
-    </div>
-    <div class="seg sim-seg" id="channelModeSeg">
-      <button class="on" data-channel="sync" onclick="setChannelMode('sync',this)">双通道同步</button>
-      <button data-channel="main" onclick="setChannelMode('main',this)">只跑主轴</button>
-      <button data-channel="sub" onclick="setChannelMode('sub',this)">只跑背轴</button>
-    </div>
-    <div class="seg sim-seg" id="simModeSeg">
-      <button class="on" data-mode="3d" onclick="setSimMode('3d',this)">3D 视角</button>
-      <button data-mode="2d" onclick="setSimMode('2d',this)">2D 剖面</button>
     </div>
     <div class="viewbar" id="viewBar">
       <button class="on" data-view="real" onclick="setView('real',this)">实机视角</button>
@@ -555,6 +615,10 @@ body.sim-expanded{overflow:hidden}
       <div class="hud">
         <div class="hud-card"><div class="chan">MAIN 主轴</div><div class="op" id="hudMainOp">—</div><div class="sf" id="hudMainSf">—</div></div>
         <div class="hud-card sub"><div class="chan">SUB 背轴</div><div class="op" id="hudSubOp">—</div><div class="sf" id="hudSubSf">—</div></div>
+      </div>
+      <div class="seg sim-mode-overlay" id="simModeSeg" aria-label="3D / 2D 切换">
+        <button class="on" data-mode="3d" onclick="setSimMode('3d',this)">3D</button>
+        <button data-mode="2d" onclick="setSimMode('2d',this)">2D</button>
       </div>
       <div class="stage-tools">
         <button id="autoRotateBtn" onclick="toggleSimAutoRotate(this)">自动旋转</button>
@@ -585,6 +649,24 @@ body.sim-expanded{overflow:hidden}
       <button id="singleOpBtn" onclick="runSingleOperation()">单工序</button>
       <button id="saveStateBtn" onclick="saveSimPanelState(true)">保存状态</button>
     </div>
+    <div class="sim-settings-label">模拟方式</div>
+    <div class="seg sim-source" id="simSourceSeg">
+      <button class="on" data-source="program" onclick="setSimSource('program',this)">程序模拟</button>
+      <button data-source="demo" onclick="setSimSource('demo',this)">工序演示</button>
+    </div>
+    <div class="seg sim-seg" id="channelModeSeg">
+      <button class="on" data-channel="sync" onclick="setChannelMode('sync',this)">双通道同步</button>
+      <button data-channel="main" onclick="setChannelMode('main',this)">只跑主轴</button>
+      <button data-channel="sub" onclick="setChannelMode('sub',this)">只跑背轴</button>
+    </div>
+    <details class="sim-machine">
+      <summary>机型与导套<span>点开切换</span></summary>
+      <div class="model-grid" style="margin:10px 0">
+        <div><label>模拟机型</label><select class="machine-model-select" onchange="setMachineModel(this.value)"></select></div>
+        <div><label>导套模式</label><select class="guide-mode-select" onchange="setGuideMode(this.value)"></select></div>
+      </div>
+      <div class="model-summary" id="simModelSummary" style="margin:0"></div>
+    </details>
     <div class="legend" id="simLegend"></div>
   </div>
   <div class="subnav" id="simSubnav" aria-label="模拟二级界面">
@@ -726,7 +808,6 @@ body.sim-expanded{overflow:hidden}
       <div><h2>G/M 代码与报警查询</h2><p class="muted">查询代码 · 计算工具 · 程序工具 · 术语对照 · 面板图解，离线可用。</p></div>
       <button class="ghost" onclick="go('home')">返回首页</button>
     </div>
-    <div class="query-tabs" aria-label="查询二级界面"><span>查询代码</span><span>计算工具</span><span>程序工具</span><span>术语对照</span><span>面板图解</span></div>
     <iframe class="query-frame" id="queryFrame" title="G/M 代码与报警查询工具" src="file:///android_asset/query.html"></iframe>
   </div>
 </section>
@@ -738,7 +819,7 @@ body.sim-expanded{overflow:hidden}
     <button class="more-item" onclick="go('rec')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span><span><b>生产记录</b><span>日期、产品、数量与报警备注</span></span><span class="chev">›</span></button>
     <button class="more-item" onclick="go('set')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>设置与更新</b><span>OTA 自动检查、恢复内置版、数据说明</span></span><span class="chev">›</span></button>
   </div>
-  <div class="card" style="margin-top:11px"><h2>数据说明</h2><p class="muted">刀具、程序、记录与模拟状态保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
+  <div class="card data-note" style="margin-top:11px"><h2>数据说明</h2><p class="muted">刀具、程序、记录与模拟状态保存在本机，不与 Muse 自动同步。<b class="data-warn">卸载应用会清除本地数据。</b></p></div>
 </section>
 
 <section class="page" id="p-calc">
@@ -782,7 +863,7 @@ body.sim-expanded{overflow:hidden}
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate(false)">检查更新</button>
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
-    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（GitHub API/GitHack/GH Proxy 并行检查，jsDelivr/Raw 仅最后备用），打开应用会自动检查更新；也可手动点检查更新。</p>
+    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">更新源已内置（GitHub API/GitHack/GH Proxy/ghproxy.net/Statically 并行检查取最高版本，jsDelivr/Raw 仅最后备用），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
@@ -1800,12 +1881,12 @@ function draw3DLegacy(now){
     const drop=active?(simSource==="program"?clamp(0.42-Math.abs(mainState.pos.x)/120,0.08,0.3):0.22+Math.sin(phase*Math.PI)*0.07):0;
     const toolName=slot.tool?slot.tool.name:"";
     /* 排刀沿主轴轴线纵深排列：薄板(轴向薄/宽面垂直轴线)+银色下座+朝下刀尖 */
-    box(x,1.02-drop+gangJogY,0.8,0.11,0.78,0.68,active?"#f5a400":slot.tool?"#2e343b":"#8b98a5");
-    box(x,1.34-drop+gangJogY,0.8,0.14,0.2,0.72,"#111417");
-    box(x,0.58-drop+gangJogY,0.86,0.16,0.18,0.34,"#b9c9d6");
-    box(x,0.42-drop+gangJogY,0.86,0.1,0.16,0.22,active?"#ffd166":"#d7e3ee");
-    box(x,0.52-drop+gangJogY,0.86,0.18,0.035,0.26,"#f5c04e");
-    if(n!==null)disc([x,1.5+(i%2)*0.08+gangJogY,1.2],0.1,String(n),active,false,"station:main:"+n);
+    box(x,1.0-drop+gangJogY,1.15,0.19,1.1,0.5,active?"#f5a400":slot.tool?"#3d5266":"#8b98a5");
+    box(x,1.0-drop+gangJogY,1.42,0.2,1.1,0.05,"#9fb6c9");
+    box(x,0.5-drop+gangJogY,1.18,0.24,0.26,0.42,"#d7e3ee");
+    box(x,0.28-drop+gangJogY,1.18,0.12,0.24,0.3,active?"#ffd166":"#eef4fa");
+    box(x,0.42-drop+gangJogY,1.18,0.26,0.045,0.34,"#f5c04e");
+    if(n!==null)disc([x,1.68+(i%2)*0.1+gangJogY,1.6],0.17,String(n),active,false,"station:main:"+n);
   });
   label([upper.gangCenter+0.35,1.95,0.75],"排刀沿轴向 "+(gangSlots.length?gangSlots[0].station+"–"+gangSlots[gangSlots.length-1].station:""));
   liveSlots.forEach((slot,i)=>{
@@ -2339,10 +2420,10 @@ function buildMainAssembly(root){
 function upperToolLayout(gangSlots,liveSlots){
   // Real photo: live beam occupies upper-left; gang is a compact cluster at
   // the beam's right end immediately above/right of the main chuck.
-  const spacing=0.27;
+  const spacing=0.34;
   const gangSpan=Math.min(1.62,Math.max(0.54,(gangSlots.length-1)*spacing));
   const liveSpan=Math.min(1.32,Math.max(0.54,(liveSlots.length-1)*0.24));
-  const gangCenter=-2.12;
+  const gangCenter=-1.92;
   const liveCenter=gangCenter-(gangSpan+liveSpan)/2-0.22;
   return {spacing:spacing,gangCenter:gangCenter,gangSpan:gangSpan,liveCenter:liveCenter,liveSpan:liveSpan,
     beamY:1.42,beamZ:0.05,beamLeft:liveCenter-liveSpan/2-0.24,beamRight:gangCenter+gangSpan/2+0.22};
@@ -2416,25 +2497,25 @@ function buildGangAndLive(root){
     const id="station:main:"+n;
     const g=new THREE.Group();g.position.set(x,0,0);g.userData.baseY=0;g.userData.station=n;
     gang.add(g);G.stationGroups[id]=g;
-    const bodyMat=webglMaterial(slot.tool?0x2e343b:0x8b98a5,0.36,0.72,"brushed").clone();
+    const bodyMat=webglMaterial(slot.tool?0x3d5266:0x8b98a5,0.32,0.78,"brushed").clone();
     G.activeMaterials[id]=[bodyMat];
     /* 实机照片：排刀沿主轴轴线(+X向背轴)一片片纵深排列，1号最靠背轴、
        2、3…向主轴法兰递增；每片薄板沿轴向薄、宽面垂直于主轴轴线，
        黑色刀板在上、银色刀座在下端、刀尖朝下靠近棒料。不是左右一排各指右。 */
-    addBox(g,id,0,1.08,0.28,0.11,0.68,0.56,bodyMat);
-    addBox(g,id,0,1.44,0.28,0.14,0.16,0.6,webglMaterial(0x111417,0.42,0.62));
-    addScrew(g,id,0,1.14,0.64,0.03,"z");addScrew(g,id,0,0.88,0.64,0.03,"z");
-    addScrew(g,id,0,0.64,0.64,0.028,"z");
+    addBox(g,id,0,1.02,0.98,0.19,1.08,0.5,bodyMat);
+    addBox(g,id,0,1.02,1.25,0.2,1.08,0.05,webglMaterial(0x9fb6c9,0.25,0.85));
+    addBox(g,id,0,1.52,0.98,0.22,0.18,0.54,webglMaterial(0x111417,0.42,0.62));
+    addScrew(g,id,0,1.2,1.3,0.035,"z");addScrew(g,id,0,0.9,1.3,0.035,"z");
     const name=slot.tool?slot.tool.name:"";
     const insertMat=webglMaterial(0xe8eef4,0.18,0.92);
     /* 银色刀座下端（照片中夹头鼻上方），刀尖朝下 */
-    addBox(g,id,0,0.68,0.34,0.17,0.2,0.32,webglMaterial(0xb9c9d6,0.24,0.88));
-    {const tip=addCone(g,id,0,0.48,0.34,0.075,0.22,"y-",insertMat,4);
+    addBox(g,id,0,0.52,1.02,0.24,0.26,0.42,webglMaterial(0xd7e3ee,0.18,0.92));
+    {const tip=addCone(g,id,0,0.28,1.02,0.1,0.3,"y-",insertMat,4);
      tip.rotation.y=Math.PI/4;
-     addBox(g,id,0,0.6,0.34,0.19,0.035,0.26,webglMaterial(0xf5c04e,0.28,0.65));}
+     addBox(g,id,0,0.42,1.02,0.26,0.045,0.34,webglMaterial(0xf5c04e,0.28,0.65));}
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
-      disc.position.set(0,1.5+(i%2)*0.08,0.68);disc.scale.set(0.11,0.11,1);
+      disc.position.set(0,1.68+(i%2)*0.1,1.45);disc.scale.set(0.19,0.19,1);
       disc.userData.componentId=id;g.add(disc);
       G.stationDiscs[id]=disc;
     }
