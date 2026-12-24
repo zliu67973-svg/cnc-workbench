@@ -1,10 +1,10 @@
 {
-  "version": "1.7.0",
-  "versionCode": 27,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@31d7d12049e63a39a9d192f8a5365c215054ee06/CNC-Workbench.apk",
-  "apkSha256": "51216407723466cf9f84ee3eaea7d8a4030e45f37514780da7b465f9c72131f0",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@31d7d12049e63a39a9d192f8a5365c215054ee06/index.html",
-  "htmlSha256": "e9d607c83df17b59b341d3230c120aeeadb90f88bc5062735967852e8c9db262",
-  "notes": "206 B轴移到下挂旁90度面对主轴；背轴对面三个动力头竖排正对不移偏；背轴夹料无上下抖动；Meta/苹果风格界面美化",
+  "version": "1.7.1",
+  "versionCode": 28,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86cf2b2fadabd8285721e4bdf84902fcb9cacc02/CNC-Workbench.apk",
+  "apkSha256": "21d81b33f041f654c7aa14eba4641a5d72175c9e30eb6220556a0ae145bb000c",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86cf2b2fadabd8285721e4bdf84902fcb9cacc02/index.html",
+  "htmlSha256": "1c48f16f11e0046e6d35089baa68a46d63e27cbaa9ce05a1bb9226e6f0a51037",
+  "notes": "恢复工作台原风格 206动力头在背轴刀里面 注释开关 底部文字过渡动画",
   "mandatory": false
 }
