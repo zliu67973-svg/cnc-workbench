@@ -664,6 +664,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       </div>
       <div class="stage-tools">
         <button id="annoBtn" onclick="toggleSimAnnotations(this)" aria-pressed="true">注释 开</button>
+        <button id="enclosureBtn" onclick="toggleSimEnclosure(this)">外壳 开门</button>
         <button id="autoRotateBtn" onclick="toggleSimAutoRotate(this)">自动旋转</button>
         <button id="expandSimBtn" onclick="toggleSimExpanded(this)">全屏</button>
       </div>
@@ -2233,6 +2234,27 @@ function toggleSimAnnotations(btn){
   drawSimFrame(performance.now());
 }
 syncAnnotationBtn();
+/* 外观壳（机主实机照片）：默认开门不挡加工，可关门/隐藏，状态本地保存 */
+let simEnclosure=store.get("simEnclosure","open");
+if(["open","closed","hidden"].indexOf(simEnclosure)<0)simEnclosure="open";
+function syncEnclosureBtn(){
+  const b=$("enclosureBtn");if(!b)return;
+  b.textContent=simEnclosure==="open"?"外壳 开门":(simEnclosure==="closed"?"外壳 关门":"外壳 隐藏");
+  b.classList.toggle("on",simEnclosure!=="hidden");
+  b.setAttribute("aria-pressed",simEnclosure!=="hidden"?"true":"false");
+}
+function applySimEnclosure(){
+  syncEnclosureBtn();
+  const G=WEBGL_SIM;
+  if(G&&G.groups&&G.groups.enclosure)G.groups.enclosure.visible=simEnclosure!=="hidden";
+}
+function toggleSimEnclosure(btn){
+  simEnclosure=simEnclosure==="open"?"closed":(simEnclosure==="closed"?"hidden":"open");
+  store.set("simEnclosure",simEnclosure);
+  applySimEnclosure();
+  drawSimFrame(performance.now());
+}
+syncEnclosureBtn();
 let simExpanded=false;
 const WEBGL_SIM={ready:false,failed:false,renderer:null,scene:null,camera:null,root:null,
   groups:{},stationGroups:{},stationDiscs:{},componentObjects:{},pickables:[],
@@ -2293,6 +2315,26 @@ function webglTexture(kind){
     x.fillStyle="#c99a2e";x.fillRect(0,0,256,256);
     for(let i=0;i<8;i++){x.fillStyle="#8a6a1f";x.fillRect(0,i*32+12,256,9);
       x.fillStyle="rgba(255,255,255,.42)";x.fillRect(0,i*32+4,256,4);}
+  }else if(kind==="sheet"){
+    x.fillStyle="#eceeed";x.fillRect(0,0,256,256);
+    for(let i=0;i<7000;i++){const px=(i*73)%256,py=(i*149)%256;
+      x.fillStyle=i%3?"rgba(255,255,255,.16)":"rgba(120,128,132,.10)";x.fillRect(px,py,1.6,1.6);}
+  }else if(kind==="glass"){
+    x.fillStyle="#b9c9d2";x.fillRect(0,0,256,256);
+    for(let i=0;i<260;i++){const px=(i*89)%256,py=(i*61)%256,r=1+(i%4);
+      x.fillStyle="rgba(255,255,255,.35)";x.beginPath();x.arc(px,py,r,0,7);x.fill();
+      x.fillStyle="rgba(90,110,125,.18)";x.beginPath();x.arc(px+1,py+1,r,0,7);x.fill();}
+    for(let i=0;i<36;i++){const px=(i*47)%256;x.strokeStyle="rgba(255,255,255,.22)";
+      x.beginPath();x.moveTo(px,0);x.lineTo(px+8,256);x.stroke();}
+  }else if(kind==="warning"){
+    x.fillStyle="#f7f7f5";x.fillRect(0,0,256,256);
+    x.fillStyle="#e8641b";x.fillRect(0,0,256,52);
+    x.fillStyle="#fff";x.textAlign="center";x.font="800 30px sans-serif";
+    x.fillText("警告 WARNING",128,37);
+    x.fillStyle="#222";x.font="900 74px sans-serif";x.fillText("⚠",70,150);
+    x.beginPath();x.arc(178,118,34,0,7);x.fill();
+    x.fillStyle="#f7f7f5";x.beginPath();x.arc(190,106,13,0,7);x.fill();
+    x.fillStyle="#555";for(let i=0;i<4;i++)x.fillRect(28,182+i*17,200,7);
   }else if(kind==="nameplate"){
     x.fillStyle="#1d2b39";x.fillRect(0,0,256,256);
     x.strokeStyle="#f5a400";x.lineWidth=6;x.strokeRect(10,10,236,236);
@@ -2370,6 +2412,12 @@ function addCone(parent,id,x,y,z,r,len,axis,material,segments){
   else if(axis==="z+")mesh.rotation.x=Math.PI/2;
   else if(axis==="z-")mesh.rotation.x=-Math.PI/2;
   return mesh;
+}
+function addTaper(parent,id,x,y,z,r1,r2,len,material,segments){
+  /* 锥台（轴向X）：r1在-x端、r2在+x端，筒夹鼻端过渡用 */
+  const mesh=addMesh(parent,new THREE.CylinderGeometry(r1,r2,len,segments||48,1,false),
+    material,x,y,z,id);
+  mesh.rotation.z=Math.PI/2;return mesh;
 }
 function addTorus(parent,id,x,y,z,r,tube,axis,material){
   const mesh=addMesh(parent,new THREE.TorusGeometry(r,tube,12,36),material,x,y,z,id);
@@ -2926,24 +2974,97 @@ addCyl(body,"back-spindle",3.18,0,-0.18,0.76,0.48,"x",webglMaterial(0xb9c9d6,0.2
     webglMaterial(0x263746,0.4,0.7));
   markPickable(body,"back-spindle");G.componentObjects["back-spindle"]=body;
   const spin=new THREE.Group();assembly.add(spin);G.subSpin=spin;
-  addCyl(spin,"back-chuck",2.72,0,-0.1,0.54,0.44,"x",webglMaterial(0x263746,0.32,0.78),44);
-  addTorus(spin,"back-chuck",2.52,0,-0.1,0.46,0.04,"x",webglMaterial(0xd7e3ee,0.2,0.92));
-  for(let i=0;i<8;i++){
-    const a=i/8*Math.PI*2;
-    addCyl(spin,"back-chuck",2.49,Math.cos(a)*0.42, -0.1+Math.sin(a)*0.42,0.04,0.06,"x",
-      webglMaterial(0xe2ecf5,0.2,0.92),16);
+  /* 背轴夹头按工作台样子（机主2026-12-25截图确认）：阶梯拉丝钢筒，
+     法兰盘+螺栓圈→大阶梯→退刀槽→小阶梯→锥台鼻端→筒夹平端面，
+     无深色鼓包、无外露卡爪块；中心线 y=0、z=-0.1 与工件一致 */
+  const chuckSteel=webglMaterial(0xe8eff6,0.3,0.55,"brushed");
+  const chuckSteel2=webglMaterial(0xd3dee9,0.34,0.52,"brushed");
+  const chuckDark=webglMaterial(0x33475a,0.34,0.8);
+  addCyl(spin,"back-chuck",2.86,0,-0.1,0.66,0.16,"x",chuckSteel2,56); /* 法兰盘 */
+  addTorus(spin,"back-chuck",2.78,0,-0.1,0.64,0.022,"x",chuckSteel);
+  for(let i=0;i<8;i++){ /* 法兰螺栓圈：内六角沉孔 */
+    const a=i/8*Math.PI*2+0.2;
+    addCyl(spin,"back-chuck",2.775,Math.cos(a)*0.54,-0.1+Math.sin(a)*0.54,0.045,0.03,"x",chuckDark,6);
   }
-addCyl(spin,"back-chuck",2.38,0,-0.1,0.38,0.26,"x",webglMaterial(0xc7d3df,0.18,0.92,"brushed"),40);
-  for(let i=0;i<5;i++)addTorus(spin,"back-chuck",2.28+i*0.07,0,-0.1,0.39,0.022,"x",
-    webglMaterial(0x718da3,0.26,0.88));
-  for(let i=0;i<3;i++){
-    const a=i/3*Math.PI*2+0.2;
-    const jaw=addBox(spin,"back-chuck",2.2,Math.cos(a)*0.29,-0.1+Math.sin(a)*0.29,0.22,0.15,0.15,
-      webglMaterial(0x718da3,0.3,0.84));
-    jaw.rotation.x=-a;
+  addCyl(spin,"back-chuck",2.63,0,-0.1,0.56,0.3,"x",chuckSteel,56); /* 大阶梯 */
+  addTorus(spin,"back-chuck",2.48,0,-0.1,0.555,0.018,"x",chuckDark); /* 退刀槽 */
+  addCyl(spin,"back-chuck",2.35,0,-0.1,0.46,0.26,"x",chuckSteel2,52); /* 小阶梯 */
+  for(let i=0;i<3;i++)addTorus(spin,"back-chuck",2.27+i*0.08,0,-0.1,0.462,0.01,"x",
+    webglMaterial(0x8fa8bc,0.26,0.88)); /* 车削纹 */
+  addTaper(spin,"back-chuck",2.16,0,-0.1,0.36,0.46,0.12,chuckSteel,52); /* 锥台鼻端 */
+  addCyl(spin,"back-chuck",2.06,0,-0.1,0.36,0.08,"x",chuckSteel,52); /* 筒夹平端面段 */
+  addCyl(spin,"back-chuck",2.015,0,-0.1,0.2,0.02,"x",chuckDark,44); /* 筒夹孔 */
+  addTorus(spin,"back-chuck",2.02,0,-0.1,0.2,0.016,"x",chuckSteel2);
+  for(let i=0;i<3;i++){ /* 筒夹三瓣缝 */
+    const a=i/3*Math.PI*2+0.35;
+    const slit=addBox(spin,"back-chuck",2.03,Math.cos(a)*0.27,-0.1+Math.sin(a)*0.27,
+      0.05,0.16,0.022,chuckDark);
+    slit.rotation.x=-a;
   }
   markPickable(spin,"back-chuck");G.componentObjects["back-chuck"]=spin;
   addLabel(assembly,currentMachineModel().layout==="dualplate"?"背轴 Z2 / X2 / Y2":"背轴 Z2 / X2",4.05,1.34,0.55,0.2,"back-spindle");
+}
+function buildEnclosure(root){
+  /* 外观壳严格按照机主实机照片颜色形状搭配：
+     白色上部钣金、深灰推拉门+圆角观察窗+竖直拉手+警告贴纸、
+     白色中带、浅灰下部柜门、左侧手轮(红急停+螺旋线) */
+  const G=WEBGL_SIM;
+  const shell=new THREE.Group();root.add(shell);G.groups.enclosure=shell;
+  const white=webglMaterial(0xeef0ee,0.42,0.18,"sheet");
+  const white2=webglMaterial(0xe4e7e5,0.46,0.16,"sheet");
+  const doorGray=webglMaterial(0x33383c,0.44,0.32,"sheet");
+  const cabGray=webglMaterial(0x5f666b,0.48,0.28,"sheet");
+  const darkTrim=webglMaterial(0x3c4145,0.4,0.5);
+  const Z=2.5;
+  /* 顶部/侧面钣金 */
+  addBox(shell,"enclosure",0,3.42,0.2,11.5,0.34,4.9,white);
+  addBox(shell,"enclosure",-5.68,0.55,0.2,0.16,5.9,4.9,white2);
+  addBox(shell,"enclosure",5.68,0.55,0.2,0.16,5.9,4.9,white2);
+  addBox(shell,"enclosure",0,3.02,Z,11.5,0.55,0.18,white);
+  /* 左白面板 + 右白面板（门洞 x -3.15..3.35） */
+  addBox(shell,"enclosure",-4.42,0.72,Z,2.55,4.1,0.18,white);
+  addRoundedPanel(shell,"enclosure",-4.42,0.72,Z+0.1,2.15,3.6,0.05,white2,0.08);
+  addBox(shell,"enclosure",4.52,0.72,Z,2.35,4.1,0.18,white);
+  /* 左侧手轮：黑轮+红急停+螺旋线 */
+  const hw=new THREE.Group();hw.position.set(-4.55,1.15,Z+0.22);shell.add(hw);
+  addBox(hw,"enclosure",0,0.52,-0.06,0.42,0.5,0.12,darkTrim);
+  addCyl(hw,"enclosure",0,0.62,0.04,0.11,0.1,"z",webglMaterial(0xd8232a,0.35,0.3),24);
+  addTorus(hw,"enclosure",0,0,0.05,0.3,0.075,"z",webglMaterial(0x17181a,0.42,0.45));
+  addCyl(hw,"enclosure",0,0,0.05,0.17,0.12,"z",webglMaterial(0x24262a,0.4,0.5),28);
+  addCyl(hw,"enclosure",0.2,-0.22,0.1,0.045,0.16,"z",darkTrim,14);
+  const coil=[];for(let i=0;i<=90;i++){const t=i/90,a=t*Math.PI*22;
+    coil.push([-4.55+Math.cos(a)*0.09,0.72-t*2.5,Z+0.3+Math.sin(a)*0.09]);}
+  addTube(shell,"enclosure",coil,0.028,webglMaterial(0x17181a,0.5,0.35),180);
+  /* 推拉门（深灰）：四边框+圆角观察窗玻璃，默认滑开不挡加工 */
+  const door=new THREE.Group();shell.add(door);G.groups.enclosureDoor=door;
+  const dx=0.1,dy=0.72,dw=6.5,dh=4.1,winW=4.5,winH=2.05,winY=1.32;
+  const sideW=(dw-winW)/2,topH=(dy+dh/2)-(winY+winH/2),botH=(winY-winH/2)-(dy-dh/2);
+  addBox(door,"enclosure",dx-dw/2+sideW/2,dy,Z,sideW,dh,0.14,doorGray);
+  addBox(door,"enclosure",dx+dw/2-sideW/2,dy,Z,sideW,dh,0.14,doorGray);
+  addBox(door,"enclosure",dx,winY+winH/2+topH/2,Z,winW,topH,0.14,doorGray);
+  addBox(door,"enclosure",dx,winY-winH/2-botH/2,Z,winW,botH,0.14,doorGray);
+  const glass=addRoundedPanel(door,"enclosure",dx,winY,Z,winW,winH,0.05,
+    webglMaterial(0xc4d4de,0.12,0.25,"glass",0.3),0.3);
+  glass.castShadow=false;
+  addBox(door,"enclosure",dx,dy-dh/2-0.07,Z+0.02,dw+0.3,0.09,0.2,darkTrim); /* 门下导轨 */
+  /* 竖直拉手（门左缘，银色） */
+  addCyl(door,"enclosure",dx-dw/2+0.42,0.85,Z+0.3,0.07,1.85,"y",
+    webglMaterial(0xd9dee2,0.24,0.85,"brushed"),24);
+  addBox(door,"enclosure",dx-dw/2+0.42,1.72,Z+0.16,0.12,0.16,0.3,darkTrim);
+  addBox(door,"enclosure",dx-dw/2+0.42,-0.02,Z+0.16,0.12,0.16,0.3,darkTrim);
+  /* 警告贴纸（门左下） */
+  const sticker=addBox(door,"enclosure",dx-dw/2+0.95,-0.62,Z+0.09,0.62,0.62,0.02,
+    webglMaterial(0xffffff,0.5,0.05,"warning"));
+  sticker.castShadow=false;
+  /* 白色中带 + 浅灰下部柜门 */
+  addBox(shell,"enclosure",0,-1.62,Z,11.5,0.62,0.18,white);
+  addBox(shell,"enclosure",-2.88,-2.42,Z,5.7,1.0,0.16,cabGray);
+  addBox(shell,"enclosure",2.88,-2.42,Z,5.7,1.0,0.16,cabGray);
+  [[-5.3,-2.1],[-0.45,-2.1],[0.45,-2.1],[5.3,-2.1]].forEach(function(pt){
+    addCyl(shell,"enclosure",pt[0],pt[1],Z+0.1,0.035,0.03,"z",darkTrim,12);});
+  shell.visible=simEnclosure!=="hidden";
+  door.position.x=simEnclosure==="open"?5.25:0;
+  markPickable(shell,"enclosure");
 }
 function buildCatcher(root){
   const G=WEBGL_SIM;
@@ -3103,11 +3224,11 @@ function buildSubProfile(rs,step,phase,visible){
   const group=new THREE.Group();G.groups.back.add(group);G.subProfile=group;
   group.visible=!!visible;
   if(!visible)return;
-  const polished=webglMaterial(0xd4e2ee,0.16,0.94,"brushed");
+  const polished=webglMaterial(0xc9d6e2,0.28,0.62,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
-  let flangeR=0.47,bossR=0.30,boreR=0.2;
+  let flangeR=0.37,bossR=0.23,boreR=0.15;
   if(simSource!=="demo"&&rs.sub.group==="背轴固定刀位")
-    flangeR=clamp(Math.abs(rs.sub.pos.x)/54,0.3,0.47);
+    flangeR=clamp(Math.abs(rs.sub.pos.x)/68,0.24,0.37);
   const profile=[
     [0.001,-0.4],[bossR*0.9,-0.4],[bossR,-0.32],[bossR,-0.08],
     [flangeR,0.02],[flangeR,0.34],[flangeR*0.92,0.42],[0.001,0.42]
@@ -3141,6 +3262,7 @@ function buildWebglModel(){
   buildBackSpindle(G.root);
   buildCatcher(G.root);
   buildModelExtras(G.root);
+  buildEnclosure(G.root);
   buildAxesAndEffects(G.root);
   const ms=currentMachineModel().scale||[1,1,1];
   G.root.scale.set(ms[0],ms[1],ms[2]);
@@ -3362,6 +3484,12 @@ function drawWebglSim(now){
     G.backAlignZ+(currentMachineModel().layout==="dualplate"?(jog.y2||0)*0.035:0));
   G.groups.catcher.position.set(-0.78,-1.48+catcherAmt*0.1,0.55-catcherAmt*0.18); /* 接料盒落主轴正下方、滑座贴床身滑轨 */G.groups.catcher.scale.set(1,1,1);G.groups.catcher.rotation.y=0;
   if(G.catcherLid)G.catcherLid.rotation.x=-catcherAmt*0.72;
+  if(G.groups.enclosure){
+    G.groups.enclosure.visible=simEnclosure!=="hidden";
+    const doorTarget=simEnclosure==="open"?5.25:0;
+    const door=G.groups.enclosureDoor;
+    if(door)door.position.x+=(doorTarget-door.position.x)*Math.min(1,dt*6+0.08);
+  }
   const fallingVisible=(simSource==="demo"&&step===2&&phase>0.35&&phase<0.82)||
     (simSource==="program"&&/落料|M117|M68/.test(subState.op));
   if(G.fallingPart){
@@ -4518,6 +4646,7 @@ function componentCatalog(){
       desc:"背轴在最右、夹头朝左；与主轴双通道同时运行，对接时靠拢夹持。"},
     {id:"back-chuck",name:"背轴夹头 / 筒夹",group:"机床部件",channel:"SUB",axes:"X2 / Z2 随背轴移动",desc:"对接时夹住工件，切断后带走并到固定刀位加工，落料时松开。"},
     {id:"catcher",name:"接料盒",group:"机床部件",channel:"SUB",axes:"M117 向前 · M118 回退",desc:"落料时向前接料；M68 打开、M69 关闭只用于落料段。"},
+    {id:"enclosure",name:"外观壳 / 推拉门",group:"机床部件",channel:"—",axes:"推拉门左右滑动",desc:"按实机照片：白色钣金外壳、深灰推拉门+圆角观察窗、左侧手轮。模拟界面「外壳」按钮可开门/关门/隐藏，默认开门不挡加工。"},
     {id:"bed",name:"床身 / 排屑面",group:"机床部件",channel:"—",axes:"固定",desc:"机内床身与条纹防护 / 排屑面。"}
   ];
   if(currentMachineModel().bAxis)items.push({id:"b-axis",name:"B轴摆动刀座（下挂旁）",group:"机床部件",channel:"MAIN",
@@ -5074,7 +5203,7 @@ body.filament-on #cv3d{opacity:0}
       x:c.pos?c.pos.x:0,z:c.pos?c.pos.z:0,y:c.pos?(c.pos.y||0):0,s:c.s||0,
       f:(c.f===null||c.f===undefined)?null:c.f,op:c.op||"",cutting:!!c.cutting,
       catcher:c.catcher||0,chuck:c.chuck||"",line:c.line||0,n:(c.n===undefined?null:c.n)};}
-    return {model:machineModelId,source:simSource,playing:!!simPlaying,annotations:simAnnotations,
+    return {model:machineModelId,source:simSource,playing:!!simPlaying,annotations:simAnnotations,enclosure:simEnclosure,
       quality:simOptions.quality?"high":"smooth",selected:selectedComponentId||"",
       guide:currentGuideMode(),barScale:barScale(),barLenScale:barLenScale(),
       barText:barStockText(),
