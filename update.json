@@ -1,10 +1,10 @@
 {
-  "version": "1.7.7",
-  "versionCode": 34,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@29215360d5e3a78596b75baca60435733fd9dabf/CNC-Workbench.apk",
-  "apkSha256": "dc6e477dffc6872d1f71aff0862882a9487ecea9d2c6d1c5495b664b9dde8c90",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@29215360d5e3a78596b75baca60435733fd9dabf/index.html",
-  "htmlSha256": "f9dd3f472722668892eb59a1362dc1a2859714b1a40cb64ed7df07273a9010a5",
-  "notes": "背轴夹头缩小：长度缩短直径变细，中心线对齐",
+  "version": "1.7.8",
+  "versionCode": 35,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b8d07c5e740b072aba77f80408126e5e8c160dde/CNC-Workbench.apk",
+  "apkSha256": "33199ffe7f8159755470b6190ffd5ca8702ed3adb8f74afa5bf9b03fe4187895",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b8d07c5e740b072aba77f80408126e5e8c160dde/index.html",
+  "htmlSha256": "640113cefc8a5801103176b2592f6e9bc54e19d64b81f66c73506680c3d3fd15",
+  "notes": "背轴夹头按工作台比例缩小，夹半成品台阶料加工",
   "mandatory": false
 }
