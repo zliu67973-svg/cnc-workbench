@@ -1,10 +1,10 @@
 {
-  "version": "1.7.3",
-  "versionCode": 30,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@07122adc525815503c2df6766e3e53e0f3fbc188/CNC-Workbench.apk",
-  "apkSha256": "26084c0abd437d8cde116bfd9cdc297191cafa3ecd07fbc9ce47f42e80d4574f",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@07122adc525815503c2df6766e3e53e0f3fbc188/index.html",
-  "htmlSha256": "3f6814304b6e1168a363fc84afeb478d805ab8f1489228e478ecd0b86799b33e",
-  "notes": "刀路自然化+主轴/背轴刀路跟随视角（手动/主轴跟随/背轴跟随切换，推近环绕居中，跟随中外壳消失，无彩色轨迹线，材料去除台阶切除）",
+  "version": "1.7.4",
+  "versionCode": 31,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@cbf75e13c95d8722c71ee45d1d11ae610490d47d/CNC-Workbench.apk",
+  "apkSha256": "d3eb151da3d75e5044e949c63e72d736463299174ba42b202fad94f050ce7bef",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@cbf75e13c95d8722c71ee45d1d11ae610490d47d/index.html",
+  "htmlSha256": "c0130822d73eec9a3d6324ccb96f0a855c3660335e8af5c18f5504cdc3ad28c2",
+  "notes": "主轴/背轴刀路跟随覆盖所有刀：排刀/动力头/下挂/206 B轴/背轴刀/对面三个动力头，当前切削刀即跟随，换刀平滑转移",
   "mandatory": false
 }
