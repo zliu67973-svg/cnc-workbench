@@ -1,10 +1,10 @@
 {
-  "version": "1.7.1",
-  "versionCode": 28,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86cf2b2fadabd8285721e4bdf84902fcb9cacc02/CNC-Workbench.apk",
-  "apkSha256": "21d81b33f041f654c7aa14eba4641a5d72175c9e30eb6220556a0ae145bb000c",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@86cf2b2fadabd8285721e4bdf84902fcb9cacc02/index.html",
-  "htmlSha256": "1c48f16f11e0046e6d35089baa68a46d63e27cbaa9ce05a1bb9226e6f0a51037",
-  "notes": "恢复工作台原风格 206动力头在背轴刀里面 注释开关 底部文字过渡动画",
+  "version": "1.7.2",
+  "versionCode": 29,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b0720c5a4fcfabff044c691e47563fe1f09a2959/CNC-Workbench.apk",
+  "apkSha256": "e213383f1592f8c34816bce40788d7b046377edd8777865cbeb864e4a9e59a08",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b0720c5a4fcfabff044c691e47563fe1f09a2959/index.html",
+  "htmlSha256": "c191a2c8c345643cc6d425dcf0910343060401dfc6d9547aab40ed3d9af7e3bb",
+  "notes": "背轴夹头按工作台阶梯拉丝钢重建；模拟机床加实机外观壳(白钣金深灰推拉门圆角观察窗手轮)，外壳开门/关门/隐藏开关默认开门",
   "mandatory": false
 }
