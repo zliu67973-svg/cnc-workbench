@@ -2297,13 +2297,17 @@ function draw3DLegacy(now){
   cyl(subCx-0.72,subY,-0.12+subAlignZ,0.48,0.62,"x","#647f96",26);
   box(subCx+0.3,-0.9+subY,-0.12+subAlignZ,1.1,0.4,0.9,"#526b80");
   /* 背轴夹头收小（机主纠正太长太粗），与 WebGL 同比例 */
-  cyl(subChuckX+0.06,subY,-0.08+subAlignZ,0.38,0.3,"x","#263746",26);
-  cyl(subChuckX-0.17,subY,-0.08+subAlignZ,0.27,0.17,"x","#465d70",22);
-  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.2;box(subChuckX-0.3,subY+Math.cos(a)*0.2,-0.08+subAlignZ+Math.sin(a)*0.2,0.13,0.1,0.1,"#718da3");}
+  /* 与工作台同比例：筒体Ø0.92/夹头Ø0.80/筒夹Ø0.60，整组长1.41 */
+  cyl(subChuckX+0.54,subY,-0.08+subAlignZ,0.46,0.62,"x","#b9c9d6",26);
+  cyl(subChuckX+0.1,subY,-0.08+subAlignZ,0.4,0.26,"x","#465d70",24);
+  cyl(subChuckX-0.12,subY,-0.08+subAlignZ,0.3,0.18,"x","#718da3",22);
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.2;box(subChuckX-0.22,subY+Math.cos(a)*0.2,-0.08+subAlignZ+Math.sin(a)*0.2,0.1,0.09,0.09,"#718da3");}
   const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7):(subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
   if(subVisible){
-    cyl(subChuckX-0.6,subY,-0.08+subAlignZ,0.34,0.66,"x","#d4e2ee",24);
-    cyl(subChuckX-0.96,subY,-0.08+subAlignZ,0.15,0.14,"x","#33475a",18);
+    /* 半成品料：法兰Ø0.44+凸台台阶，夹在筒夹里伸出 */
+    cyl(subChuckX-0.34,subY,-0.08+subAlignZ,0.22,0.2,"x","#d4e2ee",24);
+    cyl(subChuckX-0.58,subY,-0.08+subAlignZ,0.16,0.3,"x","#c3d2df",22);
+    cyl(subChuckX-0.75,subY,-0.08+subAlignZ,0.09,0.05,"x","#33475a",18);
   }
   const rot2=-now*0.006*(data.sub.s/1000);
   line([[subChuckX-0.24,subY+Math.cos(rot2)*0.27,-0.08+subAlignZ+Math.sin(rot2)*0.27],
@@ -3165,8 +3169,6 @@ function buildBackSpindle(root){
      的工作空间拉开；中心线与夹头一致 y=0、z=-0.1。 */
   const shell=webglMaterial(0xe8f0f6,0.16,0.72,"brushed");
   addCyl(body,"back-spindle",4.58,0,-0.1,0.72,1.72,"x",shell,56); /* 主壳体 r1.04→0.72、长2.25→1.72 */
-  addCyl(body,"back-spindle",3.38,0,-0.1,0.5,0.78,"x",webglMaterial(0xb9c9d6,0.2,0.9,"brushed"),44); /* 细颈段连接法兰与壳体 */
-  addCyl(body,"back-spindle",3.06,0,-0.1,0.56,0.14,"x",webglMaterial(0x111417,0.36,0.68),44); /* 前端黑环缩小 */
   addCyl(body,"back-spindle",5.32,0,-0.1,0.58,0.3,"x",webglMaterial(0x718da3,0.4,0.64),44); /* 后端盖缩小 */
   for(let i=0;i<2;i++)addTorus(body,"back-spindle",5.02+i*0.26,0,-0.1,0.73,0.022,"x",
     webglMaterial(0x647f96,0.4,0.68));
@@ -3180,33 +3182,37 @@ function buildBackSpindle(root){
   /* 背轴夹头按工作台样子（机主2026-12-25截图确认）：阶梯拉丝钢筒，
      法兰盘+螺栓圈→大阶梯→退刀槽→小阶梯→锥台鼻端→筒夹平端面，
      无深色鼓包、无外露卡爪块。机主纠正「哪有那么长那么粗」：
-     整体等比收小约三成（法兰 r0.66→0.47、总长 0.92→0.69），
-     法兰后端面仍贴细颈/黑环，鼻端后退拉开与刀架距离；
+     按工作台尺寸重排（见下），鼻端位置不变、与刀架距离不变；
      旋转轴心落在中心线 y=0、z=-0.1（spin 组原点），只绕中心线转。 */
   const chuckSteel=webglMaterial(0xe8eff6,0.3,0.55,"brushed");
   const chuckSteel2=webglMaterial(0xd3dee9,0.34,0.52,"brushed");
   const chuckDark=webglMaterial(0x33475a,0.34,0.8);
-  addCyl(spin,"back-chuck",2.88,0,0,0.47,0.12,"x",chuckSteel2,52); /* 法兰盘 */
-  addTorus(spin,"back-chuck",2.82,0,0,0.455,0.018,"x",chuckSteel);
-  for(let i=0;i<8;i++){ /* 法兰螺栓圈：内六角沉孔 */
-    const a=i/8*Math.PI*2+0.2;
-    addCyl(spin,"back-chuck",2.815,Math.cos(a)*0.38,Math.sin(a)*0.38,0.034,0.025,"x",chuckDark,6);
-  }
-  addCyl(spin,"back-chuck",2.71,0,0,0.4,0.22,"x",chuckSteel,52); /* 大阶梯 */
-  addTorus(spin,"back-chuck",2.6,0,0,0.398,0.014,"x",chuckDark); /* 退刀槽 */
-  addCyl(spin,"back-chuck",2.51,0,0,0.33,0.18,"x",chuckSteel2,48); /* 小阶梯 */
-  for(let i=0;i<3;i++)addTorus(spin,"back-chuck",2.45+i*0.06,0,0,0.332,0.008,"x",
-    webglMaterial(0x8fa8bc,0.26,0.88)); /* 车削纹 */
-  addTaper(spin,"back-chuck",2.375,0,0,0.26,0.33,0.09,chuckSteel,48); /* 锥台鼻端 */
-  addCyl(spin,"back-chuck",2.3,0,0,0.26,0.06,"x",chuckSteel,48); /* 筒夹平端面段 */
+  /* 与工作台同尺寸（机主确认工作台还好、App太粗太长）：
+     筒夹Ø0.60、夹头Ø0.80长0.26、筒体Ø0.92长0.62、整组长1.41，
+     鼻端 x=2.26、后端 x=3.67，中心线 y=0、z=-0.1。
+     旧版含细颈Ø1.00+黑环Ø1.12，整组Ø1.12×长1.47，故显粗长。 */
+  addCyl(spin,"back-chuck",2.32,0,0,0.3,0.12,"x",chuckSteel,48); /* 筒夹Ø0.60平端面段 */
   addCyl(spin,"back-chuck",2.265,0,0,0.145,0.02,"x",chuckDark,40); /* 筒夹孔 */
   addTorus(spin,"back-chuck",2.27,0,0,0.145,0.012,"x",chuckSteel2);
   for(let i=0;i<3;i++){ /* 筒夹三瓣缝 */
     const a=i/3*Math.PI*2+0.35;
-    const slit=addBox(spin,"back-chuck",2.28,Math.cos(a)*0.195,Math.sin(a)*0.195,
-      0.04,0.115,0.018,chuckDark);
+    const slit=addBox(spin,"back-chuck",2.3,Math.cos(a)*0.22,Math.sin(a)*0.22,
+      0.04,0.13,0.018,chuckDark);
     slit.rotation.x=-a;
   }
+  addTaper(spin,"back-chuck",2.455,0,0,0.3,0.4,0.15,chuckSteel,48); /* 锥台过渡 */
+  addCyl(spin,"back-chuck",2.66,0,0,0.4,0.26,"x",chuckSteel,52); /* 夹头Ø0.80长0.26 */
+  addTorus(spin,"back-chuck",2.79,0,0,0.398,0.014,"x",chuckDark); /* 退刀槽 */
+  addCyl(spin,"back-chuck",3.16,0,0,0.46,0.62,"x",chuckSteel2,52); /* 筒体Ø0.92长0.62 */
+  for(let i=0;i<3;i++)addTorus(spin,"back-chuck",2.95+i*0.18,0,0,0.462,0.008,"x",
+    webglMaterial(0x8fa8bc,0.26,0.88)); /* 车削纹 */
+  addCyl(spin,"back-chuck",3.53,0,0,0.46,0.12,"x",chuckSteel2,52); /* 法兰盘Ø0.92 */
+  addTorus(spin,"back-chuck",3.47,0,0,0.455,0.018,"x",chuckSteel);
+  for(let i=0;i<8;i++){ /* 法兰螺栓圈：内六角沉孔 */
+    const a=i/8*Math.PI*2+0.2;
+    addCyl(spin,"back-chuck",3.465,Math.cos(a)*0.36,Math.sin(a)*0.36,0.032,0.025,"x",chuckDark,6);
+  }
+  addCyl(spin,"back-chuck",3.63,0,0,0.42,0.08,"x",webglMaterial(0x111417,0.36,0.68),44); /* 后端黑环Ø0.84 */
   markPickable(spin,"back-chuck");G.componentObjects["back-chuck"]=spin;
   addLabel(assembly,currentMachineModel().layout==="dualplate"?"背轴 Z2 / X2 / Y2":"背轴 Z2 / X2",4.45,1.05,0.45,0.2,"back-spindle");
 }
@@ -3384,7 +3390,7 @@ function latheFromProfile(profile,material,segments){
 /* 材料去除量：由已执行程序段推导（当前时刻之前切削过的最小直径/
    最大孔径），退刀不回长、拖动进度可复现。 */
 function materialRemovalAt(){
-  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.3,subBossR:0.3,subBore:0};
+  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.22,subBossR:0.16,subBore:0};
   if(simSource!=="program"||!programSim)return out;
   const t=programTime;
   const cache=materialRemovalAt._cache;
@@ -3406,10 +3412,10 @@ function materialRemovalAt(){
         const tool=findTool(prod,"sub",station);
         const nm=(tool?tool.name:"")+" "+ev.op;
         if(/钻|镗|内径|内孔/.test(nm)){
-          out.subBore=Math.max(out.subBore,clamp(Math.abs(st.pos.x)/80,0.05,0.2));
+          out.subBore=Math.max(out.subBore,clamp(Math.abs(st.pos.x)/110,0.04,0.13));
         }else{
-          const r=clamp(Math.abs(st.pos.x)/74,0.12,0.3);
-          out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,r);
+          const r=clamp(Math.abs(st.pos.x)/90,0.09,0.22);
+          out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,Math.max(0.07,r*0.73));
         }
       }
     }
@@ -3466,22 +3472,30 @@ function buildSubProfile(rs,step,phase,visible){
   G.groups.back.add(group);G.subProfile=group;
   group.visible=!!visible;
   if(!visible)return;
-  const polished=webglMaterial(0xc9d6e2,0.28,0.62,"brushed");
+  /* 半成品料（机主纠正：背轴夹头夹着半成品加工，不是泥巴）：
+     清晰车削轮廓——前端凸台+倒角、退刀槽、法兰台阶、后端夹持段
+     伸进筒夹；最大Ø0.44 < 筒夹Ø0.60，伸出长约0.54，比例协调。
+     材料去除在凸台/法兰上推进（subBossR/subR 随程序缩小）。 */
+  const polished=webglMaterial(0xe6eef6,0.24,0.78,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
-  let flangeR=0.3,bossR=0.19,boreR=0.12;
-  if(simSource!=="demo"){const rem2=materialRemovalAt();flangeR=0.3;
-    bossR=Math.min(rem2.subBossR,flangeR);boreR=Math.max(0.08,rem2.subBore+0.04);}
+  let flangeR=0.22,bossR=0.16,boreR=0.09;
+  if(simSource!=="demo"){const rem2=materialRemovalAt();flangeR=Math.max(0.13,rem2.subR);
+    bossR=Math.min(Math.max(0.07,rem2.subBossR),flangeR*0.85);boreR=Math.max(0.05,rem2.subBore+0.03);}
+  const grooveR=Math.min(bossR*0.88,flangeR*0.72);
   const profile=[
-    [0.001,-0.4],[bossR*0.9,-0.4],[bossR,-0.32],[bossR,-0.08],
-    [flangeR,0.02],[flangeR,0.34],[flangeR*0.92,0.42],[0.001,0.42]
+    [0.001,-0.28],[bossR*0.78,-0.28],[bossR,-0.235],[bossR,-0.06],
+    [grooveR,-0.03],[grooveR,0.01],[flangeR,0.055],[flangeR,0.19],
+    [flangeR*0.9,0.235],[flangeR*0.9,0.28],[0.001,0.28]
   ];
   const part=latheFromProfile(profile,polished,56);
-  part.position.set(1.94,0,0);part.userData.componentId="back-chuck";group.add(part);
-  addCyl(group,"back-chuck",1.52,0,0,boreR,0.035,"x",dark,40);
-  addTorus(group,"back-chuck",1.505,0,0,boreR,0.018,"x",
-    webglMaterial(0xc7d3df,0.2,0.9));
-  /* 旋转标记：工件随背轴转速旋转要看得见（与主轴工件白标记一致） */
-  const subMark=addBox(group,"back-chuck",1.8,bossR,0,0.5,0.02,0.05,
+  part.position.set(2.0,0,0);part.userData.componentId="back-chuck";group.add(part);
+  /* 端面中心孔 + 倒角环，轮廓更清晰 */
+  addCyl(group,"back-chuck",1.72,0,0,boreR,0.03,"x",dark,36);
+  addTorus(group,"back-chuck",1.725,0,0,boreR,0.014,"x",
+    webglMaterial(0xe8eff6,0.16,0.92));
+  addTorus(group,"back-chuck",1.99,0,0,grooveR,0.01,"x",dark); /* 退刀槽暗线 */
+  /* 旋转标记：工件随背轴转速旋转要看得见 */
+  const subMark=addBox(group,"back-chuck",1.85,bossR,0,0.3,0.012,0.03,
     webglMaterial(0xffffff,0.25,0.65));
   subMark.castShadow=false;
   markPickable(group,"back-chuck");
@@ -4024,12 +4038,14 @@ function draw2D(now){
   /* 背轴体缩小后移（机主纠正），细颈连接夹头，拉开与刀架距离 */
   rect(826+bx,274+subDy,116,132,"#8fa8bc",16);
   rect(792+bx,302+subDy,40,76,"#647f96",8);
-  /* 背轴夹头收小（机主纠正太长太粗）：宽58→42、高110→84，右端仍贴细颈 */
-  rect(758+bx,298+subDy,42,84,"#263746",10);
-  for(let i=0;i<3;i++)rect(738+bx,312+subDy+i*22,20,13,"#718da3",5);
+  /* 背轴夹头按工作台尺寸（整组长1.41/最大Ø0.92） */
+  /* 与工作台同比例：整组长1.41/最大Ø0.92，工件Ø0.60=54px基准 */
+  rect(762+bx,299+subDy,38,82,"#263746",10);
+  rect(736+bx,305+subDy,26,70,"#465d70",8);
+  for(let i=0;i<3;i++)rect(720+bx,314+subDy+i*20,16,12,"#718da3",5);
   const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7)
     :(subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
-  if(subVisible)rect(686+bx,313+subDy,64,54,"#d4e2ee",8);
+  if(subVisible){rect(692+bx,320+subDy,28,40,"#d4e2ee",6);rect(664+bx,326+subDy,28,28,"#c3d2df",5);} /* 半成品台阶料 */
   hit2("back-spindle",884+bx,340+subDy,105);hit2("back-chuck",762+bx,340+subDy,56);
   text(currentMachineModel().layout==="dualplate"?"背轴 Z2/X2/Y2":"背轴 Z2/X2",884+bx,252,20);
   /* 接料盒落主轴正下方、滑座贴床身 */
