@@ -435,13 +435,15 @@ nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:re
   transition:transform .26s var(--ease-out),width .26s var(--ease-out);pointer-events:none;z-index:0}
 nav button{z-index:1;background:transparent!important;border-radius:16px;color:#8c95a3;
   font-size:11.5px;font-weight:550;letter-spacing:.04em;gap:3px;padding:7px 0 5px;
-  transition:color .2s var(--ease-out);-webkit-tap-highlight-color:transparent}
+  transition:color .2s var(--ease-out),transform .18s var(--ease-out),opacity .2s var(--ease-out);-webkit-tap-highlight-color:transparent}
 nav button svg{width:23px;height:23px;transition:transform .22s var(--ease-out)}
-nav button span{transition:transform .22s var(--ease-out),color .2s var(--ease-out);line-height:1.15}
+nav button span{opacity:.72;transform:translateY(0) scale(1);transition:transform .26s var(--ease-out),opacity .22s var(--ease-out),color .2s var(--ease-out);line-height:1.15;will-change:transform,opacity}
+nav button:active{transform:scale(.97)}
 nav button:active svg{transform:scale(.88)}
+nav button:active span{transform:translateY(.5px) scale(.92);opacity:.85}
 nav button.on{color:#1b65f5;font-weight:700}
 nav button.on svg{transform:translateY(-1px) scale(1.08)}
-nav button.on span{transform:translateY(-.5px)}
+nav button.on span{opacity:1;transform:translateY(-1px) scale(1.06)}
 nav button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
 .page.on{animation:pageIn .24s var(--ease-out)}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -450,71 +452,19 @@ nav button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
   .page.on{animation:none!important}
 }
 
-/* ===== Meta / Apple product-style polish (2026-12-25, UI only) =====
-   Apple: parchment #f5f5f7, ink #1d1d1f, Action Blue #0066cc, hairlines,
-   no decorative gradients on chrome. Meta: cobalt #0064e0, pill buttons,
-   24-32px card rounding, soft surfaces #f1f4f7, restrained hierarchy. */
-:root{--bg:#f5f5f7;--surface:#fff;--surface2:#f1f4f7;--ink:#1d1d1f;--muted:#6e6e73;
-  --line:rgba(0,0,0,.08);--blue:#0064e0;--blue2:#0457cb;--sky:#e8f1fe;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.06);--radius:24px}
-body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
-  -webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-header{background:rgba(245,245,247,.82);color:var(--ink);box-shadow:none;
-  border-bottom:1px solid rgba(0,0,0,.06);backdrop-filter:saturate(180%) blur(20px);
-  position:sticky;top:0;z-index:15;padding:14px 18px 12px}
-header:before,header:after{display:none}
-header h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
-header p{color:var(--muted);font-size:12.5px;opacity:1}
-.logo{border-radius:13px;background:#1d1d1f;border:0;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.head-chip{background:rgba(0,100,224,.1);border:0;color:var(--blue2)}
-main{padding:18px 16px 26px}
-.card{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:24px;padding:20px;
-  margin-bottom:16px;box-shadow:var(--shadow)}
-.card h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
-.card h3{font-size:15px;font-weight:650;letter-spacing:-.01em}
-.muted{color:var(--muted);line-height:1.6}
-.entry{border:1px solid rgba(0,0,0,.05);border-radius:22px;background:#fff;padding:17px;
-  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
-  transition:transform .25s cubic-bezier(.25,1,.5,1),box-shadow .25s cubic-bezier(.25,1,.5,1)}
-.entry:active{transform:scale(.97)}
-.entry .icon{border-radius:14px;background:var(--surface2);color:var(--ink)}
-.entry b{font-size:16px;font-weight:650;letter-spacing:-.01em}
-.grid{gap:12px;margin-bottom:16px}
-.layout-map{border-radius:20px;background:var(--surface2);border:0;margin:0 20px 20px;padding:16px}
-.layout-cell{border-radius:16px;border:1px solid rgba(0,0,0,.05)}
-.pill{background:var(--sky);color:var(--blue2);font-weight:650}
-button.act{background:var(--blue);border-radius:999px;padding:13px 22px;font-weight:650;
-  box-shadow:0 8px 20px rgba(0,100,224,.28);transition:transform .2s cubic-bezier(.25,1,.5,1),background .2s}
-button.act:active{transform:scale(.97);background:var(--blue2)}
-button.ghost{border-radius:999px;border:1px solid rgba(0,0,0,.12);color:var(--ink);font-weight:600;padding:11px 18px}
-.icon-btn{border-radius:999px;border:1px solid rgba(0,0,0,.1)}
-.seg{background:rgba(120,120,128,.12);border:0;border-radius:999px;padding:3px}
-.seg button{border-radius:999px;color:#3a3a3c;font-weight:600;
-  transition:all .25s cubic-bezier(.25,1,.5,1)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06)}
-input,select,textarea{border:1px solid rgba(0,0,0,.1);border-radius:16px;background:#fff;padding:13px 14px}
-input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,100,224,.15)}
-.viewbar button{border-radius:999px;border:1px solid rgba(0,0,0,.1);font-weight:600;padding:9px 15px;
-  transition:all .25s cubic-bezier(.25,1,.5,1)}
-.viewbar button.on{background:#1d1d1f;border-color:#1d1d1f;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.stage{border-radius:22px;border:1px solid rgba(0,0,0,.06);
-  background:linear-gradient(180deg,#fbfbfd 0%,#f1f4f7 60%,#e8edf2 100%)}
-.hud-card{border-radius:18px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);
-  backdrop-filter:saturate(180%) blur(16px);box-shadow:0 10px 28px rgba(0,0,0,.1)}
-.channel,.coord,.result,.product{border-radius:18px;border:1px solid rgba(0,0,0,.05);background:var(--surface2)}
-.legend span,.axis-legend div{background:var(--surface2);border:0}
-.badge{background:#1d1d1f;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.badge.sub{background:#0a7d55;box-shadow:0 6px 16px rgba(10,125,85,.25)}
-.zone-tag{background:#1d1d1f}.zone-tag.sub{background:#0a7d55}
-nav{background:rgba(251,251,253,.82);backdrop-filter:saturate(180%) blur(20px);
-  border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -12px 32px rgba(0,0,0,.06);padding-left:10px;padding-right:10px}
-nav button{color:#86868b;font-size:11.5px;font-weight:600;border-radius:999px;
-  transition:color .25s cubic-bezier(.25,1,.5,1),background .25s cubic-bezier(.25,1,.5,1),transform .2s cubic-bezier(.25,1,.5,1)}
-nav button:active{transform:scale(.94)}
-nav button.on{color:var(--blue);background:rgba(0,100,224,.1)}
-.page.on{animation:pageIn .35s cubic-bezier(.25,1,.5,1)}
-@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.page.on{animation:none}button,nav button,.entry{transition:none}}
+
+/* Gemini-reviewed micro-polish within original workbench style (2026-12-25):
+   unified 12px inner-card radius, softer borders/shadow, entry spacing. */
+.layout-cell{border-radius:12px}
+.layout-cell.main{border-color:rgba(27,110,243,.18)}
+.layout-cell.sub{border-color:rgba(21,147,107,.18)}
+.entry{gap:14px}
+.entry b{font-weight:600}
+.entry span{margin-top:4px;line-height:1.4;font-weight:400}
+header p{color:#5a6478;font-size:13px}
+.card{box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.04)}
+.pill{padding:6px 12px}
+nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -713,6 +663,7 @@ nav button.on{color:var(--blue);background:rgba(0,100,224,.1)}
         <button data-mode="2d" onclick="setSimMode('2d',this)">2D</button>
       </div>
       <div class="stage-tools">
+        <button id="annoBtn" onclick="toggleSimAnnotations(this)" aria-pressed="true">注释 开</button>
         <button id="autoRotateBtn" onclick="toggleSimAutoRotate(this)">自动旋转</button>
         <button id="expandSimBtn" onclick="toggleSimExpanded(this)">全屏</button>
       </div>
@@ -1056,7 +1007,7 @@ const MACHINE_MODELS={
     rapid:"30 m/min（Z1/Z2/X2/Y1）· 24 m/min（X1/Y2）",travel:"主轴行程有导套240 / 无导套360；B轴90°面对主轴（下挂旁）；各轴行程官网未公布",
     source:"https://sowincnc.com/126f-206fshuangzhuzhoushukongzouxinji30/722.html",
     layoutSource:"https://www.sowincnc.com/static/upload/image/20220405/1649142558141873.png",
-    notes:"机主实机照片确认（优先于官网图推测）：206带B轴摆动刀座（在下挂旁边，90度旋转、面对主轴）；背轴与207共用竖立布局，竖排高刀板31在顶、刀尖朝背轴夹头，对面三个ER动力头上下正对。官网参数：6轴双主轴+实机B轴、φ20、动力头最高5000rpm。官网宣传图左下“标配35把可扩展40把”与参数表最大30把矛盾，疑复用325图，App按参数表30把。刀号为可配置仿真映射。"},
+    notes:"机主实机照片确认（优先于官网图推测）：206带B轴摆动刀座（在下挂旁边，90度旋转、面对主轴）；背轴与207共用竖立布局，竖排高刀板31在顶、刀尖朝背轴夹头，背轴刀里面三个ER动力头上下正对。官网参数：6轴双主轴+实机B轴、φ20、动力头最高5000rpm。官网宣传图左下“标配35把可扩展40把”与参数表最大30把矛盾，疑复用325图，App按参数表30把。刀号为可配置仿真映射。"},
   sz207f:{id:"sz207f",name:"硕方 SZ-207F",short:"SZ-207F",official:true,layout:"dualplate",bar:20,length:"一次送料240；主轴行程有导套240 / 无导套360",axes:7,
     axisList:["z1","x1","y1","x2","z2","y2"],toolsTotal:30,listedTools:33,toolBreakdown:"①车削7 □12 · ②侧铣7（4×ER16+3×ER16）· ③端面动力3 ER16 + 端面固定4 ER16 · 背轴：⑥端面固定4 + 端面动力3 ER11 + ④车刀5 □12（参数表列明33把；最大安装30把，官网数据不一致）",
     groups:{gang:[1,7],live:[11,17],under:[21,27],back:[31,42]},endLive:3,sideLive:7,endFixed:4,backLive:3,backFixed:4,backCross:0,backOd:5,
@@ -1461,7 +1412,7 @@ function renderMachineModelUI(){
     :"下挂/端面刀组在动力头旁最外侧、立柱侧面贴近床身，刀孔朝夹头，X1 上下 / Y1 左右移动";
   if($("homeLayoutBackTitle"))$("homeLayoutBackTitle").textContent="背轴刀 "+modelGroupRange("back");
   if($("homeLayoutBackText"))$("homeLayoutBackText").textContent=m.axisList.includes("y2")
-    ?(m.id==="sz326f"?"S4背轴复合刀架横排、刀尖朝背轴夹头、Y2上下移动，背轴夹料 X2 / Z2 移动":"背轴刀竖排高刀板、31在顶，刀尖朝背轴夹头，对面三个ER动力头正对；背轴夹料 X2 / Z2 / Y2 移动")
+    ?(m.id==="sz326f"?"S4背轴复合刀架横排、刀尖朝背轴夹头、Y2上下移动，背轴夹料 X2 / Z2 移动":"背轴刀竖排高刀板、31在顶，刀尖朝背轴夹头，背轴刀里面三个ER动力头正对；背轴夹料 X2 / Z2 / Y2 移动")
     :(m.id==="sz325f1"?"背轴固定刀紧邻交汇处横排、刀尖朝背轴夹头，背轴夹料 X2 / Z2 移动":"S4 背轴刀架横排固定、刀尖朝背轴夹头，背轴夹料 X2 / Z2 移动");
   if($("toolsMainDesc"))$("toolsMainDesc").textContent="排刀 "+modelGroupRange("gang")+" · 动力头 "+modelGroupRange("live")+
     " · 下挂 "+modelGroupRange("under")+"，主轴夹料加工。"+(m.official?"官网刀号未公布，当前为可配置仿真映射。":"");
@@ -1977,10 +1928,12 @@ function draw3DLegacy(now){
     if(text)label([to[0]+ux*.18,to[1]+uy*.18+0.08,to[2]+uz*.18],text);
   }
   function label(p,text,align){
+    if(!simAnnotations)return;
     const pp=project(p);labels.push({x:pp.x,y:pp.y,z:pp.z,text,align:align||"center"});
   }
   function disc(p,r,text,active,sub,id){
     const pp=project(p);
+    if(!simAnnotations){if(id)registerHit(id,pp.x,pp.y,30,pp.z+2);return;}
     const rr=Math.max(11,r*pp.s);
     discs.push({x:pp.x,y:pp.y,z:pp.z,r:rr,text,active:!!active||selectedComponentId===id,sub,id});
     if(id)registerHit(id,pp.x,pp.y,Math.max(30,rr*1.55),pp.z+2);
@@ -2124,15 +2077,15 @@ function draw3DLegacy(now){
   label([backLayoutL.vertical?1.05:0.9,backLayoutL.vertical?1.9:1.18,backLayoutL.plateZ],
     backLayoutL.vertical?"206/207 背轴竖排高刀板 · 31在顶":"背轴固定刀横排 "+(backSlots.length?backSlots[0].station+"–"+backSlots[backSlots.length-1].station:"")+" · 刀尖朝背轴夹头");
   if(backLayoutL.vertical){
-    /* 207/206共用（照片）：竖立刀架对面三个ER动力头，竖排三孔正对背轴，
-       孔面朝操作者(+Z)，紧贴竖板操作者侧，不移偏 */
-    box(1.02,0.45,0.38,0.5,1.7,0.22,selectedComponentId==="back-live-opposite"?"#8a6a1f":"#2a2e33");
+    /* 207/206共用（照片）：背轴刀里面三个ER动力头，竖排三孔正对背轴竖排，
+       在竖板机舱内侧（机主纠正：不在外面），孔面朝背轴竖排(+Z) */
+    box(1.02,0.45,-1.08,0.5,1.7,0.22,selectedComponentId==="back-live-opposite"?"#8a6a1f":"#2a2e33");
     [0.98,0.45,-0.08].forEach(function(y){
-      cyl(1.02,y,0.58,0.16,0.24,"z","#b9c9d6",18);
-      cyl(1.02,y,0.72,0.09,0.08,"z","#111417",14);
+      cyl(1.02,y,-0.88,0.16,0.24,"z","#b9c9d6",18);
+      cyl(1.02,y,-0.74,0.09,0.08,"z","#111417",14);
     });
-    hit3("back-live-opposite",[1.02,0.45,0.75],90);
-    label([1.02,1.62,0.62],"三个正对动力头");
+    hit3("back-live-opposite",[1.02,0.45,-0.7],90);
+    label([1.02,1.62,-0.78],"三个动力头·背轴刀里面");
   }
   /* 背轴：最右、夹头朝左，Z2/X2 移动 */
   const backIdxL=backSlots.findIndex(sl=>sl.station===activeSub);
@@ -2261,6 +2214,25 @@ function draw3DLegacy(now){
 
 /* ===== v1.4 WebGL detailed simulator (offline Three.js asset) ===== */
 let simAutoRotate=false;
+let simAnnotations=store.get("simAnnotations",true)!==false;
+function syncAnnotationBtn(){
+  const b=$("annoBtn");if(!b)return;
+  b.textContent=simAnnotations?"注释 开":"注释 关";
+  b.classList.toggle("on",simAnnotations);
+  b.setAttribute("aria-pressed",simAnnotations?"true":"false");
+}
+function applySimAnnotations(){
+  syncAnnotationBtn();
+  const G=WEBGL_SIM;
+  if(G&&G.scene)G.scene.traverse(function(o){if(o.isSprite)o.visible=simAnnotations;});
+}
+function toggleSimAnnotations(btn){
+  simAnnotations=!simAnnotations;
+  store.set("simAnnotations",simAnnotations);
+  applySimAnnotations();
+  drawSimFrame(performance.now());
+}
+syncAnnotationBtn();
 let simExpanded=false;
 const WEBGL_SIM={ready:false,failed:false,renderer:null,scene:null,camera:null,root:null,
   groups:{},stationGroups:{},stationDiscs:{},componentObjects:{},pickables:[],
@@ -2438,7 +2410,7 @@ function makeTextSprite(text,options){
   const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});
   const sprite=new THREE.Sprite(mat);
   const worldH=(options.worldH||0.34)*0.58;
-  sprite.scale.set(worldH*w/h,worldH,1);sprite.renderOrder=30;
+  sprite.scale.set(worldH*w/h,worldH,1);sprite.renderOrder=30;sprite.visible=simAnnotations;
   sprite.raycast=function(){};
   return sprite;
 }
@@ -2454,7 +2426,7 @@ function makeStationDisc(text,sub,active){
   x.textAlign="center";x.textBaseline="middle";x.fillText(text,64,66);
   const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-  sprite.scale.set(0.36,0.36,1);sprite.renderOrder=32;
+  sprite.scale.set(0.36,0.36,1);sprite.renderOrder=32;sprite.visible=simAnnotations;
   sprite.userData.discText=text;sprite.userData.discSub=!!sub;sprite.userData.discActive=!!active;
   return sprite;
 }
@@ -2826,7 +2798,7 @@ function buildBAxis(root){
   /* 206 B轴（机主2026-12-25纠正）：B轴在下挂旁边，90度旋转角度、
      面对主轴。下挂停放位(-3.05,-1.18,1.95)，B座紧贴其右侧；
      刀座整体绕Y旋转90°，刀具由沿+X转到沿-Z，正对主轴中心线。
-     背轴三个正对动力头仍在竖板对面，两者位置不颠倒。 */
+     背轴三个动力头在背轴刀里面，两者位置不颠倒。 */
   if(!currentMachineModel().bAxis)return;
   const G=WEBGL_SIM;
   const bp=new THREE.Group();bp.position.set(-2.02,-1.02,1.95);root.add(bp);
@@ -2859,15 +2831,15 @@ function buildBackTools(root){
     addBox(group,"back-tools",layout.plateX,layout.plateY,layout.plateZ,0.55,2.5,0.95,plateMat);
     addBox(group,"back-tools",0.8,-1.35,-0.35,0.8,1.3,1.1,webglMaterial(0x526b80,0.42,0.65,"cast"));
     addBox(group,"back-tools",0.8,-2.05,-0.35,1.05,0.22,1.3,webglMaterial(0x647f96,0.42,0.65));
-    /* 207/206共用背轴布局（实机照片）：竖板对面三个ER动力头上下正对 */
+    /* 207/206共用背轴布局（实机照片）：竖板背轴刀里面三个ER动力头上下正对 */
     const opp=new THREE.Group();group.add(opp);
-    addBox(opp,"back-live-opposite",1.02,0.45,0.38,0.5,1.7,0.22,webglMaterial(0x2a2e33,0.42,0.6,"cast"));
+    addBox(opp,"back-live-opposite",1.02,0.45,-1.08,0.5,1.7,0.22,webglMaterial(0x2a2e33,0.42,0.6,"cast"));
     [0.98,0.45,-0.08].forEach(function(y){
-      addCyl(opp,"back-live-opposite",1.02,y,0.58,0.16,0.24,"z",webglMaterial(0xb9c9d6,0.24,0.88,"brushed"),28);
-      addCyl(opp,"back-live-opposite",1.02,y,0.72,0.09,0.08,"z",webglMaterial(0x111417,0.4,0.6),24);
-      addTorus(opp,"back-live-opposite",1.02,y,0.7,0.13,0.02,"z",webglMaterial(0xd7e3ee,0.2,0.9));
+      addCyl(opp,"back-live-opposite",1.02,y,-0.88,0.16,0.24,"z",webglMaterial(0xb9c9d6,0.24,0.88,"brushed"),28);
+      addCyl(opp,"back-live-opposite",1.02,y,-0.74,0.09,0.08,"z",webglMaterial(0x111417,0.4,0.6),24);
+      addTorus(opp,"back-live-opposite",1.02,y,-0.76,0.13,0.02,"z",webglMaterial(0xd7e3ee,0.2,0.9));
     });
-    addLabel(opp,"三个正对动力头",1.02,1.62,0.62,0.3,"back-live-opposite");
+    addLabel(opp,"三个动力头·背轴刀里面",1.02,1.62,-0.78,0.3,"back-live-opposite");
     markPickable(opp,"back-live-opposite");G.componentObjects["back-live-opposite"]=opp;
   }else{
     /* 325 横排固定刀块：沿横向(Z)分布、中心线高度、紧邻交汇处，
@@ -2921,7 +2893,7 @@ function buildBackTools(root){
     markPickable(g,id);G.componentObjects[id]=g;
   });
   addLabel(group,layout.vertical
-      ?currentMachineModel().short+" 背轴竖排高刀板 · 31在顶 · 三个正对动力头 · 刀尖朝背轴夹头"
+      ?currentMachineModel().short+" 背轴竖排高刀板 · 31在顶 · 动力头在背轴刀里面 · 刀尖朝背轴夹头"
       :"背轴固定刀横排 "+(slots.length?slots[0].station+"–"+slots[slots.length-1].station:"")+" · 刀尖朝背轴夹头",
     layout.vertical?1.05:0.9,layout.vertical?1.9:1.18,layout.vertical?-0.35:-0.53,0.32,"back-tools");
 }
@@ -4539,7 +4511,7 @@ function componentCatalog(){
     {id:"under",name:"下挂刀架",group:"机床部件",channel:"MAIN",axes:axisTextForGroup("下挂"),desc:"下挂 21–27 在动力头旁边最外侧、主轴左下方固定立柱侧面贴近床身，刀孔朝夹头/中心线；用到时整块按 X1 上下/Y1 左右移动过去对准棒料加工，加工完返回初始位。"},
     {id:"back-tools",name:"背轴固定刀架",group:"机床部件",channel:"SUB",axes:axisTextForGroup("背轴固定刀位"),
       desc:currentMachineModel().official
-        ?(currentMachineModel().layout==="dualplate"?currentMachineModel().short+"背轴竖排黑色高刀板：刀具上下叠排、刀尖朝背轴夹头，31号在顶部，对面三个ER动力头上下正对（实机照片确认），其余顺序可配置；刀位固定，背轴夹料移动。":"S4 背轴刀架横排（沿横向分布）、刀尖朝背轴夹头：背轴端面动力"+currentMachineModel().backLive+" + 背轴外圆"+currentMachineModel().backOd+"；刀位固定，背轴夹料移动。")
+        ?(currentMachineModel().layout==="dualplate"?currentMachineModel().short+"背轴竖排黑色高刀板：刀具上下叠排、刀尖朝背轴夹头，31号在顶部，背轴刀里面三个ER动力头上下正对（实机照片确认），其余顺序可配置；刀位固定，背轴夹料移动。":"S4 背轴刀架横排（沿横向分布）、刀尖朝背轴夹头：背轴端面动力"+currentMachineModel().backLive+" + 背轴外圆"+currentMachineModel().backOd+"；刀位固定，背轴夹料移动。")
         :"背轴固定刀31–35紧邻主/背轴交汇处横排（沿横向分布、中心线高度），刀尖朝背轴夹头；刀位不移动，背轴夹料移动对刀。"},
     {id:"back-spindle",name:"背轴",group:"机床部件",channel:"SUB",
       axes:"X2 上下（X2- 上 / X2+ 下）· Z2 左右（Z2+ 右 / Z2- 左）"+(currentMachineModel().axisList.includes("y2")?" · Y2 横移（方向待确认）":""),
@@ -4549,9 +4521,9 @@ function componentCatalog(){
     {id:"bed",name:"床身 / 排屑面",group:"机床部件",channel:"—",axes:"固定",desc:"机内床身与条纹防护 / 排屑面。"}
   ];
   if(currentMachineModel().bAxis)items.push({id:"b-axis",name:"B轴摆动刀座（下挂旁）",group:"机床部件",channel:"MAIN",
-    axes:"B轴90°面对主轴",desc:"机主确认：B轴在下挂旁边，90度旋转角度、面对主轴（刀具朝主轴中心线）；背轴竖板对面三个正对ER动力头位置不变，两者不颠倒；点动页可微调B角度（仿真参数）。"});
-  if(currentMachineModel().layout==="dualplate")items.push({id:"back-live-opposite",name:"背轴三个正对动力头",group:"机床部件",channel:"SUB",
-    axes:"背轴夹料 X2 / Z2 / Y2 移动对刀",desc:"207/206共用背轴布局（实机照片）：竖排高刀板对面三个ER动力头上下排列、正对加工区。"});
+    axes:"B轴90°面对主轴",desc:"机主确认：B轴在下挂旁边，90度旋转角度、面对主轴（刀具朝主轴中心线）；背轴刀里面三个ER动力头位置不变，两者不颠倒；点动页可微调B角度（仿真参数）。"});
+  if(currentMachineModel().layout==="dualplate")items.push({id:"back-live-opposite",name:"背轴刀里面三个动力头",group:"机床部件",channel:"SUB",
+    axes:"背轴夹料 X2 / Z2 / Y2 移动对刀",desc:"207/206共用背轴布局（实机照片）：背轴刀里面三个ER动力头上下排列、正对背轴竖排。"});
   if(currentGuideMode()!=="none")items.push({id:"guide-bushing",name:guideLabel(),group:"机床部件",
     channel:"MAIN",axes:"随主轴 Z1 / 棒料支撑",
     desc:currentGuideMode()==="electric"?"电导套（官网可选，电机1kW）；可在机型信息切换导套模式。"
@@ -5102,7 +5074,7 @@ body.filament-on #cv3d{opacity:0}
       x:c.pos?c.pos.x:0,z:c.pos?c.pos.z:0,y:c.pos?(c.pos.y||0):0,s:c.s||0,
       f:(c.f===null||c.f===undefined)?null:c.f,op:c.op||"",cutting:!!c.cutting,
       catcher:c.catcher||0,chuck:c.chuck||"",line:c.line||0,n:(c.n===undefined?null:c.n)};}
-    return {model:machineModelId,source:simSource,playing:!!simPlaying,
+    return {model:machineModelId,source:simSource,playing:!!simPlaying,annotations:simAnnotations,
       quality:simOptions.quality?"high":"smooth",selected:selectedComponentId||"",
       guide:currentGuideMode(),barScale:barScale(),barLenScale:barLenScale(),
       barText:barStockText(),
