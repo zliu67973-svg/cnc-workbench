@@ -1,10 +1,10 @@
 {
-  "version": "1.7.4",
-  "versionCode": 31,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@cbf75e13c95d8722c71ee45d1d11ae610490d47d/CNC-Workbench.apk",
-  "apkSha256": "d3eb151da3d75e5044e949c63e72d736463299174ba42b202fad94f050ce7bef",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@cbf75e13c95d8722c71ee45d1d11ae610490d47d/index.html",
-  "htmlSha256": "c0130822d73eec9a3d6324ccb96f0a855c3660335e8af5c18f5504cdc3ad28c2",
-  "notes": "主轴/背轴刀路跟随覆盖所有刀：排刀/动力头/下挂/206 B轴/背轴刀/对面三个动力头，当前切削刀即跟随，换刀平滑转移",
+  "version": "1.7.5",
+  "versionCode": 32,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a04c108d27c3a23b831db0e10f7a4075f8b83391/CNC-Workbench.apk",
+  "apkSha256": "63c7c68a92e13733624f871c5817d6f6ea9e972117e5490e39a1f61762542614",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a04c108d27c3a23b831db0e10f7a4075f8b83391/index.html",
+  "htmlSha256": "645860e5a2fc290995736e212a4b4004b8225d70f2ec5c8aab2801e3c999ed52",
+  "notes": "背轴真实进刀切削：Z2/X2移动对刀、工件旋转标记、材料去除切屑、背轴跟随看清切削点",
   "mandatory": false
 }
