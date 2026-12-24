@@ -307,7 +307,7 @@ input:focus,select:focus,textarea:focus{border-color:#93c5fd;box-shadow:0 0 0 3p
 .stage.expanded .hud{right:auto;width:min(560px,calc(100vw - 16px))}
 .stage.expanded .hud-card{padding:6px 9px}.stage.expanded .hud-card .op{font-size:12px}
 body.sim-expanded{overflow:hidden}
-.stage-tools{position:absolute;right:10px;bottom:42px;display:flex;gap:7px;z-index:5}
+.stage-tools{position:absolute;right:10px;bottom:42px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;z-index:5;max-width:76%}
 .stage-tools button{border:1px solid rgba(203,217,232,.95);background:rgba(255,255,255,.9);color:#31506f;
   border-radius:999px;padding:7px 10px;font-size:11px;font-weight:850;box-shadow:0 4px 16px rgba(15,23,42,.12);backdrop-filter:blur(10px)}
 .stage-tools button.on{background:#fff7ed;border-color:#fdba74;color:#9a3412}
@@ -665,6 +665,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <div class="stage-tools">
         <button id="annoBtn" onclick="toggleSimAnnotations(this)" aria-pressed="true">注释 开</button>
         <button id="enclosureBtn" onclick="toggleSimEnclosure(this)">外壳 开门</button>
+        <button id="followBtn" onclick="cycleSimFollow(this)" aria-pressed="false">手动视角</button>
         <button id="autoRotateBtn" onclick="toggleSimAutoRotate(this)">自动旋转</button>
         <button id="expandSimBtn" onclick="toggleSimExpanded(this)">全屏</button>
       </div>
@@ -1572,6 +1573,117 @@ const SIM_VIEWS={
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function lerp(a,b,t){return a+(b-a)*t;}
 function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+
+/* ===== 刀路跟随视角（机主视频要求）：相机阻尼跟随当前刀尖/切削点，
+   只平移注视点+拉近距离，保留用户 yaw/pitch，不抖不穿模；
+   关闭时平滑回到开启前的自由视角。Three.js/Canvas/Filament 共用
+   simCamera，Filament 经 frameState.camera 同步。状态本地保存。 */
+/* 跟随模式：manual 手动 / main 主轴刀路跟随 / sub 背轴刀路跟随，
+   按钮循环切换，状态本地保存；旧布尔值迁移为 main。 */
+let simFollowMode=store.get("simFollowMode",null);
+if(["manual","main","sub"].indexOf(simFollowMode)<0)
+  simFollowMode=store.get("simFollow",false)===true?"main":"manual";
+let simFollow=simFollowMode!=="manual";
+let followChannel=simFollowMode==="sub"?"sub":"main";
+let followDist=7.4,freeCamera=null,camTransition=null;
+let followLastTs=0,followTip=null,followTarget=null;
+function syncFollowBtn(){
+  const b=$("followBtn");if(!b)return;
+  b.textContent=simFollowMode==="main"?"主轴跟随":(simFollowMode==="sub"?"背轴跟随":"手动视角");
+  b.classList.toggle("on",simFollow);
+  b.setAttribute("aria-pressed",simFollow?"true":"false");
+}
+function setSimFollowMode(mode,restore){
+  if(["manual","main","sub"].indexOf(mode)<0)mode="manual";
+  if(mode===simFollowMode){syncFollowBtn();return;}
+  const wasFollow=simFollow;
+  if(mode!=="manual"&&!wasFollow){
+    freeCamera={yaw:simCamera.yaw,pitch:simCamera.pitch,dist:simCamera.dist,
+      tx:simCamera.tx,ty:simCamera.ty,tz:simCamera.tz};
+    followDist=6.6;
+    if(typeof simAutoRotate!=="undefined"&&simAutoRotate){
+      simAutoRotate=false;
+      const ab=$("autoRotateBtn");
+      if(ab){ab.textContent="自动旋转";ab.classList.remove("on");}
+    }
+    /* 视频同款：无彩色轨迹线，靠刀具实体移动看刀路；
+       跟随期间抑制轨迹线显示（选项本身保留，关跟随后恢复） */
+    camTransition=null;
+  }else if(mode==="manual"&&restore&&freeCamera){
+    camTransition={from:{yaw:simCamera.yaw,pitch:simCamera.pitch,dist:simCamera.dist,
+      tx:simCamera.tx,ty:simCamera.ty,tz:simCamera.tz},to:Object.assign({},freeCamera),t:0};
+  }
+  simFollowMode=mode;simFollow=mode!=="manual";
+  if(simFollow)followChannel=mode;
+  store.set("simFollowMode",simFollowMode);
+  store.set("simFollow",simFollow);
+  syncFollowBtn();
+  const hint=$("viewHint");
+  if(hint)hint.textContent=simFollow
+    ?(simFollowMode==="main"?"主轴刀路跟随中":"背轴刀路跟随中")+" · 拖动旋转 · 双指缩放 · 点按钮切换跟随"
+    :"拖动旋转 · 双指缩放/平移 · 点选部件";
+  if(typeof saveSimPanelState==="function")saveSimPanelState(false);
+  drawSimFrame(performance.now());
+}
+function setSimFollow(on,restore){setSimFollowMode(on?"main":"manual",restore);}
+function cycleSimFollow(btn){
+  setSimFollowMode(simFollowMode==="manual"?"main":(simFollowMode==="main"?"sub":"manual"),true);
+}
+function toggleSimFollow(btn){cycleSimFollow(btn);}
+/* 当前刀尖/切削点世界坐标估算（与 WebGL 布局同一坐标系） */
+function tipWorldForState(channel,st){
+  if(channel==="main"){
+    const mainMove=clamp(st.pos.z,-15,19)/105;
+    if(st.group==="下挂")return {x:-0.28+mainMove,y:0,z:0};
+    return {x:-0.62+mainMove,y:clamp(Math.abs(st.pos.x)/74,0.02,0.4),z:0};
+  }
+  let backOff;
+  if(/对接|夹持|M91|切断/.test(st.op)||(st.pos.z>=5&&st.pos.z<=15&&!st.station))backOff=-2.28;
+  else if(st.station)backOff=-0.72+clamp(st.pos.z,-5,100)/190;
+  else backOff=clamp((st.pos.z-100)/100,-1,0)*0.55;
+  return {x:1.45+backOff,y:clamp(Math.abs(st.pos.x)/68,0.02,0.4),z:0};
+}
+function chooseFollowChannel(rs){
+  /* 所选通道优先：双通道同时加工也跟随所选刀尖 */
+  return simFollowMode==="sub"?"sub":"main";
+}
+function updateFollowCamera(now){
+  if(now===followLastTs)return;
+  const dt=followLastTs?clamp((now-followLastTs)/1000,0,0.08):0.016;
+  followLastTs=now;
+  if(camTransition){
+    camTransition.t+=dt/0.65;
+    const k=smooth(camTransition.t),a=camTransition.from,b=camTransition.to;
+    ["yaw","pitch","dist","tx","ty","tz"].forEach(function(key){
+      simCamera[key]=lerp(a[key],b[key],k);
+    });
+    if(camTransition.t>=1)camTransition=null;
+    return;
+  }
+  if(!simFollow)return;
+  const rs=currentRenderState();
+  followChannel=chooseFollowChannel(rs);
+  const st=followChannel==="main"?rs.main:rs.sub;
+  followTip=tipWorldForState(followChannel,st);
+  /* 注视点略偏向工件中心，让刀尖和棒料同框 */
+  followTarget={x:clamp(followTip.x,-2.8,3.0),
+    y:clamp(followTip.y*0.7,-0.1,0.4),z:0};
+  const k=1-Math.exp(-dt*3.2); /* 阻尼跟随：帧率无关、不抖 */
+  simCamera.tx+=(followTarget.x-simCamera.tx)*k;
+  simCamera.ty+=(followTarget.y-simCamera.ty)*k;
+  simCamera.tz+=(followTarget.z-simCamera.tz)*k;
+  simCamera.dist+=(clamp(followDist,6.2,10.5)-simCamera.dist)*(1-Math.exp(-dt*2.2));
+  /* 环绕追踪：播放中缓慢环绕加工点；用户刚拖动过则暂停环绕几秒 */
+  if(simPlaying&&now-(window.__followDragTs||0)>3500)simCamera.yaw+=dt*0.07;
+  simCamera.pitch+=(0.38-simCamera.pitch)*(1-Math.exp(-dt*0.8));
+  simCamera.pitch=clamp(simCamera.pitch,-0.05,1.0);
+}
+function simFollowState(){
+  return {follow:simFollow,mode:simFollowMode,channel:followChannel,tip:followTip,target:followTarget,
+    camera:{yaw:simCamera.yaw,pitch:simCamera.pitch,dist:simCamera.dist,
+      tx:simCamera.tx,ty:simCamera.ty,tz:simCamera.tz}};
+}
+
 function simState(){
   const max=SIM_STEPS.length-1;
   const p=clamp(simProgress,0,max);
@@ -1727,6 +1839,8 @@ function setSimMode(mode,btn){
 }
 function setView(name,btn){
   const v=SIM_VIEWS[name];if(!v)return;
+  if(simFollow)setSimFollow(false,false);
+  camTransition=null;
   Object.assign(simCamera,v);
   document.querySelectorAll("#viewBar button").forEach(b=>b.classList.toggle("on",b===btn));
   drawSimFrame(performance.now());
@@ -2131,7 +2245,7 @@ function draw3DLegacy(now){
     [["main",programSim.mainEvents,"#d9534f"],["sub",programSim.subEvents,"#0e9bb5"]].forEach(pair=>{
       pair[1].forEach(ev=>{
         if(ev.start>programTime)return;
-        const endPos=ev.end<=programTime?ev.to.pos:eventStateAt(pair[1],programTime,pair[0]).pos;
+        const endPos=(future||ev.end<=programTime)?ev.to.pos:eventStateAt(pair[1],programTime,pair[0]).pos;
         const pts=ev.path&&ev.path.length?ev.path.map(pt=>tipPoint(pair[0],pt)):[tipPoint(pair[0],ev.from.pos),tipPoint(pair[0],endPos)];
         line(pts,ev.rapid?"#f5a400":pair[2],ev.rapid?2:2.6,ev.rapid?0.75:0.9,ev.rapid);
       });
@@ -2224,6 +2338,7 @@ function syncAnnotationBtn(){
 }
 function applySimAnnotations(){
   syncAnnotationBtn();
+syncFollowBtn();
   const G=WEBGL_SIM;
   if(G&&G.scene)G.scene.traverse(function(o){if(o.isSprite)o.visible=simAnnotations;});
 }
@@ -2261,6 +2376,7 @@ const WEBGL_SIM={ready:false,failed:false,renderer:null,scene:null,camera:null,r
   materialCache:{},geometryCache:{},textureCache:{},modelKey:"",profileKey:"",pathKey:"",
   quality:null,lastNow:0,lastActiveKey:"",selectedHelper:null,chipPoints:null,beamShiftZ:0,backAlignZ:0,backAlignY:0,
   toolpathGroup:null,axisGroup:null,mainProfile:null,subProfile:null,mainSpin:null,subSpin:null,
+  smoothUnder:null,smoothBack:null,smoothMain:null,dropMap:{},
   catcherLid:null,fallingPart:null,activeMaterials:{}};
 function simViewportMetrics(cssW,cssH,dpr,quality){
   cssW=Math.max(280,Math.round(cssW||280));cssH=Math.max(320,Math.round(cssH||320));
@@ -2286,6 +2402,7 @@ function toggleSimExpanded(btn){
 }
 function toggleSimAutoRotate(btn){
   simAutoRotate=!simAutoRotate;
+  if(simAutoRotate&&simFollow)setSimFollow(false,false);
   if(btn){btn.textContent=simAutoRotate?"自动旋转 开":"自动旋转";btn.classList.toggle("on",simAutoRotate);}
   drawSimFrame(performance.now());
 }
@@ -3174,6 +3291,39 @@ function latheFromProfile(profile,material,segments){
   mesh.rotation.z=-Math.PI/2;mesh.castShadow=true;mesh.receiveShadow=true;
   return mesh;
 }
+
+/* 材料去除量：由已执行程序段推导（当前时刻之前切削过的最小直径/
+   最大孔径），退刀不回长、拖动进度可复现。 */
+function materialRemovalAt(){
+  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.37,subBossR:0.37};
+  if(simSource!=="program"||!programSim)return out;
+  const t=programTime;
+  const cache=materialRemovalAt._cache;
+  if(cache&&cache.sim===programSim&&Math.abs(cache.t-t)<0.004)return cache.out;
+  function scan(events,channel){
+    for(const ev of events){
+      if(ev.start>t)break;
+      if(!ev.cutting)continue;
+      const st=ev.end<=t?ev.to:eventStateAt(events,t,channel);
+      const station=st.station||ev.to.station||0;
+      if(channel==="main"&&station>=1&&station<=17&&Math.abs(st.pos.x)>=8&&!/M91|切断/.test(ev.op)){
+        const r=clamp(Math.abs(st.pos.x)/74,0.16,0.34);
+        out.mainR=Math.min(out.mainR,r);out.mainBossR=Math.min(out.mainBossR,r);
+        out.mainFlangeR=Math.max(0.3,Math.min(0.34,Math.max(out.mainFlangeR,r)));
+      }
+      else if(channel==="main"&&station>=21&&st.pos.z<3)
+        out.mainBore=Math.max(out.mainBore,clamp(Math.abs(st.pos.x)/76,0.08,0.2));
+      else if(channel==="sub"&&station>=31&&Math.abs(st.pos.x)>=8){
+        const r=clamp(Math.abs(st.pos.x)/68,0.22,0.37);
+        out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,r);
+      }
+    }
+  }
+  scan(programSim.mainEvents,"main");
+  scan(programSim.subEvents,"sub");
+  materialRemovalAt._cache={sim:programSim,t:t,out:out};
+  return out;
+}
 function buildMainProfile(rs,step,phase){
   const G=WEBGL_SIM;
   if(G.mainProfile){G.groups.mainMoving.remove(G.mainProfile);disposeWebglObject(G.mainProfile);}
@@ -3189,13 +3339,9 @@ function buildMainProfile(rs,step,phase){
     bossR=step<4?0.22:(step===4?lerp(0.22,0.24,smooth(phase)):0.22);
     cut=step>=7;
   }else{
-    const main=rs.main;
-    if(/精车|粗车|切断/.test(main.op))flangeR=clamp(Math.abs(main.pos.x)/74,0.22,0.34);
-    if(main.group==="排刀"&&Math.abs(main.pos.x)<40)flangeR=clamp(Math.abs(main.pos.x)/74,0.18,0.34);
-    if(main.group==="下挂"&&main.pos.z<2)boreR=clamp(Math.abs(main.pos.x)/76,0.08,0.2);
-    if(/镗孔|钻孔|点钻/.test(main.op))boreR=Math.max(boreR,0.17);
-    bossR=flangeR>0.27?0.22:0.22;
-    cut=/M91|切断完成/.test(main.op);
+    const rem=materialRemovalAt();
+    flangeR=rem.mainFlangeR;bossR=Math.min(rem.mainBossR,flangeR);boreR=rem.mainBore;
+    cut=/M91|切断完成/.test(rs.main.op);
   }
   const profile=[
     [0.001,-0.42],[flangeR*0.92,-0.42],[flangeR,-0.34],[flangeR,-0.02],
@@ -3227,8 +3373,7 @@ function buildSubProfile(rs,step,phase,visible){
   const polished=webglMaterial(0xc9d6e2,0.28,0.62,"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
   let flangeR=0.37,bossR=0.23,boreR=0.15;
-  if(simSource!=="demo"&&rs.sub.group==="背轴固定刀位")
-    flangeR=clamp(Math.abs(rs.sub.pos.x)/68,0.24,0.37);
+  if(simSource!=="demo"){const rem2=materialRemovalAt();flangeR=0.37;bossR=Math.min(rem2.subBossR,flangeR);}
   const profile=[
     [0.001,-0.4],[bossR*0.9,-0.4],[bossR,-0.32],[bossR,-0.08],
     [flangeR,0.02],[flangeR,0.34],[flangeR*0.92,0.42],[0.001,0.42]
@@ -3365,7 +3510,7 @@ function updateStationActive(mainStation,subStation){
 function updateToolpaths(rs){
   const G=WEBGL_SIM;
   if(!G.toolpathGroup)return;
-  const show=simSource==="program"&&simOptions.toolpath&&programSim;
+  const show=simSource==="program"&&simOptions.toolpath&&programSim&&!simFollow;
   const key=show?[programTime.toFixed(2),programSim.duration,channelMode].join("|"):"off";
   if(key===G.pathKey)return;
   G.pathKey=key;
@@ -3382,15 +3527,15 @@ function updateToolpaths(rs){
   }
   [["main",programSim.mainEvents,0xd9534f],["sub",programSim.subEvents,0x0e9bb5]].forEach(function(pair){
     pair[1].forEach(function(ev){
-      if(ev.start>programTime)return;
+      const future=ev.start>programTime;
       const endPos=ev.end<=programTime?ev.to.pos:eventStateAt(pair[1],programTime,pair[0]).pos;
       const pts=ev.path&&ev.path.length?ev.path.map(function(pt){return tip(pair[0],pt);}):
         [tip(pair[0],ev.from.pos),tip(pair[0],endPos)];
       if(pts.length<2)return;
       const geo=new THREE.BufferGeometry().setFromPoints(pts);
       const mat=ev.rapid?new THREE.LineDashedMaterial({color:0xf5a400,dashSize:0.12,gapSize:0.08,
-        transparent:true,opacity:0.85}):
-        new THREE.LineBasicMaterial({color:pair[2],transparent:true,opacity:0.92});
+        transparent:true,opacity:future?0.22:0.85}):
+        new THREE.LineBasicMaterial({color:pair[2],transparent:true,opacity:future?0.18:0.92});
       const line=new THREE.Line(geo,mat);line.computeLineDistances();line.renderOrder=18;
       G.toolpathGroup.add(line);
     });
@@ -3402,16 +3547,20 @@ function updateEffects(now,rs,mainTip,subTip){
   G.chipPoints.visible=!!active;
   if(!active)return;
   const targets=[];
-  if(rs.main.cutting)targets.push({dst:mainTip});
-  if(rs.sub.cutting)targets.push({dst:subTip});
+  if(rs.main.cutting&&rs.main.s>0)targets.push(mainTip);
+  if(rs.sub.cutting&&rs.sub.s>0)targets.push(subTip);
   const hp=G.chipPoints.geometry.attributes.position.array;
   const quality=simOptions.quality;
   for(let i=0;i<hp.length/3;i++){
-    const target=targets[i%targets.length];
-    const seed=((i*53+Math.floor(now/95)*17)%100)/100;
-    hp[i*3]=target.dst[0]+(seed-0.5)*0.65;
-    hp[i*3+1]=target.dst[1]+seed*0.48-seed*seed*0.35;
-    hp[i*3+2]=target.dst[2]+((i%5)-2)*0.08;
+    const dst=targets[i%targets.length];
+    /* 每颗切屑有固定种子与连续生命周期：从接触点沿切向飞出后重力下落，
+       不再整屏随机跳点 */
+    const seed=((i*53)%100)/100,seed2=((i*97)%100)/100;
+    const age=((now/850)+seed)%1;
+    const vx=(seed2-0.35)*0.55,vy=0.85+seed*0.75,vz=0.55+seed2*0.7;
+    hp[i*3]=dst[0]+vx*age;
+    hp[i*3+1]=dst[1]+vy*age-1.55*age*age;
+    hp[i*3+2]=dst[2]+vz*age;
   }
   G.chipPoints.geometry.attributes.position.needsUpdate=true;
   G.chipPoints.material.size=quality?0.04:0.034;
@@ -3443,7 +3592,10 @@ function drawWebglSim(now){
   const catcherAmt=simSource==="demo"?mix([0,0,1,0,0,0,0,0,0]):(subState.catcher||0);
   const feedPulse=simSource==="demo"&&((step===0||step===8)?Math.sin(phase*Math.PI)*0.16:0);
   const jog=jogOffsets;
-  const mainMove=(simSource==="program"?clamp(mainState.pos.z,-15,19)/105:feedPulse)+jog.z1*0.035;
+  const mainMoveRaw=(simSource==="program"?clamp(mainState.pos.z,-15,19)/105:feedPulse)+jog.z1*0.035;
+  if(G.smoothMain===null||Math.abs(mainMoveRaw-G.smoothMain)>0.6)G.smoothMain=mainMoveRaw;
+  G.smoothMain+=(mainMoveRaw-G.smoothMain)*(1-Math.exp(-dt*14));
+  const mainMove=G.smoothMain;
   G.groups.mainMoving.position.x=mainMove;
   /* 横梁横移选刀（工作台定版）：当前排刀/动力头横移到棒料中心平面 z=0 */
   const upperAnim=upperToolLayout(stationSlots(prod,"main","排刀"),stationSlots(prod,"main","动力头"));
@@ -3462,9 +3614,12 @@ function drawWebglSim(now){
   const underActive=(underGroup&&underGroup.parent===G.groups.under)
     ?{x:0.55,y:-(underGroup.userData.baseY||0),z:-(underGroup.userData.baseZ||0)}
     :{x:0.55,y:-0.5,z:0.35};
-  const underX=lerp(-3.05,underActive.x,underAmt)-jog.y1*0.028;
-  const underY=lerp(-1.18,underActive.y,underAmt)+jog.x1*0.028;
-  const underZ=lerp(1.95,underActive.z,underAmt);
+  if(G.smoothUnder===null)G.smoothUnder=underAmt;
+  G.smoothUnder+=(underAmt-G.smoothUnder)*(1-Math.exp(-dt*5.5));
+  const underAmtS=G.smoothUnder;
+  const underX=lerp(-3.05,underActive.x,underAmtS)-jog.y1*0.028;
+  const underY=lerp(-1.18,underActive.y,underAmtS)+jog.x1*0.028;
+  const underZ=lerp(1.95,underActive.z,underAmtS);
   G.groups.under.position.set(underX,underY,underZ);G.groups.under.scale.set(1,1,1);
   if(G.groups.backTools)G.groups.backTools.position.y=
     currentMachineModel().id==="sz326f"?(jog.y2||0)*0.03:0;
@@ -3480,12 +3635,15 @@ function drawWebglSim(now){
      沿轴线移动，禁止上下抖动/正弦摆动/按刀位高度上下对齐 */
   G.backAlignY=0;
   const subY=0;
-  G.groups.back.position.set(backOff+jog.z2*0.035,subY,
+  if(G.smoothBack===null||Math.abs(backOff-G.smoothBack)>1.2)G.smoothBack=backOff;
+  G.smoothBack+=(backOff-G.smoothBack)*(1-Math.exp(-dt*6));
+  const backOffS=G.smoothBack;
+  G.groups.back.position.set(backOffS+jog.z2*0.035,subY,
     G.backAlignZ+(currentMachineModel().layout==="dualplate"?(jog.y2||0)*0.035:0));
   G.groups.catcher.position.set(-0.78,-1.48+catcherAmt*0.1,0.55-catcherAmt*0.18); /* 接料盒落主轴正下方、滑座贴床身滑轨 */G.groups.catcher.scale.set(1,1,1);G.groups.catcher.rotation.y=0;
   if(G.catcherLid)G.catcherLid.rotation.x=-catcherAmt*0.72;
   if(G.groups.enclosure){
-    G.groups.enclosure.visible=simEnclosure!=="hidden";
+    G.groups.enclosure.visible=simEnclosure!=="hidden"&&!simFollow;
     const doorTarget=simEnclosure==="open"?5.25:0;
     const door=G.groups.enclosureDoor;
     if(door)door.position.x+=(doorTarget-door.position.x)*Math.min(1,dt*6+0.08);
@@ -3505,11 +3663,14 @@ function drawWebglSim(now){
     const isMain=id.indexOf("station:main:")===0;
     const active=isMain?station===mainState.station:station===subState.station;
     if(id.indexOf("station:main:")===0&&g.parent===G.groups.gang){
-      const drop=active?(simSource==="program"?clamp(0.42-Math.abs(mainState.pos.x)/120,0.08,0.3):
+      const dropT=active?(simSource==="program"?clamp(0.42-Math.abs(mainState.pos.x)/120,0.08,0.3):
         0.22+Math.sin(phase*Math.PI)*0.07):0;
-      g.position.y=-drop;
+      G.dropMap[id]=((G.dropMap[id]||0)+(dropT-(G.dropMap[id]||0))*(1-Math.exp(-dt*10)));
+      g.position.y=-G.dropMap[id];
     }else if(g.parent===G.groups.live){
-      g.position.y=(g.userData.baseY||0)+(active?-0.14:0);
+      const dropT=active?-0.14:0;
+      G.dropMap[id]=((G.dropMap[id]||0)+(dropT-(G.dropMap[id]||0))*(1-Math.exp(-dt*10)));
+      g.position.y=(g.userData.baseY||0)+G.dropMap[id];
     }else if(g.parent===G.groups.under&&g.userData.toolGroup){
       const reach=active?0.1+Math.sin(now*0.008)*0.02:0;
       g.userData.toolGroup.position.x=-reach;
@@ -3517,9 +3678,10 @@ function drawWebglSim(now){
   });
   const subVisible=simSource==="demo"?(step<=1||(step===2&&phase<0.55)||step>=7):
     (subState.chuck==="夹紧"||subState.station>0||/夹持|切断|落料/.test(subState.op));
-  const profileKey=[simSource,step,Math.round(phase*8),mainState.station,mainState.op,
-    Math.round(mainState.pos.x/2),Math.round(mainState.pos.z),subState.station,subState.op,
-    Math.round(subState.pos.x/2),subVisible].join("|");
+  const remKey=materialRemovalAt();
+  const profileKey=[simSource,step,Math.round(phase*24),mainState.station,
+    remKey.mainBossR.toFixed(3),remKey.mainBore.toFixed(3),remKey.subBossR.toFixed(3),
+    subVisible].join("|");
   if(profileKey!==G.profileKey){
     G.profileKey=profileKey;
     buildMainProfile(rs,step,phase);
@@ -3529,14 +3691,18 @@ function drawWebglSim(now){
       if((obj.isMesh||obj.isSprite)&&obj.userData.componentId)G.pickables.push(obj);
     });
   }
-  if(G.mainSpin)G.mainSpin.rotation.x-=dt*(actualS.main/60)*Math.PI*2*0.18;
+  const spinOmega=function(s){return Math.min(Math.abs(s)/60*Math.PI*2*0.12,16);};
+  if(G.mainSpin)G.mainSpin.rotation.x-=dt*spinOmega(actualS.main)
+    *(mainState.spindle==="反转"?-1:1);
   if(G.mainProfile)G.mainProfile.rotation.x=G.mainSpin?G.mainSpin.rotation.x:0;
-  if(G.subSpin)G.subSpin.rotation.x+=dt*(actualS.sub/60)*Math.PI*2*0.18;
+  if(G.subSpin)G.subSpin.rotation.x+=dt*spinOmega(actualS.sub)
+    *(subState.spindle==="反转"?-1:1);
   if(G.subProfile)G.subProfile.rotation.x=G.subSpin?G.subSpin.rotation.x:0;
   updateStationActive(mainState.station||0,subState.station||0);
   updateToolpaths(rs);
-  const mainTip=[-0.55+mainMove,0.16,0.28];
-  const subTip=[1.72+backOff+jog.z2*0.035,subY+0.3,0.18];
+  const mt=tipWorldForState("main",mainState),sb2=tipWorldForState("sub",subState);
+  const mainTip=[mt.x,mt.y,0.12];
+  const subTip=[sb2.x+(backOffS-backOff)+jog.z2*0.035,subY+sb2.y,0.12];
   updateEffects(now,rs,mainTip,subTip);
   const pos=simCameraPosition(simCamera);
   G.camera.position.set(pos.x,pos.y,pos.z);
@@ -3566,6 +3732,7 @@ function raycastWebglComponent(canvas,clientX,clientY){
   return null;
 }
 function draw3D(now){
+  updateFollowCamera(now||performance.now());
   if(drawWebglSim(now))return;
   draw3DLegacy(now);
 }
@@ -3830,7 +3997,7 @@ function draw2D(now){
     if(pointers.size===1){
       if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
       if(!moved)return;
-      simCamera.yaw+=(e.clientX-lastX)*0.008;
+      simCamera.yaw+=(e.clientX-lastX)*0.008;window.__followDragTs=performance.now();
       simCamera.pitch=clamp(simCamera.pitch+(e.clientY-lastY)*0.006,-0.15,1.15);
       lastX=e.clientX;lastY=e.clientY;
       document.querySelectorAll("#viewBar button").forEach(b=>b.classList.remove("on"));
@@ -3839,7 +4006,8 @@ function draw2D(now){
       const p=[...pointers.values()];
       const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
       const cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2;
-      if(lastDist>0)simCamera.dist=clamp(simCamera.dist*lastDist/d,7,21);
+      if(lastDist>0){simCamera.dist=clamp(simCamera.dist*lastDist/d,6.4,21);if(simFollow)followDist=clamp(simCamera.dist,6.4,10.5);}
+      if(simFollow)setSimFollow(false,false);
       simCamera.tx=clamp(simCamera.tx-(cx-lastCx)*0.012,-4.5,4.5);
       simCamera.ty=clamp(simCamera.ty+(cy-lastCy)*0.012,-2.5,3);
       lastDist=d;lastCx=cx;lastCy=cy;
@@ -3856,7 +4024,7 @@ function draw2D(now){
   c.addEventListener("pointercancel",end);
   c.addEventListener("wheel",e=>{
     e.preventDefault();
-    simCamera.dist=clamp(simCamera.dist+(e.deltaY>0?0.7:-0.7),7,21);
+    simCamera.dist=clamp(simCamera.dist+(e.deltaY>0?0.7:-0.7),6.4,21);if(simFollow)followDist=clamp(simCamera.dist,6.4,10.5);
     drawSimFrame(performance.now());
   },{passive:false});
 })();
@@ -3979,12 +4147,12 @@ function compileChannel(channel,text,options){
     const dx=(to.x-from.x)/2,dz=to.z-from.z,dy=(to.y||0)-(from.y||0);
     const dist=Math.hypot(dx,dz,dy);
     if(dist<0.001)return 0.18;
-    if(rapid)return clamp(0.22+dist/55,0.22,1.6);
+    if(rapid)return clamp(0.16+dist/72,0.16,1.5);
     let mmMin=120;
     if(state.feedMode==="G98"&&state.f)mmMin=Math.max(20,state.f);
     else if(state.f&&state.s)mmMin=Math.max(12,state.f*state.s);
     else if(state.f)mmMin=Math.max(20,state.f*1000);
-    return clamp(dist/mmMin*60,0.22,4.5);
+    return clamp(dist/mmMin*60,0.14,5);
   }
   function moveTo(target,op,meta){
     meta=meta||{};
@@ -4362,7 +4530,16 @@ function eventStateAt(events,t,channel){
   if(t<=events[0].start)return cloneState(events[0].from);
   let ev=events[events.length-1];
   for(const e of events){if(t>=e.start&&t<=e.end){ev=e;break;}if(t<e.start){ev=e;break;}}
-  const frac=clamp((t-ev.start)/Math.max(.001,ev.end-ev.start),0,1);
+  const rawFrac=clamp((t-ev.start)/Math.max(.001,ev.end-ev.start),0,1);
+  let frac=rawFrac;
+  const moved=Math.abs(ev.to.pos.x-ev.from.pos.x)+Math.abs(ev.to.pos.z-ev.from.pos.z)
+    +Math.abs((ev.to.pos.y||0)-(ev.from.pos.y||0))>0.001;
+  if(moved&&!(ev.path&&ev.path.length)&&(ev.rapid||ev.cutting)){
+    /* 速度曲线：两端加减速、中段匀速，导数连续不顿挫。
+       快移加减速明显(k大)，切削进给以匀速为主(k小)。 */
+    const k=ev.rapid?0.82:0.32;
+    frac=clamp(rawFrac-k*Math.sin(rawFrac*Math.PI*2)/(Math.PI*2),0,1);
+  }
   const st=cloneState(ev.to);
   if(ev.path&&ev.path.length){
     const idx=clamp(frac*(ev.path.length-1),0,ev.path.length-1);
@@ -4374,7 +4551,7 @@ function eventStateAt(events,t,channel){
   }
   st.line=ev.line;st.raw=ev.raw;st.n=ev.n;st.op=ev.op;st.cutting=ev.cutting;st.rapid=ev.rapid;
   st.vector=ev.to.vector||{x:0,z:0,y:0};
-  st.event=ev;st.frac=frac;
+  st.event=ev;st.frac=frac;st.rawFrac=rawFrac;
   return st;
 }
 function programStatesAt(t){
@@ -4971,7 +5148,7 @@ function saveSimPanelState(announce){
     jogOffsets:jogOffsets,selectedComponentId:selectedComponentId,
     continuousProduction:continuousProduction,completedParts:completedParts,
     simSpeed:simSpeed,channelMode:channelMode,simSource:simSource,simMode:simMode,
-    simOptions:simOptions,qualityDefaultV2:true,programTime:programTime,simProgress:simProgress,
+    simOptions:simOptions,qualityDefaultV2:true,programTime:programTime,simProgress:simProgress,simFollow:simFollow,simFollowMode:simFollowMode,
     secondaryState:secondaryState,editorChannel:editorChannel
   };
   store.set(SIM_STATE_KEY,state);
@@ -4994,6 +5171,12 @@ function restoreSimPanelState(){
   if(["program","demo"].includes(st.simSource))simSource=st.simSource;
   if(["3d","2d"].includes(st.simMode))simMode=st.simMode;
   if(st.simOptions)simOptions=Object.assign({},simOptions,st.simOptions);
+  if(["manual","main","sub"].indexOf(st.simFollowMode)>=0){
+    simFollowMode=st.simFollowMode;simFollow=simFollowMode!=="manual";
+    followChannel=simFollowMode==="sub"?"sub":"main";syncFollowBtn();
+  }else if(typeof st.simFollow==="boolean"){
+    simFollowMode=st.simFollow?"main":"manual";simFollow=st.simFollow;syncFollowBtn();
+  }
   if(!st.qualityDefaultV2)simOptions.quality=true; /* 旧状态迁移：默认高画质 */
   if(Number.isFinite(+st.programTime))programTime=Math.max(0,+st.programTime);
   if(Number.isFinite(+st.simProgress))simProgress=clamp(+st.simProgress,0,SIM_STEPS.length-1);
@@ -5202,8 +5385,8 @@ body.filament-on #cv3d{opacity:0}
     function chan(c){return {station:c.station||0,group:c.group||"",tool:c.tool||"",
       x:c.pos?c.pos.x:0,z:c.pos?c.pos.z:0,y:c.pos?(c.pos.y||0):0,s:c.s||0,
       f:(c.f===null||c.f===undefined)?null:c.f,op:c.op||"",cutting:!!c.cutting,
-      catcher:c.catcher||0,chuck:c.chuck||"",line:c.line||0,n:(c.n===undefined?null:c.n)};}
-    return {model:machineModelId,source:simSource,playing:!!simPlaying,annotations:simAnnotations,enclosure:simEnclosure,
+      catcher:c.catcher||0,chuck:c.chuck||"",spindle:c.spindle||"",line:c.line||0,n:(c.n===undefined?null:c.n)};}
+    return {model:machineModelId,source:simSource,playing:!!simPlaying,annotations:simAnnotations,enclosure:simFollow?"hidden":simEnclosure,
       quality:simOptions.quality?"high":"smooth",selected:selectedComponentId||"",
       guide:currentGuideMode(),barScale:barScale(),barLenScale:barLenScale(),
       barText:barStockText(),
@@ -5213,13 +5396,15 @@ body.filament-on #cv3d{opacity:0}
       demo:rs.demo?{step:rs.demo.step,phase:rs.demo.phase}:null,
       jog:{z1:jogOffsets.z1,x1:jogOffsets.x1,y1:jogOffsets.y1,
         x2:jogOffsets.x2,z2:jogOffsets.z2,y2:jogOffsets.y2||0},
-      coords:coords,actualS:{main:actualS.main,sub:actualS.sub}};
+      coords:coords,actualS:{main:actualS.main,sub:actualS.sub},
+      follow:simFollow,followMode:simFollowMode,material:materialRemovalAt()};
   }
   const origDraw3D=draw3D;
   draw3D=function(now){
     sync();
     if(showing()){
       const b=fb();
+      updateFollowCamera(now);
       if(simAutoRotate&&FIL.lastTs)simCamera.yaw+=Math.min(0.08,(now-FIL.lastTs)/1000)*0.22;
       FIL.lastTs=now;
       reportRect();
