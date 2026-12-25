@@ -1,10 +1,10 @@
 {
-  "version": "1.8.6",
-  "versionCode": 43,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2237327dfe940784aac944770ade42155da08ee4/CNC-Workbench.apk",
-  "apkSha256": "d8e83939e3026de9cd170297fa968f9ea67d55766d85d63f5fa1ec98d71ebc28",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2237327dfe940784aac944770ade42155da08ee4/index.html",
-  "htmlSha256": "db4656e2961913b633d01bf74fe47abfc60fa153ac393e81ce5cd86fef131fae",
-  "notes": "删除设置与更新下数据说明，资源包详情收缩展开，打开自动下载资源包",
+  "version": "1.8.7",
+  "versionCode": 44,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76e6cd8b203317c0ad52b78dbcd748b3c21b4dd5/CNC-Workbench.apk",
+  "apkSha256": "43151769717ba3f04a1d9ecc96e3c6f3e9e38ba4031303fd88ebbac8da219037",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76e6cd8b203317c0ad52b78dbcd748b3c21b4dd5/index.html",
+  "htmlSha256": "ac0d1c478b3d49150012a6f15a62e79de6e9cc5c20fb1d9bc260653eb41e33c6",
+  "notes": "本地刀具识别模型内置(DINOv2+SigLIP融合,无key离线),设置删key区改本地模型状态,刀单条带识别",
   "mandatory": false
 }
