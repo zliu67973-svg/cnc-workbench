@@ -1,10 +1,10 @@
 {
-  "version": "1.8.2",
-  "versionCode": 39,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@64f57cc72378b903a277c6773dca265469762c12/CNC-Workbench.apk",
-  "apkSha256": "1ea46e74db6e1774c89c53ca73f5f4db902f8d13419a9cfabb914e1ead59a2ad",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@64f57cc72378b903a277c6773dca265469762c12/index.html",
-  "htmlSha256": "946abb5927b5fc5c1e90f9f90434f6304daada8f63c1c69c99faba8a01082983",
-  "notes": "模拟界面刀路跟随按钮醒目标签：刀路跟随·手动/主轴/背轴",
+  "version": "1.8.3",
+  "versionCode": 40,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e8be606d4585219bb3327eb3f908a6a4cd38a786/CNC-Workbench.apk",
+  "apkSha256": "2894393762812896a53dc98e8b19312b645b0633d564ca2e6b1109b63b83e05c",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e8be606d4585219bb3327eb3f908a6a4cd38a786/index.html",
+  "htmlSha256": "a1b6819538504e2c0c50ddfb22cc722237845143c59ac8673cb3b0de3bcb5a1d",
+  "notes": "刀具库点选装刀：30种走心机常用刀具分类搜索，选刀位点选自动填参数，拍照选图绑定刀位，模拟形状随类型变化",
   "mandatory": false
 }
