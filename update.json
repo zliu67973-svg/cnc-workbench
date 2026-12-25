@@ -1,10 +1,10 @@
 {
-  "version": "1.8.5",
-  "versionCode": 42,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@80d671d78e367f303cb23fbd41f26dd4e974eaef/CNC-Workbench.apk",
-  "apkSha256": "605b2e52ac04a808a6e10b64983915bb36f2238e81ac66f1918f29199be4d12b",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@80d671d78e367f303cb23fbd41f26dd4e974eaef/index.html",
-  "htmlSha256": "25ef67f7c8217f5a87960ab518af6f3e4ad9787c6b68c35d886c593c17daa983",
-  "notes": "拍照识别/识别刀单/导入程序/查询Native/刀具三级程序机型存刀/棒材材质夹头/物理参数官网校准/真模拟红灯拦截/r(z)材料去除/联网资源包",
+  "version": "1.8.6",
+  "versionCode": 43,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2237327dfe940784aac944770ade42155da08ee4/CNC-Workbench.apk",
+  "apkSha256": "d8e83939e3026de9cd170297fa968f9ea67d55766d85d63f5fa1ec98d71ebc28",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@2237327dfe940784aac944770ade42155da08ee4/index.html",
+  "htmlSha256": "db4656e2961913b633d01bf74fe47abfc60fa153ac393e81ce5cd86fef131fae",
+  "notes": "删除设置与更新下数据说明，资源包详情收缩展开，打开自动下载资源包",
   "mandatory": false
 }
