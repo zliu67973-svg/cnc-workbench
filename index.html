@@ -465,6 +465,23 @@ header p{color:#5a6478;font-size:13px}
 .card{box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.04)}
 .pill{padding:6px 12px}
 nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+
+.tool-lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.tool-lib-item{display:flex;gap:9px;align-items:center;text-align:left;padding:11px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);
+  backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 14px rgba(180,121,31,.06),0 6px 18px rgba(17,17,19,.06);color:var(--ink)}
+.tool-lib-item:active{transform:scale(.97)}
+.tool-lib-item .tic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(242,201,122,.35));border:1px solid rgba(180,121,31,.25);color:#8a5a12}
+.tool-lib-item b{font-size:14px;display:block;line-height:1.25}
+.tool-lib-item span{font-size:11.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+.tool-lib-cats{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tool-lib-cats button{padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.8);
+  background:rgba(255,255,255,.55);backdrop-filter:blur(12px);font-size:13px;font-weight:700;color:var(--ink)}
+.tool-lib-cats button.on{background:rgba(242,201,122,.55);border-color:rgba(180,121,31,.5);color:#7a4d0d}
+.tool-thumb{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.photo-preview{max-width:100%;max-height:190px;border-radius:16px;border:1px solid var(--line);display:block;margin:9px auto}
 </style>
 </head>
 <body>
@@ -536,6 +553,27 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <button class="ghost" style="width:100%" onclick="importToolConfigText()">导入文本 JSON</button>
     <p class="muted" id="toolConfigMsg"></p>
   </div>
+  <div class="card" id="toolPickerCard" hidden>
+    <div class="editor-head"><h2 id="toolPickerTitle">选择刀具</h2><span class="pill" id="toolPickerState">MAIN</span></div>
+    <p class="muted" id="toolPickerCurrent" style="margin:0"></p>
+    <input id="toolLibSearch" placeholder="搜索刀具：切断 / 钻头 / 镗刀 / 铣刀…" oninput="renderToolLibrary()" style="margin-top:10px">
+    <div class="tool-lib-cats" id="toolLibCats"></div>
+    <div class="tool-lib-grid" id="toolLibGrid"></div>
+    <div id="toolPhotoBox" style="margin-top:13px">
+      <div class="row">
+        <button class="ghost" onclick="document.getElementById('toolPhotoFile').click()">📷 拍照 / 选图添加</button>
+        <button class="ghost" onclick="openToolEditorFromPicker()">手动编辑</button>
+      </div>
+      <input id="toolPhotoFile" type="file" accept="image/*" capture="environment" hidden onchange="onToolPhoto(event)">
+      <img id="toolPhotoPreview" class="photo-preview" hidden alt="刀具照片预览">
+      <p class="muted" id="toolPhotoMsg">拍下刀具照片后，在上方点选它的类型即可装到该刀位，照片缩略图会存本机绑定刀位。离线版不做自动识别，请点选类型确认；也可以把照片发到聊天里让 Muse 识别后告诉你选哪种。</p>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="ghost" id="toolPickerClear" style="color:var(--red);border-color:#f0b4b1" onclick="clearToolStation()">清空该刀位</button>
+      <button class="ghost" onclick="closeToolPicker()">取消</button>
+    </div>
+    <p class="muted" id="toolPickerMsg"></p>
+  </div>
   <div class="card" id="toolEditorCard" hidden>
     <div class="editor-head"><h2 id="toolEditorTitle">编辑刀具</h2><span class="pill" id="toolEditorState">MAIN</span></div>
     <div class="row">
@@ -569,6 +607,11 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <label>规格 / 备注</label>
     <textarea id="teSpec" spellcheck="false" style="min-height:92px"></textarea>
     <div class="row">
+      <button class="ghost" onclick="document.getElementById('toolPhotoFile').click()">📷 拍刀具图绑定</button>
+      <button class="ghost" onclick="openToolPicker(editingToolChannel,editingToolGroup,editingToolStation,editingToolId)">从刀具库选</button>
+    </div>
+    <img id="toolEditorPhoto" class="photo-preview" hidden alt="刀具照片">
+    <div class="row">
       <button class="act" onclick="saveToolEditor()">保存刀具</button>
       <button class="ghost" onclick="closeToolEditor()">取消</button>
     </div>
@@ -585,7 +628,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="toolsSubDesc" style="margin:0 0 4px">背轴固定刀位 31–35，背轴夹料移动对刀。</p>
     <div id="toolsSub"></div>
   </div>
-  <p class="muted">点空刀位「添加」或已有刀具「编辑」，可改刀号、位置、刀杆、刀片、R 角、寿命和推荐参数，保存在本机。</p>
+  <p class="muted">点刀位「选刀」从常用刀具库点选装刀（不用手动输入），也可拍照添加；参数自动填好可再改，保存在本机。</p>
 </section>
 
 <section class="page" id="p-prog">
@@ -1299,6 +1342,9 @@ function openToolEditor(channel,group,station,toolId){
   $("teSpeed").value=tool?tool.speed||"":"";
   $("teFeed").value=tool?tool.feed||"":"";
   $("teSpec").value=tool?tool.spec||"":"";
+  editingToolPhoto=tool&&tool.photo?tool.photo:null;
+  const ep=$("toolEditorPhoto");
+  if(ep){if(editingToolPhoto){ep.src=editingToolPhoto;ep.hidden=false;}else{ep.hidden=true;ep.removeAttribute("src");}}
   $("toolEditorMsg").textContent="";
   $("toolEditorCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1318,7 +1364,10 @@ function saveToolEditor(){
     order:parseFloat($("teOrder").value)||0,enabled:$("teEnabled").value==="1",
     holder:$("teHolder").value.trim(),insert:$("teInsert").value.trim(),r:$("teR").value.trim(),
     direction:$("teDirection").value.trim(),life:$("teLife").value.trim(),clamp:$("teClamp").value.trim(),
-    speed:$("teSpeed").value.trim(),feed:$("teFeed").value.trim(),spec:$("teSpec").value.trim()
+    speed:$("teSpeed").value.trim(),feed:$("teFeed").value.trim(),spec:$("teSpec").value.trim(),
+    typeId:(productTools().find(t=>t.id===editingToolId)||{}).typeId||"",
+    shape:(productTools().find(t=>t.id===editingToolId)||{}).shape||"",
+    photo:editingToolPhoto||null
   };
   const tools=productTools();
   const idx=tools.findIndex(t=>t.id===data.id);
@@ -1332,6 +1381,166 @@ function deleteToolEditor(){
   toolConfig.products[prod].tools=productTools().filter(t=>t.id!==editingToolId);
   saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());closeToolEditor();
 }
+
+/* ===== 走心机常用刀具库：点选装刀，不用手动输入 ===== */
+const TOOL_LIBRARY=[
+ {id:"od55",name:"外圆车刀 55°",cat:"车削",shape:"turn",holder:"SDJCR 1212",insert:"DCMT11T304",r:"R0.4",direction:"右手",clamp:"",speed:"2500",feed:"0.05",spec:"外圆精/粗车 55° 菱形刀片"},
+ {id:"od35",name:"外圆车刀 35°",cat:"车削",shape:"turn",holder:"SVJCR 1212",insert:"VCMT110304",r:"R0.4",direction:"右手",speed:"2500",feed:"0.04",spec:"仿形/退刀槽旁外圆车 35°"},
+ {id:"od80",name:"外圆车刀 80°",cat:"车削",shape:"turn",holder:"SCLCR 1212",insert:"CCMT09T304",r:"R0.4",direction:"右手",speed:"2200",feed:"0.06",spec:"外圆粗车 80° 菱形刀片"},
+ {id:"groove2",name:"切槽刀 2mm",cat:"车削",shape:"groove",holder:"KTGFR1212K-16",insert:"TGF32R200",r:"R0.15",direction:"右手",speed:"1600",feed:"0.03",spec:"外径切槽 2mm"},
+ {id:"groove1",name:"切槽刀 1mm",cat:"车削",shape:"groove",holder:"KTGFR1212K-16",insert:"GTCMA10FRN",r:"R0.1",direction:"右手",speed:"2000",feed:"0.02",spec:"外径切槽 1mm"},
+ {id:"cutoff2",name:"切断刀 2mm",cat:"车削",shape:"cutoff",holder:"MGEHR1212JX-2",insert:"MGMN200",r:"R0.2",direction:"右手",speed:"2000",feed:"0.03",spec:"切断 2mm"},
+ {id:"cutoff15",name:"切断刀 1.5mm",cat:"车削",shape:"cutoff",holder:"MGEHR1212JX-1.5",insert:"MGMN150",r:"R0.15",direction:"右手",speed:"2000",feed:"0.025",spec:"切断 1.5mm 小件省料"},
+ {id:"thread60",name:"外螺纹刀 60°",cat:"车削",shape:"thread",holder:"SER1212H16",insert:"16ER AG60",r:"R0.16",direction:"右手",speed:"1200",feed:"",spec:"公制外螺纹 60°"},
+ {id:"thread55",name:"外螺纹刀 55°",cat:"车削",shape:"thread",holder:"SER1212H16",insert:"16ER AG55",r:"R0.16",direction:"右手",speed:"1200",feed:"",spec:"英制管螺纹 55°"},
+ {id:"backturn",name:"背轴车刀 35°",cat:"背轴",shape:"turn",holder:"SVUBL11",insert:"VBMT110304",r:"R0.2",direction:"左手",speed:"2000",feed:"0.04",spec:"背轴外径车削"},
+ {id:"centerdrill",name:"中心钻 φ6 90°",cat:"孔加工",shape:"centerdrill",holder:"ER16 筒夹",insert:"中心钻 φ6",r:"",direction:"",clamp:"25mm",speed:"2500",feed:"0.03",spec:"定心/倒角 90°"},
+ {id:"drill",name:"麻花钻（合金）",cat:"孔加工",shape:"drill",holder:"ER16 筒夹",insert:"合金钻 118°",r:"",direction:"",clamp:"25mm",speed:"1800",feed:"0.04",spec:"钻孔 118°，直径按规格改"},
+ {id:"drillcool",name:"内冷钻头",cat:"孔加工",shape:"drill",holder:"内冷刀座",insert:"内冷合金钻 118°",r:"",direction:"",clamp:"45mm",speed:"1600",feed:"0.05",spec:"中心出水钻孔"},
+ {id:"reamer",name:"铰刀",cat:"孔加工",shape:"reamer",holder:"ER16 筒夹",insert:"机用铰刀 H7",r:"",direction:"",clamp:"30mm",speed:"600",feed:"0.08",spec:"铰孔精修 H7"},
+ {id:"bore",name:"内孔镗刀",cat:"孔加工",shape:"bore",holder:"MTR 8 刀杆",insert:"小镗刀粒",r:"R0.2",direction:"右手",clamp:"15mm",speed:"2000",feed:"0.03",spec:"内孔镗削"},
+ {id:"idturn",name:"内径车刀",cat:"孔加工",shape:"bore",holder:"MGR6-B1-15L-D6",insert:"内径车刀粒",r:"R0.1",direction:"右手",speed:"1500",feed:"0.03",spec:"内径车削"},
+ {id:"idgroove",name:"内槽刀",cat:"孔加工",shape:"groove",holder:"MGR8-B1-10L",insert:"内槽刀粒 1.0",r:"R0.1",direction:"右手",speed:"1400",feed:"0.02",spec:"内孔切槽"},
+ {id:"idthread",name:"内螺纹刀 60°",cat:"孔加工",shape:"thread",holder:"SIR1212H16",insert:"16IR AG60",r:"R0.16",direction:"右手",speed:"1000",feed:"",spec:"公制内螺纹 60°"},
+ {id:"tap",name:"丝锥（切削）",cat:"孔加工",shape:"tap",holder:"丝锥夹头",insert:"机用丝锥",r:"",direction:"",clamp:"30mm",speed:"500",feed:"",spec:"攻牙，螺距按规格改"},
+ {id:"tapform",name:"挤压丝锥",cat:"孔加工",shape:"tap",holder:"丝锥夹头",insert:"挤压丝锥",r:"",direction:"",clamp:"30mm",speed:"600",feed:"",spec:"无屑攻牙（塑性材料）"},
+ {id:"endmill",name:"端铣刀 φ10",cat:"铣削动力",shape:"endmill",holder:"ER16 筒夹",insert:"4刃合金端铣 φ10",r:"",direction:"",clamp:"25mm",speed:"4000",feed:"0.05",spec:"动力头侧铣/端铣"},
+ {id:"endmill6",name:"端铣刀 φ6",cat:"铣削动力",shape:"endmill",holder:"ER16 筒夹",insert:"4刃合金端铣 φ6",r:"",direction:"",clamp:"22mm",speed:"5000",feed:"0.04",spec:"动力头小铣刀"},
+ {id:"ballmill",name:"球头铣刀",cat:"铣削动力",shape:"ballmill",holder:"ER16 筒夹",insert:"球头合金铣刀",r:"R3",direction:"",clamp:"25mm",speed:"4500",feed:"0.04",spec:"曲面/倒圆铣削"},
+ {id:"chamfer",name:"倒角刀 90°",cat:"铣削动力",shape:"chamfer",holder:"ER16 筒夹",insert:"90°倒角铣刀",r:"",direction:"",clamp:"25mm",speed:"3500",feed:"0.04",spec:"铣倒角/去毛边"},
+ {id:"keymill",name:"键槽铣刀",cat:"铣削动力",shape:"endmill",holder:"ER16 筒夹",insert:"2刃键槽铣刀",r:"",direction:"",clamp:"25mm",speed:"4000",feed:"0.03",spec:"铣键槽/平面"},
+ {id:"saw",name:"锯片铣刀",cat:"铣削动力",shape:"saw",holder:"锯片刀杆",insert:"硬质合金锯片",r:"",direction:"",speed:"1500",feed:"0.02",spec:"铣槽/切断（动力头）"},
+ {id:"livedrill",name:"动力头钻头",cat:"铣削动力",shape:"drill",holder:"ER16 筒夹",insert:"合金钻 118°",r:"",direction:"",clamp:"25mm",speed:"3000",feed:"0.04",spec:"横孔/端面孔动力钻"},
+ {id:"backbore",name:"背轴镗刀",cat:"背轴",shape:"bore",holder:"MTR 8 刀杆",insert:"小镗刀粒",r:"R0.2",direction:"右手",speed:"1800",feed:"0.03",spec:"背轴内孔镗削"},
+ {id:"backdrill",name:"背轴钻头",cat:"背轴",shape:"drill",holder:"ER 筒夹",insert:"合金钻 118°",r:"",direction:"",clamp:"35mm",speed:"1600",feed:"0.04",spec:"背轴钻孔"},
+ {id:"backthread",name:"背轴螺纹刀 60°",cat:"背轴",shape:"thread",holder:"KTTXL16",insert:"16ER AG60",r:"R0.16",direction:"左手",speed:"900",feed:"",spec:"背轴外螺纹"}
+];
+const TOOL_LIB_CATS=["全部","车削","孔加工","铣削动力","背轴"];
+let toolLibCat="全部",pickerCtx=null,pendingToolPhoto=null,editingToolPhoto=null;
+function toolShapeIcon(shape){
+  const p={turn:'<path d="M4 20 14 20 20 8 12 4 4 12Z"/><path d="m14 20 2-6"/>',
+    groove:'<path d="M5 4h14v6h-5v10h-4V10H5Z"/>',
+    cutoff:'<path d="M6 3h12v5H11v13H8V8H6Z"/>',
+    thread:'<path d="M12 3 20 17H4Z"/><path d="M8 12h8M9.5 8.5h5"/>',
+    drill:'<path d="M9 3h6v11l-3 7-3-7Z"/><path d="m9 8 6 3M9 12l6 3"/>',
+    centerdrill:'<path d="M8 3h8v6l-4 6-4-6Z"/><path d="M12 15v6"/>',
+    reamer:'<path d="M9 3h6v18H9Z"/><path d="M9 8h6M9 13h6"/>',
+    bore:'<path d="M4 18h13l3-4-6-2H6Z"/><circle cx="17" cy="14" r="1.6"/>',
+    tap:'<path d="M10 3h4v18h-4Z"/><path d="m10 7 4 2m-4 3 4 2m-4 3 4 2"/>',
+    endmill:'<path d="M8 3h8v12H8Z"/><path d="M8 15v6m4-6v6m4-6v6"/>',
+    ballmill:'<path d="M8 3h8v10a4 4 0 0 1-8 0Z"/>',
+    chamfer:'<path d="M7 3h10v7l-5 8-5-8Z"/>',
+    saw:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>'}[shape]||'<path d="M5 19 19 5"/>';
+  return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+}
+function toolShapeOf(t){
+  if(!t)return "";
+  if(t.shape)return t.shape;
+  const n=t.name||"";
+  if(/切断/.test(n))return "cutoff";
+  if(/螺纹/.test(n))return "thread";
+  if(/槽/.test(n))return "groove";
+  if(/中心钻|点钻/.test(n))return "centerdrill";
+  if(/铰/.test(n))return "reamer";
+  if(/丝锥/.test(n))return "tap";
+  if(/镗|内径|内孔/.test(n))return "bore";
+  if(/球头/.test(n))return "ballmill";
+  if(/倒角/.test(n))return "chamfer";
+  if(/锯/.test(n))return "saw";
+  if(/铣/.test(n))return "endmill";
+  if(/钻/.test(n))return "drill";
+  return "turn";
+}
+function openToolPicker(channel,group,station,toolId){
+  const tool=toolId?productTools().find(t=>t.id===toolId):null;
+  pickerCtx={channel:channel,group:group,station:(station===undefined||station===null?null:+station),
+    toolId:tool?tool.id:null};
+  pendingToolPhoto=tool&&tool.photo?tool.photo:null;
+  $("toolEditorCard").hidden=true;
+  $("toolPickerCard").hidden=false;
+  $("toolPickerTitle").textContent=(pickerCtx.station===null?"特殊刀位":pickerCtx.station+" 号刀位")+" · 选刀";
+  $("toolPickerState").textContent=(channel==="main"?"MAIN":"SUB")+" · "+group;
+  $("toolPickerCurrent").textContent=tool?("当前："+tool.code+" "+tool.name+"，点下方类型即可更换。")
+    :"当前为空刀位，点下方类型直接装刀，参数自动填好。";
+  $("toolPickerClear").style.display=tool?"":"none";
+  $("toolPickerMsg").textContent="";
+  const img=$("toolPhotoPreview");
+  if(pendingToolPhoto){img.src=pendingToolPhoto;img.hidden=false;}else{img.hidden=true;img.removeAttribute("src");}
+  $("toolPhotoMsg").textContent="拍下刀具照片后，在上方点选它的类型即可装到该刀位，照片缩略图会存本机绑定刀位。离线版不做自动识别，请点选类型确认；也可以把照片发到聊天里让 Muse 识别后告诉你选哪种。";
+  renderToolLibrary();
+  $("toolPickerCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeToolPicker(){$("toolPickerCard").hidden=true;pickerCtx=null;pendingToolPhoto=null;}
+function setToolLibCat(cat){toolLibCat=cat;renderToolLibrary();}
+function renderToolLibrary(){
+  const cats=$("toolLibCats"),grid=$("toolLibGrid");if(!cats||!grid)return;
+  cats.innerHTML=TOOL_LIB_CATS.map(c=>'<button class="'+(c===toolLibCat?"on":"")+'" onclick="setToolLibCat(\''+c+'\')">'+c+'</button>').join("");
+  const q=($("toolLibSearch").value||"").trim();
+  const list=TOOL_LIBRARY.filter(t=>(toolLibCat==="全部"||t.cat===toolLibCat)&&
+    (!q||(t.name+t.cat+t.spec+t.insert).includes(q)));
+  grid.innerHTML=list.length?list.map(t=>
+    '<button class="tool-lib-item" onclick="applyLibraryTool(\''+t.id+'\')"><span class="tic">'+toolShapeIcon(t.shape)+
+    '</span><span><b>'+escapeHtml(t.name)+'</b><span>'+escapeHtml(t.holder+" · "+t.insert)+'</span></span></button>').join("")
+    :'<p class="muted">没找到这种刀，换个关键词，或用下方手动编辑。</p>';
+}
+function applyLibraryTool(libId){
+  if(!pickerCtx)return;
+  const lib=TOOL_LIBRARY.find(t=>t.id===libId);if(!lib)return;
+  const st=pickerCtx.station,channel=pickerCtx.channel;
+  const existing=pickerCtx.toolId?productTools().find(t=>t.id===pickerCtx.toolId):null;
+  const data={id:existing?existing.id:("tool-"+Date.now()),
+    code:st===null?(existing?existing.code:"T??"):"T"+String(st).padStart(2,"0")+String(st).padStart(2,"0"),
+    station:st,name:lib.name,channel:channel,group:pickerCtx.group,
+    order:existing?existing.order:(st===null?99:st),enabled:true,
+    holder:lib.holder||"",insert:lib.insert||"",r:lib.r||"",direction:lib.direction||"",
+    life:existing?existing.life||"":"",clamp:lib.clamp||"",speed:lib.speed||"",feed:lib.feed||"",
+    spec:lib.spec||"",typeId:lib.id,shape:lib.shape,
+    photo:pendingToolPhoto||(existing?existing.photo||null:null)};
+  const tools=productTools();
+  const dup=tools.findIndex(t=>t.id!==data.id&&t.channel===channel&&st!==null&&Number(t.station)===st&&t.enabled!==false);
+  if(dup>=0)tools.splice(dup,1);
+  const idx=tools.findIndex(t=>t.id===data.id);
+  if(idx>=0)tools[idx]=data;else tools.push(data);
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("toolPickerMsg").textContent="已装刀："+data.code+" "+data.name+(data.photo?"（照片已绑定）":"")+"，模拟刀具形状与程序 T 调用已对应。";
+  setTimeout(closeToolPicker,650);
+}
+function clearToolStation(){
+  if(!pickerCtx||!pickerCtx.toolId){closeToolPicker();return;}
+  toolConfig.products[prod].tools=productTools().filter(t=>t.id!==pickerCtx.toolId);
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());closeToolPicker();
+}
+function openToolEditorFromPicker(){
+  if(!pickerCtx)return;
+  const c=pickerCtx;closeToolPicker();
+  openToolEditor(c.channel,c.group,c.station,c.toolId);
+}
+function onToolPhoto(event){
+  const file=event.target.files&&event.target.files[0];
+  event.target.value="";
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const max=360,scale=Math.min(1,max/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*scale));
+      cv.height=Math.max(1,Math.round(img.height*scale));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      const url=cv.toDataURL("image/jpeg",0.82);
+      pendingToolPhoto=url;editingToolPhoto=url;
+      const pv=$("toolPhotoPreview");pv.src=url;pv.hidden=false;
+      const ep=$("toolEditorPhoto");if(ep){ep.src=url;ep.hidden=false;}
+      $("toolPhotoMsg").textContent="照片已收到并存本机。现在在上方点选这把刀的类型，确认后就装到该刀位并绑定照片。离线版不自动识别；拿不准可把照片发聊天让 Muse 识别。";
+      if($("toolPickerCard").hidden&&!$("toolEditorCard").hidden)
+        $("toolEditorMsg").textContent="照片已绑定，保存刀具后生效。";
+    };
+    img.src=String(reader.result||"");
+  };
+  reader.readAsDataURL(file);
+}
+
 function renderTools(){
   renderMachineConfig();
   for(const side of ["main","sub"]){
@@ -1344,12 +1553,14 @@ function renderTools(){
         const badge=slot.station===null?"?":slot.station;
         const title=t?(t.code+" "+t.name):((slot.station===null?"特殊刀位":slot.station+" 号刀位")+" · 空刀位");
         const spec=t?toolSpecText(t):"空刀位，点添加装刀";
-        const action=t?`openToolEditor('${side}','${group}',${slot.station===null?"null":slot.station},'${t.id}')`
-                      :`openToolEditor('${side}','${group}',${slot.station===null?"null":slot.station},null)`;
-        return `<div class="tool ${t?"":"empty"}"><div class="badge ${side==="sub"?"sub":""}">${escapeHtml(badge)}</div>
+        const action=t?`openToolPicker('${side}','${group}',${slot.station===null?"null":slot.station},'${t.id}')`
+                      :`openToolPicker('${side}','${group}',${slot.station===null?"null":slot.station},null)`;
+        const thumb=t&&t.photo?`<img class="tool-thumb" src="${t.photo}" alt="">`
+          :`<div class="badge ${side==="sub"?"sub":""}">${escapeHtml(badge)}</div>`;
+        return `<div class="tool ${t?"":"empty"}">${thumb}
           <div class="tool-main"><b>${escapeHtml(title)}</b>
           <div class="muted">位置 ${slot.index+1} · ${escapeHtml(spec)}</div></div>
-          <button class="ghost" onclick="${action}">${t?"编辑":"添加"}</button></div>`;
+          <button class="ghost" onclick="${action}">${t?"换刀":"选刀"}</button></div>`;
       }).join("");
     }).join("");
   }
@@ -2904,9 +3115,22 @@ function buildGangAndLive(root){
     addScrew(g,id,-0.16,1.22,0.13,0.032,"z");addScrew(g,id,0.16,0.88,0.13,0.032,"z");
     const insertMat=webglMaterial(0xe8eef4,0.18,0.92);
     addBox(g,id,0,0.5,0,0.34,0.26,0.2,webglMaterial(0xd7e3ee,0.18,0.92,"brushed"));
-    {const tip=addCone(g,id,0,0.27,0,0.1,0.3,"y-",insertMat,4);
-     tip.rotation.y=Math.PI/4;
-     addBox(g,id,0,0.42,0,0.36,0.045,0.22,webglMaterial(0xf5c04e,0.28,0.65));}
+    {const shp=toolShapeOf(slot.tool);
+     if(shp==="groove"||shp==="cutoff"){
+       addBox(g,id,0,0.3,0,0.3,0.34,0.07,insertMat);
+       addBox(g,id,0,0.14,0,0.3,0.05,0.09,webglMaterial(0xf5c04e,0.28,0.65));
+     }else if(shp==="thread"){
+       const tip=addCone(g,id,0,0.27,0,0.09,0.3,"y-",insertMat,3);tip.rotation.y=Math.PI/6;
+     }else if(shp==="drill"||shp==="centerdrill"||shp==="reamer"||shp==="tap"||shp==="endmill"||shp==="ballmill"){
+       addDrill(g,id,0,0.32,0,"y",0.42,0.055,false,1);
+     }else if(shp==="bore"){
+       addCyl(g,id,0,0.32,0,0.045,0.42,"y",insertMat,18);
+       addBox(g,id,0.07,0.14,0,0.1,0.1,0.1,insertMat);
+     }else{
+       const tip=addCone(g,id,0,0.27,0,0.1,0.3,"y-",insertMat,4);
+       tip.rotation.y=Math.PI/4;
+       addBox(g,id,0,0.42,0,0.36,0.045,0.22,webglMaterial(0xf5c04e,0.28,0.65));
+     }}
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0.52,1.66+(i%2)*0.24,0.14);disc.scale.set(0.31,0.31,1);
@@ -2945,7 +3169,23 @@ function buildGangAndLive(root){
     }
     addCyl(g,id,0,0.74,0,0.09,0.16,"y",webglMaterial(0x33475a,0.3,0.82),24);
     addTorus(g,id,0,0.65,0,0.085,0.018,"y",webglMaterial(0xd7e3ee,0.2,0.9));
-    addDrill(g,id,0,0.4,0,"y",0.44,0.05,false,1);
+    {const shp=toolShapeOf(slot.tool);
+     if(!slot.tool){addCyl(g,id,0,0.58,0,0.07,0.12,"y",webglMaterial(0x0c0e10,0.42,0.6),20);}
+     else if(shp==="endmill"||shp==="keymill"){
+       addCyl(g,id,0,0.42,0,0.075,0.42,"y",webglMaterial(0xd7e3ee,0.2,0.92),24);
+       for(let k=0;k<4;k++){const a=k*Math.PI/2;
+         addBox(g,id,Math.cos(a)*0.075,0.3,Math.sin(a)*0.075,0.025,0.3,0.025,webglMaterial(0x8fa9bd,0.3,0.85));}
+     }else if(shp==="ballmill"){
+       addCyl(g,id,0,0.48,0,0.06,0.34,"y",webglMaterial(0xd7e3ee,0.2,0.92),22);
+       const ball=new THREE.Mesh(new THREE.SphereGeometry(0.065,22,16),webglMaterial(0xe8eef4,0.18,0.92));
+       ball.position.set(0,0.29,0);ball.userData.componentId=id;g.add(ball);
+     }else if(shp==="saw"){
+       addCyl(g,id,0,0.42,0,0.17,0.035,"z",webglMaterial(0xd7e3ee,0.2,0.92),36);
+     }else if(shp==="chamfer"||shp==="centerdrill"){
+       addCone(g,id,0,0.4,0,0.09,0.36,"y-",webglMaterial(0xe8eef4,0.18,0.92),24);
+     }else{
+       addDrill(g,id,0,0.4,0,"y",0.44,0.05,false,1);
+     }}
     if(n!==null){
       const disc=makeStationDisc(String(n),false,false);
       disc.position.set(0.52,1.66+(i%2)*0.24,0.14);disc.userData.componentId=id;
@@ -3001,14 +3241,15 @@ function buildUnderhang(root){
     addCyl(g,id,0.08,0,0,0.13,0.3,"x",holderMat,28);
     addTorus(g,id,-0.08,0,0,0.115,0.025,"x",webglMaterial(0xd7e3ee,0.2,0.9));
     const name=slot.tool?slot.tool.name:"";
+    const shpU=toolShapeOf(slot.tool);
     const toolGroup=new THREE.Group();toolGroup.position.set(0,0,0);
     toolGroup.userData.isUnderTool=true;g.add(toolGroup);g.userData.toolGroup=toolGroup;
     /* 刀尖朝夹头(-X)：端面刀在棒料端面右侧钻入端面 */
-    if(/镗/.test(name)){
+    if(shpU==="bore"||/镗/.test(name)){
       addCyl(toolGroup,id,-0.38,0,0,0.052,0.62,"x",webglMaterial(0xd7e3ee,0.2,0.92),24);
       addBox(toolGroup,id,-0.72,0.055,0,0.13,0.13,0.13,webglMaterial(0xe8eef4,0.18,0.92));
       addBox(toolGroup,id,-0.79,0.11,0,0.08,0.035,0.08,webglMaterial(0xf5c04e,0.28,0.65));
-    }else if(/点钻/.test(name)){
+    }else if(shpU==="centerdrill"||shpU==="chamfer"||/点钻/.test(name)){
       addCyl(toolGroup,id,-0.36,0,0,0.075,0.55,"x",webglMaterial(0xcbd9e6,0.22,0.9),24);
       addCone(toolGroup,id,-0.72,0,0,0.075,0.18,"x-",webglMaterial(0xe8eef4,0.18,0.92),24);
     }else if(slot.tool){
@@ -3109,10 +3350,10 @@ function buildBackTools(root){
     }else if(!slot.tool){
       addCyl(g,id,0.02,0,0,0.09,0.14,"x",webglMaterial(0x0c0e10,0.42,0.6),24);
       addTorus(g,id,0.09,0,0,0.09,0.018,"x",webglMaterial(0xc7d3df,0.22,0.9));
-    }else if(/镗/.test(name)){
+    }else if(toolShapeOf(slot.tool)==="bore"||/镗/.test(name)){
       addCyl(g,id,0.32,0,0,0.05,0.68,"x",webglMaterial(0xd7e3ee,0.2,0.92),24);
       addBox(g,id,0.7,0.055,0,0.13,0.12,0.12,webglMaterial(0xe8eef4,0.18,0.92));
-    }else if(/钻|铣/.test(name)){
+    }else if(["drill","centerdrill","reamer","tap","endmill","ballmill","chamfer"].includes(toolShapeOf(slot.tool))||/钻|铣/.test(name)){
       addDrill(g,id,0.36,0,0,"x",0.66,0.06,false,1);
     }else{
       addBox(g,id,0.3,0,0,0.62,0.15,0.18,webglMaterial(0xb9c9d6,0.24,0.88));
@@ -3485,7 +3726,7 @@ function buildSubProfile(rs,step,phase,visible){
 function webglModelKey(){
   return [machineModelId,currentGuideMode(),prod,barStockText(),JSON.stringify(toolConfig.machine.groups),
     productTools(prod).map(function(t){
-      return [t.id,t.code,t.station,t.name,t.channel,t.group,t.order,t.enabled].join(":");
+      return [t.id,t.code,t.station,t.name,t.channel,t.group,t.order,t.enabled,t.shape||"",t.typeId||""].join(":");
     }).join(";")].join("|");
 }
 function buildWebglModel(){
