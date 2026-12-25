@@ -1,10 +1,10 @@
 {
-  "version": "1.8.8",
-  "versionCode": 45,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e7b9dd6c6c7ef0fc4f58315936f55b2cf9eb0a2e/CNC-Workbench.apk",
-  "apkSha256": "d97b91fef9c27f492de748c180baf1179d08db065989cb852fb4cf55b777e73c",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e7b9dd6c6c7ef0fc4f58315936f55b2cf9eb0a2e/index.html",
-  "htmlSha256": "ac0d1c478b3d49150012a6f15a62e79de6e9cc5c20fb1d9bc260653eb41e33c6",
-  "notes": "本地刀具识别模型内置(DINOv2+SigLIP融合,无key离线),设置删key区改本地模型状态,刀单条带识别,OTA下载源顺序优化",
+  "version": "1.8.9",
+  "versionCode": 46,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a82c725e82fbb670059f0112e91e4bb770e9f128/CNC-Workbench.apk",
+  "apkSha256": "39d97ffac229acf6c3f106895416dd938e62ee0f7d51af45c0e605c4af9afceb",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a82c725e82fbb670059f0112e91e4bb770e9f128/index.html",
+  "htmlSha256": "952c580343dcbb1a5e126bdbe91b6d69e6217389db1a4398fb6faf7054448a0f",
+  "notes": "修复检测更新空白无提示：醒目状态框+等待计时+失败原因重试",
   "mandatory": false
 }
