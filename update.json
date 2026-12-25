@@ -1,10 +1,10 @@
 {
-  "version": "1.8.4",
-  "versionCode": 41,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@ec9efec24fe359aec609ea4cc366c5d4951c34cf/CNC-Workbench.apk",
-  "apkSha256": "6c92ae8bf944acec0a92032da731b2fb2253f62e789c455af75c997062d8968e",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@ec9efec24fe359aec609ea4cc366c5d4951c34cf/index.html",
-  "htmlSha256": "3504cf4207210d6be7e81e010944459ec096f06758fcfecd1ff8bbcd271d26db",
-  "notes": "模拟三按钮移到总时长读数左侧，不遮挡刀路模拟",
+  "version": "1.8.5",
+  "versionCode": 42,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@80d671d78e367f303cb23fbd41f26dd4e974eaef/CNC-Workbench.apk",
+  "apkSha256": "605b2e52ac04a808a6e10b64983915bb36f2238e81ac66f1918f29199be4d12b",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@80d671d78e367f303cb23fbd41f26dd4e974eaef/index.html",
+  "htmlSha256": "25ef67f7c8217f5a87960ab518af6f3e4ad9787c6b68c35d886c593c17daa983",
+  "notes": "拍照识别/识别刀单/导入程序/查询Native/刀具三级程序机型存刀/棒材材质夹头/物理参数官网校准/真模拟红灯拦截/r(z)材料去除/联网资源包",
   "mandatory": false
 }
