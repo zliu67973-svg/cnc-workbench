@@ -1,10 +1,10 @@
 {
-  "version": "1.8.1",
-  "versionCode": 38,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02e1deeb0a3fac377bd0cefdbebef668f311d810/CNC-Workbench.apk",
-  "apkSha256": "c5577262cde6496997cf35cec364a927051675e3d77122ec7e0c355926153320",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@02e1deeb0a3fac377bd0cefdbebef668f311d810/index.html",
-  "htmlSha256": "9fd6c5e6dd14b7c018f5df9027aa2040309bc6732a676eed37838e22520355dd",
-  "notes": "主界面精简：去掉文字解释，只留模拟/刀具/程序/查询/机型参数/更多功能按钮，Native风格保留",
+  "version": "1.8.2",
+  "versionCode": 39,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@64f57cc72378b903a277c6773dca265469762c12/CNC-Workbench.apk",
+  "apkSha256": "1ea46e74db6e1774c89c53ca73f5f4db902f8d13419a9cfabb914e1ead59a2ad",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@64f57cc72378b903a277c6773dca265469762c12/index.html",
+  "htmlSha256": "946abb5927b5fc5c1e90f9f90434f6304daada8f63c1c69c99faba8a01082983",
+  "notes": "模拟界面刀路跟随按钮醒目标签：刀路跟随·手动/主轴/背轴",
   "mandatory": false
 }
