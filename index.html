@@ -167,7 +167,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .current-line b{color:#ffd166}
 .lint-list{display:grid;gap:7px;margin-top:10px}.lint-item{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.5;color:#43576c}
 .lint-item.red{border-color:#f0b4b1;background:#fff5f5}.lint-item.yellow{border-color:#f2d58a;background:#fffaf0}.lint-item.green{border-color:#a9dcc9;background:#f2fbf7}
-.lint-item b{margin-right:6px}.cycle-box{margin-top:10px;font-size:12px;color:#43576c;background:#eef4fa;border:1px solid var(--line);border-radius:12px;padding:10px 11px;line-height:1.65}
+.lint-item b{margin-right:6px}
+.red-gate{margin:10px 0 0;border:2px solid #d9534f;background:#fff1f0;border-radius:14px;padding:12px 13px;color:#7a1f1b}
+.red-gate b{display:block;font-size:15px;margin-bottom:5px}
+.red-gate p{margin:0 0 9px;font-size:12.5px;line-height:1.6;white-space:pre-line;word-break:break-word}
+.red-gate .row{display:flex;gap:8px;flex-wrap:wrap}
+.red-gate button{flex:1 1 140px;min-height:44px;border-radius:11px;font-size:13px}
+.ai-warn{border:2px solid #d9534f;background:#fff1f0;color:#7a1f1b;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.6;margin:8px 0}.cycle-box{margin-top:10px;font-size:12px;color:#43576c;background:#eef4fa;border:1px solid var(--line);border-radius:12px;padding:10px 11px;line-height:1.65}
 .tool-group-title{margin:15px 0 2px;font-size:13px;font-weight:900;color:var(--blue2);letter-spacing:.02em}
 .tool.empty{opacity:.78}.tool.empty .badge{background:linear-gradient(145deg,#aebfcf,#8298ad);box-shadow:none}
 .query-shell{padding:0;overflow:hidden}.query-head{display:flex;align-items:center;gap:10px;padding:14px 15px 11px}
@@ -336,6 +342,18 @@ body.sim-expanded{overflow:hidden}
 
 .model-card{border-color:#cfe0f2;background:linear-gradient(180deg,#fff,#f7fbff)}
 .model-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.model-grid label{margin-top:0}
+.bar-size-box{margin-top:14px;padding:14px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(17,17,19,.07);backdrop-filter:blur(24px) saturate(1.4)}
+.bar-size-box h3{margin:0 0 4px;font-size:17px}.bar-size-box .muted{margin:0 0 10px}
+.bar-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.bar-chip{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid rgba(180,121,31,.35);background:rgba(255,255,255,.78);color:#1d1d1f;font-weight:650;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(17,17,19,.06)}
+.bar-chip.on{background:#F2C97A;border-color:#B4791F;color:#1d1d1f}
+.bar-chip.over{opacity:.55;border-style:dashed}
+.bar-size-label{font-size:13px;font-weight:700;color:#5a6478;margin-top:8px}
+.chuck-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.chuck-card{padding:12px;border-radius:18px;background:rgba(255,255,255,.66);border:1px solid rgba(180,121,31,.22);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(17,17,19,.05)}
+.chuck-card h4{margin:0 0 8px;font-size:15px}
+.chuck-card .model-grid{grid-template-columns:1fr 1fr}.chuck-card .model-grid label{font-size:12px}.chuck-card input,.chuck-card select{margin:4px 0 8px;padding:10px;min-height:44px}
+.chuck-summary{margin:9px 0 0;font-size:13px;color:#5a6478}
 .model-summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.model-summary span{padding:5px 9px;border-radius:999px;background:#eef5fc;color:#31506f;font-size:12px;font-weight:750}
 .spec-table td:first-child{width:34%;color:#64748b;font-weight:750}.spec-table td:last-child{font-weight:700;color:#1e293b}
 .compare-wrap{overflow-x:auto}.compare-table{min-width:680px}.compare-table th{background:#eef5fc;color:#31506f}
@@ -372,6 +390,11 @@ nav button.on:before{display:none}
 .seg button,.subnav button{min-height:44px;font-size:14px;padding:10px 8px}
 .subnav button{font-size:14.5px}
 #prodSeg{background:transparent;border:0;padding:0;gap:8px}
+.tool-top-selectors{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin:0 0 12px}
+.tool-top-selectors label{display:block;margin:0 0 4px}
+.tool-top-selectors select{margin:0;min-height:48px}
+.tool-top-selectors .new-prog-btn{min-height:48px;padding:0 14px;border-radius:13px;white-space:nowrap}
+#newToolProgRow[hidden]{display:none!important}
 #prodSeg button{border:1px solid var(--line);background:#fff;border-radius:12px;font-size:13.5px;color:#64748b}
 #prodSeg button.on{border-color:#93c5fd;color:var(--blue2);background:var(--sky);box-shadow:none}
 button.act,button.ghost{min-height:48px;font-size:15px}
@@ -482,6 +505,23 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .tool-lib-cats button.on{background:rgba(242,201,122,.55);border-color:rgba(180,121,31,.5);color:#7a4d0d}
 .tool-thumb{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .photo-preview{max-width:100%;max-height:190px;border-radius:16px;border:1px solid var(--line);display:block;margin:9px auto}
+.tool-search-row{display:flex;gap:9px;align-items:stretch;margin-top:10px}
+.tool-search-row input{flex:1;min-width:0;margin:0}
+.tool-camera-btn{flex:none;width:54px;min-height:48px;border-radius:16px;border:1px solid rgba(180,121,31,.55);
+  background:rgba(242,201,122,.42);font-size:23px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(17,17,19,.07)}
+.tool-camera-btn:active{transform:scale(.96)}
+.tool-photo-menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;padding:11px;border-radius:18px;
+  border:1px solid rgba(180,121,31,.35);background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.35)}
+.tool-photo-menu[hidden]{display:none}
+.tool-photo-menu .privacy{grid-column:1/-1;margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.tool-recognition{margin-top:11px;padding:12px;border-radius:18px;border:1px solid rgba(180,121,31,.42);
+  background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(246,246,244,.78));box-shadow:inset 0 1px 0 #fff,0 8px 24px rgba(17,17,19,.06)}
+.tool-recognition[hidden]{display:none}
+.tool-recognition h3{margin:0 0 5px;font-size:16px}
+.tool-recognition .confidence{font-size:28px;font-weight:850;letter-spacing:-.03em;color:#8a5a12}
+.tool-recognition .confidence small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
+.tool-lib-item.recognized{outline:2px solid rgba(180,121,31,.78);background:rgba(242,201,122,.30)}
+.gemini-key-row{display:flex;gap:9px}.gemini-key-row input{flex:1;min-width:0}.gemini-key-row button{flex:none;min-width:84px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -514,22 +554,29 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
   <div class="card home-products">
     <h2>产品</h2>
     <div class="product-row">
-      <button class="product" onclick="setProd('030',document.querySelector('#prodSeg button'));go('tools')"><b>030-020</b><span>SUS304 · φ26</span></button>
-      <button class="product" onclick="setProd('1Q',document.querySelectorAll('#prodSeg button')[1]);go('tools')"><b>1Q401-C0380N</b><span>304 · φ20 · 无导套</span></button>
+      <button class="product" id="homeCurrentProduct" onclick="go('tools')" aria-label="当前产品，点击到刀具页切换程序和机型"><b id="homeProdName">—</b><span id="homeProdMeta">—</span></button>
     </div>
   </div>
 </section>
 
 <section class="page" id="p-tools">
-  <div class="page-head"><div><h2>刀具</h2><p>按产品切换；主轴、背轴与机床刀位配置分开管理。</p></div></div>
-  <div class="seg" id="prodSeg">
-    <button class="on" onclick="setProd('030',this)">030-020</button>
-    <button onclick="setProd('1Q',this)">1Q401-C0380N</button>
+  <div class="page-head"><div><h2>刀具</h2><p>先选程序和机型，刀具按程序＋机型分别保存。</p></div></div>
+  <div class="tool-top-selectors">
+    <div><label for="toolProgSel">程序</label><select id="toolProgSel" onchange="setProd(this.value)" aria-label="选择程序"></select></div>
+    <button class="ghost new-prog-btn" type="button" onclick="newToolProgram()">＋新建</button>
+    <div><label for="toolModelSel">机型</label><select id="toolModelSel" class="machine-model-select" onchange="setMachineModel(this.value)" aria-label="选择机型"></select></div>
   </div>
-  <div class="subnav" id="toolsSubnav" aria-label="刀具二级界面">
-    <button class="on" data-secondary="main" onclick="setSecondary('tools','main',this)">主轴刀具</button>
-    <button data-secondary="sub" onclick="setSecondary('tools','sub',this)">背轴刀具</button>
+  <div id="newToolProgRow" hidden style="display:grid;grid-template-columns:1fr auto auto;gap:8px;margin:0 0 12px">
+    <input id="newToolProgName" placeholder="新程序名称，如 O1234 / 030改版" style="margin:0">
+    <button class="act" type="button" onclick="confirmNewToolProgram()">确认新建</button>
+    <button class="ghost" type="button" onclick="document.getElementById('newToolProgRow').hidden=true">取消</button>
+  </div>
+  <div class="tool-steps" aria-label="刀具层级"><span class="on">① 主轴 / 背轴</span><i>›</i><span>② 选刀位</span><i>›</i><span>③ 选刀具</span></div>
+  <div class="subnav tool-side-nav" id="toolsSubnav" aria-label="主轴背轴">
+    <button class="on" data-secondary="main" onclick="setSecondary('tools','main',this)">主轴</button>
+    <button data-secondary="sub" onclick="setSecondary('tools','sub',this)">背轴</button>
     <button data-secondary="config" onclick="setSecondary('tools','config',this)">机床配置</button>
+    <button class="batch-camera-tab" type="button" onclick="openBatchToolPhoto()" aria-label="识别刀单" title="拍全部刀，一次识别刀单">📷 识别刀单</button>
   </div>
   <div class="card secondary-panel" id="toolsPanelConfig" hidden>
     <div class="editor-head"><h2>机床刀位配置</h2><span class="pill">按每台机修改</span></div>
@@ -554,25 +601,69 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="toolConfigMsg"></p>
   </div>
   <div class="card" id="toolPickerCard" hidden>
-    <div class="editor-head"><h2 id="toolPickerTitle">选择刀具</h2><span class="pill" id="toolPickerState">MAIN</span></div>
+    <div class="editor-head"><h2 id="toolPickerTitle">选择刀具</h2><span class="pill" id="toolPickerState">MAIN</span><button class="ghost" type="button" style="flex:none;width:44px;height:44px;border-radius:999px;font-size:18px" onclick="closeToolPicker()" aria-label="关闭选刀">✕</button></div>
     <p class="muted" id="toolPickerCurrent" style="margin:0"></p>
-    <input id="toolLibSearch" placeholder="搜索刀具：切断 / 钻头 / 镗刀 / 铣刀…" oninput="renderToolLibrary()" style="margin-top:10px">
+    <div class="tool-search-row">
+      <input id="toolLibSearch" placeholder="搜索刀具：切断 / 钻头 / 镗刀 / 铣刀…" oninput="renderToolLibrary()">
+      <button class="tool-camera-btn" type="button" onclick="openToolPhotoMenu('picker')" aria-label="拍照识别刀具" title="拍照识别刀具">📷</button>
+    </div>
+    <div class="tool-photo-menu" id="toolPhotoMenu" hidden>
+      <button class="act" type="button" onclick="chooseToolPhotoSource('camera')">后置摄像头拍照</button>
+      <button class="ghost" type="button" onclick="chooseToolPhotoSource('gallery')">本地图片导入</button>
+      <p class="privacy">隐私：照片只保存在本机；只有你点「开始识别」时，压缩后的照片才会发送给 Gemini。不会自动上传。</p>
+    </div>
     <div class="tool-lib-cats" id="toolLibCats"></div>
     <div class="tool-lib-grid" id="toolLibGrid"></div>
     <div id="toolPhotoBox" style="margin-top:13px">
       <div class="row">
-        <button class="ghost" onclick="document.getElementById('toolPhotoFile').click()">📷 拍照 / 选图添加</button>
+        <button class="ghost" onclick="openToolPhotoMenu('picker')">📷 拍照识别</button>
         <button class="ghost" onclick="openToolEditorFromPicker()">手动编辑</button>
       </div>
       <input id="toolPhotoFile" type="file" accept="image/*" capture="environment" hidden onchange="onToolPhoto(event)">
+      <input id="toolGalleryFile" type="file" accept="image/*" hidden onchange="onToolPhoto(event)">
       <img id="toolPhotoPreview" class="photo-preview" hidden alt="刀具照片预览">
-      <p class="muted" id="toolPhotoMsg">拍下刀具照片后，在上方点选它的类型即可装到该刀位，照片缩略图会存本机绑定刀位。离线版不做自动识别，请点选类型确认；也可以把照片发到聊天里让 Muse 识别后告诉你选哪种。</p>
+      <div class="tool-recognition" id="toolRecognitionBox" hidden>
+        <h3 id="toolRecognitionTitle">Gemini 识别</h3>
+        <p class="ai-warn" role="alert">⚠ AI 识别可能出错，必须人工核对刀位与类型后再装刀；错误刀具会误导模拟。</p>
+        <div class="confidence" id="toolRecognitionConfidence"></div>
+        <p class="muted" id="toolRecognitionReason" style="margin:4px 0 10px"></p><div id="toolRecognitionCandidates" class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+        <div class="row">
+          <button class="act" id="toolRecognitionApply" onclick="applyRecognizedTool()" disabled>确认装刀</button>
+          <button class="ghost" id="toolRecognitionRetry" onclick="recognizePendingToolPhoto()" disabled>开始识别</button>
+        </div>
+        <button class="ghost" style="width:100%;margin-top:9px" onclick="dismissToolRecognition()">手动选择类型</button>
+      </div>
+      <p class="muted" id="toolPhotoMsg">点搜索框旁 📷，可用后置摄像头拍照或导入本地图片，再点「开始识别」由开源模型在本机识别（不用填 key，照片不上传；首次需下载约66MB模型，之后离线可用）。</p>
     </div>
     <div class="row" style="margin-top:9px">
       <button class="ghost" id="toolPickerClear" style="color:var(--red);border-color:#f0b4b1" onclick="clearToolStation()">清空该刀位</button>
       <button class="ghost" onclick="closeToolPicker()">取消</button>
     </div>
     <p class="muted" id="toolPickerMsg"></p>
+  </div>
+  <div class="card" id="batchToolCard" hidden>
+    <div class="editor-head"><h2>📷 识别刀单</h2><span class="pill" id="batchToolState">刀单</span><button class="ghost" type="button" style="flex:none;width:44px;height:44px;border-radius:999px;font-size:18px" onclick="closeBatchToolPhoto()" aria-label="关闭识别刀单">✕</button></div>
+    <p class="muted" id="batchToolCtx" style="margin:0"></p>
+    <p class="muted">拍一张全部刀 / 刀单全景，Gemini 逐把识别类型和位置顺序，映射到当前程序＋机型的刀位。识别结果先列表预览，逐项确认或改选后，再一键全部装刀，不会静默乱装。</p>
+    <p class="ai-warn" role="alert">⚠ AI 识别可能出错，必须逐项人工核对刀位与类型后再装刀；错误刀具会误导模拟，装错刀的模拟结果不可信。</p>
+    <div class="row">
+      <button class="act" type="button" onclick="chooseBatchPhotoSource('camera')">后置摄像头拍照</button>
+      <button class="ghost" type="button" onclick="chooseBatchPhotoSource('gallery')">本地图片导入</button>
+    </div>
+    <input id="batchPhotoFile" type="file" accept="image/*" capture="environment" hidden onchange="onToolPhoto(event)">
+    <input id="batchGalleryFile" type="file" accept="image/*" hidden onchange="onToolPhoto(event)">
+    <img id="batchPhotoPreview" class="photo-preview" hidden alt="刀单照片预览" style="max-height:260px">
+    <div class="row" style="margin-top:9px">
+      <button class="act" id="batchRecognizeBtn" type="button" onclick="recognizeBatchToolPhoto()" disabled>开始识别刀单</button>
+      <button class="ghost" type="button" onclick="closeBatchToolPhoto()">取消</button>
+    </div>
+    <p class="privacy muted" style="font-size:12.5px;line-height:1.55">隐私：照片只保存在本机；只有你点「开始识别刀单」时，压缩后的照片才会发送给 Gemini。置信度低的刀默认不勾选，请核对后再装。</p>
+    <div id="batchToolResults"></div>
+    <div class="row" id="batchApplyRow" hidden style="margin-top:11px">
+      <button class="act" type="button" onclick="applyBatchTools()">一键全部装刀（已勾选）</button>
+      <button class="ghost" type="button" onclick="closeBatchToolPhoto()">先不装</button>
+    </div>
+    <p class="muted" id="batchToolMsg"></p>
   </div>
   <div class="card" id="toolEditorCard" hidden>
     <div class="editor-head"><h2 id="toolEditorTitle">编辑刀具</h2><span class="pill" id="toolEditorState">MAIN</span></div>
@@ -607,7 +698,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <label>规格 / 备注</label>
     <textarea id="teSpec" spellcheck="false" style="min-height:92px"></textarea>
     <div class="row">
-      <button class="ghost" onclick="document.getElementById('toolPhotoFile').click()">📷 拍刀具图绑定</button>
+      <button class="ghost" onclick="openToolPhotoMenu('editor')">📷 拍照识别</button>
       <button class="ghost" onclick="openToolPicker(editingToolChannel,editingToolGroup,editingToolStation,editingToolId)">从刀具库选</button>
     </div>
     <img id="toolEditorPhoto" class="photo-preview" hidden alt="刀具照片">
@@ -628,14 +719,14 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="toolsSubDesc" style="margin:0 0 4px">背轴固定刀位 31–35，背轴夹料移动对刀。</p>
     <div id="toolsSub"></div>
   </div>
-  <p class="muted">点刀位「选刀」从常用刀具库点选装刀（不用手动输入），也可拍照添加；参数自动填好可再改，保存在本机。</p>
+  <p class="muted">点刀位「选刀」从常用刀具库点选装刀，也可点 📷 拍照由 Gemini 识别类型；参数自动填好可再改，保存在本机。</p>
 </section>
 
 <section class="page" id="p-prog">
-  <div class="page-head"><div><h2>程序</h2><p>程序档案与模拟编辑分开，核心编辑仍在模拟页。</p></div></div>
+  <div class="page-head"><div><h2>程序</h2><p>导入本地程序，选主轴/背轴通道，导入后可编辑并模拟。</p></div></div>
   <div class="subnav" id="progSubnav" aria-label="程序二级界面">
     <button class="on" data-secondary="archive" onclick="setSecondary('prog','archive',this)">程序档案</button>
-    <button data-secondary="edit" onclick="setSecondary('prog','edit',this)">编辑模拟</button>
+    <button onclick="importProgramFromProgPage()">导入程序</button>
   </div>
   <div class="card secondary-panel" id="progPanelArchive">
     <h2>程序档案</h2>
@@ -651,10 +742,10 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="progMsg"></p>
   </div>
   <div class="card secondary-panel" id="progPanelEdit" hidden>
-    <div class="panel-head"><div><h2>编辑模拟</h2><p>在模拟页编辑主轴 / 背轴程序，逐行执行并查看实时数据、部件、点动与撞刀检查。</p></div><span class="pill">MAIN / SUB</span></div>
+    <div class="panel-head"><div><h2>导入程序</h2><p>导入本地 .nc/.txt 程序，选主轴/背轴通道，导入后在模拟页编辑并模拟。</p></div><span class="pill">MAIN / SUB</span></div>
     <div class="row">
-      <button class="act" onclick="goSimPanel('program')">打开程序编辑器</button>
-      <button class="ghost" onclick="sendArchiveToSim()">载入当前档案</button>
+      <button class="act" onclick="importProgramFromProgPage()">导入程序</button>
+      <button class="ghost" onclick="goSimPanel('program')">打开程序编辑器</button>
     </div>
     <p class="muted">编辑内容自动保存在本机；模拟不能保证实机不撞刀，上机前单段确认。</p>
   </div>
@@ -703,6 +794,14 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <button class="icon-btn" onclick="stepSim(1)" aria-label="下一步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
       <button class="icon-btn" onclick="stopSim()" aria-label="停止"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
       <button class="icon-btn" onclick="replaySim()" aria-label="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6"/><path d="M5.5 11a8 8 0 1 1-1 5"/></svg></button>
+    </div>
+    <div class="red-gate" id="redGate" role="alert" hidden>
+      <b>⛔ 红灯拦截：程序有明显风险，已阻止播放</b>
+      <p id="redGateText"></p>
+      <div class="row">
+        <button class="ghost" type="button" onclick="redGateEdit()">去改程序</button>
+        <button class="act" type="button" onclick="redGateOverride()">我已逐项核对，仍要模拟</button>
+      </div>
     </div>
     <div class="seg speed-seg" id="speedSeg">
       <button data-speed="0.25" onclick="setSpeed(0.25,this)">0.25 倍</button>
@@ -828,9 +927,10 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <div><label>棒材直径 φ mm</label><input id="barDiaInput" type="number" min="1" max="60" step="0.5" onchange="setBarStock('dia',this.value)"></div>
       <div><label>棒材长度 mm</label><input id="barLenInput" type="number" min="100" max="6000" step="100" onchange="setBarStock('len',this.value)"></div>
       <div><label>棒材材质</label><select id="barMatSelect" onchange="setBarStock('material',this.value)">
-        <option value="SUS304">SUS304 不锈钢</option><option value="SUS316L">SUS316L 不锈钢</option>
-        <option value="S45C">S45C 碳钢</option><option value="AL6061">AL6061 铝合金</option>
-        <option value="C3604">C3604 黄铜</option></select></div>
+        <optgroup label="不锈钢"><option value="SUS304">SUS304 不锈钢</option><option value="SUS316L">SUS316L 不锈钢</option></optgroup>
+        <optgroup label="铜"><option value="C1100">C1100 紫铜</option><option value="C3604">C3604 黄铜</option><option value="C5191">C5191 磷青铜</option></optgroup>
+        <optgroup label="铝"><option value="AL6061">AL6061 铝合金</option><option value="AL7075">AL7075 铝合金</option><option value="A1050">A1050 纯铝</option></optgroup>
+        <optgroup label="铁 / 钢"><option value="S45C">S45C 碳钢</option><option value="PURE_IRON">纯铁</option><option value="FC250">FC250 铸铁</option><option value="SKD11">SKD11 模具钢</option></optgroup></select></div>
     </div>
     <p class="muted" id="barStockMsg" role="alert"></p>
     <div class="seg" id="editorChannelSeg" style="margin-top:11px">
@@ -870,6 +970,30 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <div class="model-grid">
       <div><label>当前机型</label><select class="machine-model-select" onchange="setMachineModel(this.value)"></select></div>
       <div><label>导套模式</label><select class="guide-mode-select" onchange="setGuideMode(this.value)"></select></div>
+    </div>
+    <div class="bar-size-box" id="modelBarSizeBox">
+      <h3>棒材尺寸</h3>
+      <p class="muted">点选常用规格或自定义输入；按当前机型＋程序保存，与程序页同步，模拟棒料立即变化。</p>
+      <div class="bar-size-label">直径 φ mm</div>
+      <div class="bar-chip-row" id="modelBarDiaChips"></div>
+      <div class="bar-size-label">长度 mm</div>
+      <div class="bar-chip-row" id="modelBarLenChips"></div>
+      <div class="model-grid">
+        <div><label>自定义直径 φ mm</label><input id="modelBarDiaInput" type="number" min="1" max="60" step="0.5" onchange="setBarStock('dia',this.value)"></div>
+        <div><label>自定义长度 mm</label><input id="modelBarLenInput" type="number" min="100" max="6000" step="100" onchange="setBarStock('len',this.value)"></div>
+        <div><label>棒材材质</label><select id="modelBarMatSelect" onchange="setBarStock('material',this.value)">
+          <optgroup label="不锈钢"><option value="SUS304">SUS304 不锈钢</option><option value="SUS316L">SUS316L 不锈钢</option></optgroup>
+          <optgroup label="铜"><option value="C1100">C1100 紫铜</option><option value="C3604">C3604 黄铜</option><option value="C5191">C5191 磷青铜</option></optgroup>
+          <optgroup label="铝"><option value="AL6061">AL6061 铝合金</option><option value="AL7075">AL7075 铝合金</option><option value="A1050">A1050 纯铝</option></optgroup>
+          <optgroup label="铁 / 钢"><option value="S45C">S45C 碳钢</option><option value="PURE_IRON">纯铁</option><option value="FC250">FC250 铸铁</option><option value="SKD11">SKD11 模具钢</option></optgroup></select></div>
+      </div>
+      <p class="muted" id="modelBarStockMsg" role="alert"></p>
+    </div>
+    <div class="bar-size-box" id="modelChuckBox">
+      <h3>主轴 / 背轴夹头</h3>
+      <p class="muted">主轴夹头与背轴夹头分别选择类型、编辑尺寸；按当前机型保存，模拟夹头形状与尺寸立即变化，中心线对齐。</p>
+      <div class="chuck-grid" id="chuckConfigBody"></div>
+      <p class="muted" id="chuckConfigMsg" role="alert"></p>
     </div>
     <div id="modelInfoBody"></div>
     <h3 style="margin-top:16px">机型对比</h3>
@@ -942,6 +1066,28 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
+  <div class="card">
+    <h2>刀具拍照识别（Gemini）</h2>
+    <p class="muted">填入你自己的 Gemini API key 后，刀具页 📷 才能真识别。Key 用 Android Keystore 加密后只存在这台手机，不会写进 APK、仓库或聊天；界面保存后不再显示原文。</p>
+    <label>Gemini API key</label>
+    <div class="gemini-key-row">
+      <input id="geminiApiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="粘贴 key 后点保存">
+      <button class="act" type="button" onclick="saveGeminiApiKey()">保存</button>
+    </div>
+    <button class="ghost" type="button" style="width:100%;margin-top:9px" onclick="clearGeminiApiKey()">删除本机 key</button>
+    <p class="muted" id="geminiKeyStatus">正在检查本机 key…</p>
+    <p class="muted">隐私：照片默认只在本机预览和绑定刀位；只有你点「开始识别」时，压缩图才会经 HTTPS 发送给 Google Gemini（gemini-3.5-flash-lite）。无 key 或网络失败时可手动选刀，不会假装识别。</p>
+  </div>
+  <div class="card">
+    <h2>联网资源包（提升模拟逼真度）</h2>
+    <p class="muted">机主已批准联网加载：材质纹理 PBR、HDR 环境光、切屑效果、机型参数/刀具库/代码报警库 JSON 从自有 GitHub 仓库多源下载，SHA-256 校验后本地缓存，之后离线可用；无网/校验失败自动降级内置资源，不白屏。下载只在你点按钮时发生。</p>
+    <p class="muted" id="resPackStatus" style="white-space:pre-line;word-break:break-word">资源包：内置（未下载）</p>
+    <div class="row">
+      <button class="act" id="resPackBtn" type="button" onclick="updateResourcePack()">下载/更新资源包</button>
+      <button class="ghost" type="button" onclick="clearResourcePack()">清除缓存（回内置）</button>
+    </div>
+    <p class="muted">高精度模型包、识别模型大文件、物理驱动包：接口已预留（清单 categories 标注 reserved），需真机验证后随后续版本开放，不假装已完成。</p>
+  </div>
   <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
 </section>
 </main>
@@ -959,6 +1105,7 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
+prod=store.get("toolProdId",prod)||prod;
 const $=id=>document.getElementById(id);
 const ICONS={
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>',
@@ -993,6 +1140,7 @@ function go(id){
   });
   requestAnimationFrame(()=>moveNavPill(primary));
   window.scrollTo({top:0,behavior:"smooth"});
+  if(id==="tools"){const tp=document.getElementById("toolPickerCard");if(tp)tp.hidden=true;try{pickerCtx=null;}catch(e){}}
   if(id==="sim"){resizeSim();startSimLoop();}else{stopSimLoop();}
 }
 const SECONDARY_PANELS={
@@ -1029,6 +1177,7 @@ const MACHINE_MODELS={
     guideOptions:["none","rotating","electric"],defaultGuide:"none",centerRest:false,catcher:true,scale:[0.9,0.95,0.95],
     spindle:"主轴2900/9790 · 背轴3870/11800 rpm（官网表述）",motor:"主轴2.2/3.7 · 背轴1.5/2.2 kW",dimensions:"2363×1402×1918 mm",weight:"2800 kg",power:"200VAC · 额定11kW · 气压≥0.4MPa",
     rapid:"30 m/min（Z1/Z2/X2/Y1）· 24 m/min（X1/Y2）",travel:"主轴行程有导套240 / 无导套360；B轴90°面对主轴（下挂旁）；各轴行程官网未公布",
+    phys:{calib:"官网参数表",barMax:20,clampMain:20,clampSub:20,throughMain:27,throughSub:27,feedOnce:240,mainRpm:9790,subRpm:11800,mainRpmText:"2900/9790",subRpmText:"3870/11800",liveRpm:5000,liveKw:1,mainKw:"2.2/3.7",subKw:"1.5/2.2",feedKw:1,ratedKw:11,drillDepth:50,travelGuide:240,travelNoGuide:360,toolsMax:30,rapidMmMin:{z1:30000,x1:24000,y1:30000,z2:30000,x2:30000,y2:24000}},
     source:"https://sowincnc.com/126f-206fshuangzhuzhoushukongzouxinji30/722.html",
     layoutSource:"https://www.sowincnc.com/static/upload/image/20220405/1649142558141873.png",
     notes:"机主实机照片确认（优先于官网图推测）：206带B轴摆动刀座（在下挂旁边，90度旋转、面对主轴）；背轴与207共用竖立布局，竖排高刀板31在顶、刀尖朝背轴夹头，背轴刀里面三个ER动力头上下正对。官网参数：6轴双主轴+实机B轴、φ20、动力头最高5000rpm。官网宣传图左下“标配35把可扩展40把”与参数表最大30把矛盾，疑复用325图，App按参数表30把。刀号为可配置仿真映射。"},
@@ -1038,24 +1187,27 @@ const MACHINE_MODELS={
     guideOptions:["none","rotating","electric"],defaultGuide:"none",centerRest:false,catcher:true,scale:[0.9,0.95,0.95],
     spindle:"主轴2900/9790 · 背轴3870/11800 rpm（官网表述）",motor:"主轴2.2/3.7 · 背轴1.5/2.2 kW",dimensions:"2377×1418×1939 mm",weight:"2800 kg",power:"200VAC · 额定11kW",
     rapid:"30 m/min（Z1/Z2/Y1/Y2/X3）· 24 m/min（X1/X2）",travel:"主轴行程有导套240 / 无导套360；各轴行程官网未公布；X3/Y2方向待厂家确认",
+    phys:{calib:"待校准：官网无207F页，暂按207N参数表",barMax:20,clampMain:20,clampSub:20,throughMain:27,throughSub:27,feedOnce:240,mainRpm:9790,subRpm:11800,mainRpmText:"2900/9790",subRpmText:"3870/11800",liveRpm:5000,liveKw:1,mainKw:"2.2/3.7",subKw:"1.5/2.2",feedKw:1,ratedKw:11,drillDepth:null,travelGuide:240,travelNoGuide:360,toolsMax:30,rapidMmMin:{z1:30000,x1:24000,y1:30000,z2:30000,x2:24000,y2:30000}},
     source:"https://www.sowincnc.com/nxilieshukongzouxinji/732.html",
     layoutSource:"https://www.sowincnc.com/static/upload/image/20220409/1649503425634462.png",
-    notes:"待校准：官网无SZ-207F独立产品页，参数暂按官网SZ-207N页（732.html），与实机不符以实机为准。用户实机确认：207主轴侧与325同一布局（横梁横跨棒料、内→外排刀→动力头、下挂在动力头旁最外侧），仅刀数/比例不同；区别在背轴侧为竖排黑色高刀板，刀具上下叠排、刀尖朝背轴夹头，31号在顶部（照片确认），其余顺序为可配置仿真映射。动力头最高5000rpm。最大安装30把与参数表列明33把不一致，未列明/超额刀位不编造。"},
+    notes:"【待校准】官网无SZ-207F独立产品页，参数暂按官网SZ-207N页暂代；参数表列明33把＞最大安装30把，官网数据矛盾，未列明/超额刀位不编造。官网无SZ-207F独立产品页，参数暂按官网SZ-207N页（732.html），与实机不符以实机为准。用户实机确认：207主轴侧与325同一布局（横梁横跨棒料、内→外排刀→动力头、下挂在动力头旁最外侧），仅刀数/比例不同；区别在背轴侧为竖排黑色高刀板，刀具上下叠排、刀尖朝背轴夹头，31号在顶部（照片确认），其余顺序为可配置仿真映射。动力头最高5000rpm。最大安装30把与参数表列明33把不一致，未列明/超额刀位不编造。"},
   sz325f1:{id:"sz325f1",name:"硕方 SZ-325F1",short:"SZ-325F1",official:true,layout:"s3s4",bar:32,length:"一次送料320；主轴行程有导套320 / 无导套80",axes:5,
     axisList:["z1","x1","y1","x2","z2"],toolsTotal:35,listedTools:24,toolBreakdown:"①车削6 □16 · ②侧铣6（5×ER16+1×ER20）· ③端面固定7 ER16 · ⑥背轴端面固定5 ER16（参数表列明24把；最大安装35把，官网未列明其余刀位）",
     groups:{gang:[1,6],live:[11,16],under:[21,27],back:[31,35]},endLive:0,sideLive:6,endFixed:7,backLive:0,backFixed:5,backCross:0,backOd:0,
     guideOptions:["none","rotating","electric"],defaultGuide:"none",centerRest:false,catcher:true,scale:[1,1,1],
     spindle:"主/背轴 6000 rpm（官网未分开）",motor:"主轴5.5/7.5 · 背轴3.7/5.5 kW",dimensions:"2850×1600×2060 mm",weight:"4500 kg",power:"200VAC · 额定18kW · 气压≥0.5MPa",
     rapid:"24 m/min（Z1/Z2/X1/X2/Y1/Y2，官网表述）",travel:"主轴行程有导套320 / 无导套80；各轴行程官网未公布",
+    phys:{calib:"官网参数表",barMax:32,clampMain:32,clampSub:32,throughMain:39,throughSub:39,feedOnce:320,mainRpm:6000,subRpm:6000,mainRpmText:"6000（官网主/背未分开）",subRpmText:"6000（官网主/背未分开）",liveRpm:4500,liveKw:1.5,mainKw:"5.5/7.5",subKw:"3.7/5.5",feedKw:1.5,ratedKw:18,drillDepth:60,travelGuide:320,travelNoGuide:80,toolsMax:35,rapidMmMin:{z1:24000,x1:24000,y1:24000,z2:24000,x2:24000,y2:24000}},
     source:"https://www.sowincnc.com/325f-385fshuangzhuzhoushukongzouxinji31/726.html",
     layoutSource:"https://www.sowincnc.com/static/upload/image/20220415/1649993483207086.png",
-    notes:"官网布局图：S1主轴与S2背轴同轴相对，S3龙门L型刀架跨在导套上方（①车削/②侧铣成梳齿排布，③端面固定在S3竖腿），S4背轴端面固定刀架在导套与背轴之间。动力头最高4500rpm。最大安装35把（结构图注标配35、可扩展40）与参数表列明24把不一致，未列明刀位不编造；5轴机型快移表却列Y2，官网表述矛盾，App不设Y2轴。"},
+    notes:"【官网矛盾标注】主/背转速官网未分开、统称6000rpm，App主背均按6000钳制；5轴机型快移表列Y2，App不设Y2轴。官网布局图：S1主轴与S2背轴同轴相对，S3龙门L型刀架跨在导套上方（①车削/②侧铣成梳齿排布，③端面固定在S3竖腿），S4背轴端面固定刀架在导套与背轴之间。动力头最高4500rpm。最大安装35把（结构图注标配35、可扩展40）与参数表列明24把不一致，未列明刀位不编造；5轴机型快移表却列Y2，官网表述矛盾，App不设Y2轴。"},
   sz326f:{id:"sz326f",name:"硕方 SZ-326F",short:"SZ-326F",official:true,layout:"s3s4y2",bar:32,length:"一次送料320；主轴行程有导套320 / 无导套80",axes:6,
     axisList:["z1","x1","y1","x2","z2","y2"],toolsTotal:35,listedTools:35,toolBreakdown:"①车削6 □16 · ②侧铣6（5×ER16+1×ER20）· ③端面固定7 ER16 · S4背轴：⑥端面固定4 + 端面动力4 + ⑤侧铣4 + ④车刀4 □12",
     groups:{gang:[1,6],live:[11,16],under:[21,27],back:[31,46]},endLive:0,sideLive:6,endFixed:7,backLive:4,backFixed:4,backCross:4,backOd:4,
     guideOptions:["none","rotating","electric"],defaultGuide:"none",centerRest:false,catcher:true,scale:[1,1,1],
     spindle:"主/背轴 6000 rpm（官网未分开）",motor:"主轴5.5/7.5 · 背轴3.7/5.5 kW",dimensions:"2850×1600×2060 mm",weight:"5000 kg",power:"200VAC · 额定20kW · 气压≥0.5MPa",
     rapid:"24 m/min（Z1/Z2/X1/X2/Y1/Y2）",travel:"主轴行程有导套320 / 无导套80；各轴行程官网未公布；Y2为S4刀架上下轴（官网图示）",
+    phys:{calib:"官网参数表",barMax:32,clampMain:32,clampSub:32,throughMain:39,throughSub:39,feedOnce:320,mainRpm:6000,subRpm:6000,mainRpmText:"6000（官网主/背未分开）",subRpmText:"6000（官网主/背未分开）",liveRpm:4500,liveKw:1.5,mainKw:"5.5/7.5",subKw:"3.7/5.5",feedKw:1.5,ratedKw:20,drillDepth:60,travelGuide:320,travelNoGuide:80,toolsMax:35,rapidMmMin:{z1:24000,x1:24000,y1:24000,z2:24000,x2:24000,y2:24000}},
     source:"https://www.sowincnc.com/326f-386fshuangzhuzhoushukongzouxinji32/728.html",
     layoutSource:"https://www.sowincnc.com/static/upload/image/20220408/1649404303136189.png",
     notes:"官网布局图：S3龙门L型刀架同325系列；S4为带Y2上下移动的背轴复合刀架（端面固定/端面动力/侧铣/车刀四组），位于导套与S2背轴之间。动力头最高4500rpm。官网标准配置未列中心架，App不添加。官网326F主图/结构图与325F1同图（文件哈希一致），内部结构以参数表为准。"}
@@ -1067,18 +1219,39 @@ if(!MACHINE_MODELS[machineModelId])machineModelId="sz325f1";
 store.set("machineModelId",machineModelId);
 let guideModeByModel=store.get("guideModeByModel",{});
 function currentMachineModel(){return MACHINE_MODELS[machineModelId]||MACHINE_MODELS.sz325f1;}
+function modelPhys(m){return (m||currentMachineModel()).phys||{};}
+function mainTravelMm(){const p=modelPhys();return currentGuideMode()==="none"?p.travelNoGuide:p.travelGuide;}
 function currentGuideMode(){
   const m=currentMachineModel(),saved=guideModeByModel[machineModelId];
   return m.guideOptions.includes(saved)?saved:m.defaultGuide;
 }
 function guideLabel(){return GUIDE_MODES[currentGuideMode()]||currentGuideMode();}
-let barStock=store.get("barStock",{dia:26,len:3000,material:"SUS304"});
-if(!barStock||!(barStock.dia>0))barStock={dia:26,len:3000,material:"SUS304"};
-const BAR_MATERIALS={SUS304:{label:"SUS304 不锈钢",color:0xb9c9d6,css:"#b9c9d6"},
-  SUS316L:{label:"SUS316L 不锈钢",color:0xa9c2d4,css:"#a9c2d4"},
-  S45C:{label:"S45C 碳钢",color:0x8d99a6,css:"#8d99a6"},
-  AL6061:{label:"AL6061 铝合金",color:0xdfe6ec,css:"#dfe6ec"},
-  C3604:{label:"C3604 黄铜",color:0xd9a94a,css:"#d9a94a"}};
+let barStockByKey=store.get("barStockByKey",{});
+if(!barStockByKey||typeof barStockByKey!=="object")barStockByKey={};
+function barStockKey(){return machineModelId+"|"+prod;}
+function normalizeBarStock(v){
+  const d={dia:26,len:3000,material:"SUS304"};
+  if(!v||typeof v!=="object")return d;
+  return {dia:clamp(parseFloat(v.dia)||26,1,60),len:clamp(parseFloat(v.len)||3000,100,6000),
+    material:["SUS304","SUS316L","C1100","C3604","C5191","AL6061","AL7075","A1050","S45C","PURE_IRON","FC250","SKD11"].includes(v.material)?v.material:"SUS304"};
+}
+let barStock=normalizeBarStock(barStockByKey[barStockKey()]||store.get("barStock",null));
+function loadBarStockForContext(){
+  barStock=normalizeBarStock(barStockByKey[barStockKey()]||barStock);
+  if(typeof WEBGL_SIM!=="undefined"){WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";}
+}
+const BAR_MATERIALS={SUS304:{label:"SUS304 不锈钢",color:0xb9c9d6,css:"#b9c9d6",rough:0.22,metal:0.9},
+  SUS316L:{label:"SUS316L 不锈钢",color:0xa9c2d4,css:"#a9c2d4",rough:0.2,metal:0.9},
+  C1100:{label:"C1100 紫铜",color:0xb87333,css:"#b87333",rough:0.28,metal:0.95},
+  C3604:{label:"C3604 黄铜",color:0xd9a94a,css:"#d9a94a",rough:0.24,metal:0.95},
+  C5191:{label:"C5191 磷青铜",color:0xc08a4e,css:"#c08a4e",rough:0.3,metal:0.92},
+  AL6061:{label:"AL6061 铝合金",color:0xdfe6ec,css:"#dfe6ec",rough:0.35,metal:0.85},
+  AL7075:{label:"AL7075 铝合金",color:0xcdd8e2,css:"#cdd8e2",rough:0.32,metal:0.88},
+  A1050:{label:"A1050 纯铝",color:0xeef2f5,css:"#eef2f5",rough:0.4,metal:0.82},
+  S45C:{label:"S45C 碳钢",color:0x8d99a6,css:"#8d99a6",rough:0.38,metal:0.88},
+  PURE_IRON:{label:"纯铁",color:0x9aa3ab,css:"#9aa3ab",rough:0.45,metal:0.85},
+  FC250:{label:"FC250 铸铁",color:0x5f666c,css:"#5f666c",rough:0.65,metal:0.7},
+  SKD11:{label:"SKD11 模具钢",color:0x7e8b96,css:"#7e8b96",rough:0.3,metal:0.9}};
 function barMaterial(){return BAR_MATERIALS[barStock.material]||BAR_MATERIALS.SUS304;}
 function barScale(){return clamp(barStock.dia/26,0.35,1.6);}
 function barLenScale(){return clamp(barStock.len/3000,0.6,1.4);}
@@ -1087,19 +1260,87 @@ function setBarStock(key,value){
   if(key==="dia")barStock.dia=clamp(parseFloat(value)||26,1,60);
   else if(key==="len")barStock.len=clamp(parseFloat(value)||3000,100,6000);
   else if(key==="material"&&BAR_MATERIALS[value])barStock.material=value;
-  store.set("barStock",barStock);
+  barStockByKey[barStockKey()]={...barStock};
+  store.set("barStockByKey",barStockByKey);store.set("barStock",barStock);
   if(typeof WEBGL_SIM!=="undefined"){WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";}
   renderMachineModelUI();compileProgramSim(false);drawSimFrame(performance.now());
 }
 function renderBarStockUI(){
-  const d=$("barDiaInput"),l=$("barLenInput"),mt=$("barMatSelect"),msg=$("barStockMsg");
-  if(d)d.value=barStock.dia; if(l)l.value=barStock.len; if(mt)mt.value=barStock.material;
+  const cap=currentMachineModel().bar;
+  [["barDiaInput",barStock.dia],["barLenInput",barStock.len],["modelBarDiaInput",barStock.dia],["modelBarLenInput",barStock.len]]
+    .forEach(([id,v])=>{const el=$(id);if(el)el.value=v;});
+  ["barMatSelect","modelBarMatSelect"].forEach(id=>{const el=$(id);if(el)el.value=barStock.material;});
+  const diaBox=$("modelBarDiaChips"),lenBox=$("modelBarLenChips");
+  if(diaBox)diaBox.innerHTML=[3,4,5,6,8,10,12,16,20,26,32].map(v=>
+    `<button type="button" class="bar-chip${barStock.dia===v?" on":""}${v>cap?" over":""}" onclick="setBarStock('dia',${v})" aria-label="棒材直径 ${v} 毫米${v>cap?"，超过当前机型容量":""}">φ${v}</button>`).join("");
+  if(lenBox)lenBox.innerHTML=[1000,2000,2500,3000,4000].map(v=>
+    `<button type="button" class="bar-chip${barStock.len===v?" on":""}" onclick="setBarStock('len',${v})" aria-label="棒材长度 ${v} 毫米">${v}</button>`).join("");
+  const text=barStock.dia>cap
+    ?"⚠ 警告：棒材 φ"+barStock.dia+" 超过 "+currentMachineModel().name+" 最大棒径 φ"+cap+"，模拟仍显示，请换小棒材或换机型。"
+    :"当前棒材 "+barStockText()+" · "+currentMachineModel().name+" 最大 φ"+cap+" · "+guideLabel()+"。按当前机型＋程序保存，与程序页同步。";
+  ["barStockMsg","modelBarStockMsg"].forEach(id=>{const msg=$(id);if(msg){msg.textContent=text;msg.style.color=barStock.dia>cap?"#b91c1c":"";}});
+}
+
+const CHUCK_TYPES={
+  collet:{label:"筒夹（弹性筒夹）",grip:20,nose:35,flange:92,jaws:3},
+  air:{label:"气动筒夹",grip:20,nose:45,flange:110,jaws:3},
+  three:{label:"三爪卡盘",grip:26,nose:55,flange:130,jaws:3},
+  four:{label:"四爪卡盘",grip:32,nose:60,flange:150,jaws:4}
+};
+let chuckConfigByModel=store.get("chuckConfigByModel",{});
+if(!chuckConfigByModel||typeof chuckConfigByModel!=="object")chuckConfigByModel={};
+function normalizeChuck(v,side){
+  const d=side==="main"?{type:"collet",grip:20,nose:35,flange:92}:{type:"collet",grip:16,nose:35,flange:92};
+  if(!v||typeof v!=="object")return d;
+  return {type:CHUCK_TYPES[v.type]?v.type:d.type,
+    grip:clamp(parseFloat(v.grip)||d.grip,1,60),
+    nose:clamp(parseFloat(v.nose)||d.nose,10,120),
+    flange:clamp(parseFloat(v.flange)||d.flange,40,220)};
+}
+function chuckConfig(){
+  const cur=chuckConfigByModel[machineModelId]||{};
+  return {main:normalizeChuck(cur.main,"main"),sub:normalizeChuck(cur.sub,"sub")};
+}
+function chuckText(side){
+  const c=chuckConfig()[side];
+  return CHUCK_TYPES[c.type].label+" · 夹持 φ"+c.grip+" · 鼻端长 "+c.nose+" · 法兰 φ"+c.flange;
+}
+function setChuck(side,key,value){
+  const cfg=chuckConfig();
+  if(key==="type"&&CHUCK_TYPES[value]){
+    const preset=CHUCK_TYPES[value];
+    cfg[side]={type:value,grip:preset.grip,nose:preset.nose,flange:preset.flange};
+  }else if(key==="grip")cfg[side].grip=clamp(parseFloat(value)||cfg[side].grip,1,60);
+  else if(key==="nose")cfg[side].nose=clamp(parseFloat(value)||cfg[side].nose,10,120);
+  else if(key==="flange")cfg[side].flange=clamp(parseFloat(value)||cfg[side].flange,40,220);
+  chuckConfigByModel[machineModelId]=cfg;
+  store.set("chuckConfigByModel",chuckConfigByModel);
+  if(typeof WEBGL_SIM!=="undefined"){WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";}
+  renderChuckUI();drawSimFrame(performance.now());
+}
+function renderChuckUI(){
+  const box=$("chuckConfigBody");if(!box)return;
+  const cfg=chuckConfig();
+  box.innerHTML=[["main","主轴夹头"],["sub","背轴夹头"]].map(function(pair){
+    const side=pair[0],c=cfg[side];
+    const opts=Object.keys(CHUCK_TYPES).map(function(k){
+      return '<option value="'+k+'"'+(k===c.type?" selected":"")+'>'+CHUCK_TYPES[k].label+'</option>';
+    }).join("");
+    return '<div class="chuck-card" data-chuck-side="'+side+'"><h4>'+pair[1]+'</h4>'+
+      '<div class="model-grid">'+
+      '<div><label>夹头类型</label><select onchange="setChuck(\''+side+'\',\'type\',this.value)" aria-label="'+pair[1]+'类型">'+opts+'</select></div>'+
+      '<div><label>夹持直径 φ mm</label><input type="number" min="1" max="60" step="0.5" value="'+c.grip+'" onchange="setChuck(\''+side+'\',\'grip\',this.value)" aria-label="'+pair[1]+'夹持直径"></div>'+
+      '<div><label>鼻端长 mm</label><input type="number" min="10" max="120" step="1" value="'+c.nose+'" onchange="setChuck(\''+side+'\',\'nose\',this.value)" aria-label="'+pair[1]+'鼻端长"></div>'+
+      '<div><label>法兰直径 φ mm</label><input type="number" min="40" max="220" step="1" value="'+c.flange+'" onchange="setChuck(\''+side+'\',\'flange\',this.value)" aria-label="'+pair[1]+'法兰直径"></div>'+
+      '</div><p class="chuck-summary">当前：'+chuckText(side)+'（'+currentMachineModel().short+'）</p></div>';
+  }).join("");
+  const msg=$("chuckConfigMsg");
   if(msg){
-    const cap=currentMachineModel().bar;
-    msg.textContent=barStock.dia>cap
-      ?"警告：棒材 φ"+barStock.dia+" 超过 "+currentMachineModel().name+" 最大棒径 φ"+cap+"，模拟仍显示，请换小棒材或换机型。"
-      :"当前棒材 "+barStockText()+" · "+currentMachineModel().name+" 最大 φ"+cap+" · "+guideLabel()+"。改棒材/导套/机型后模拟结构与布局立即切换。";
-    msg.style.color=barStock.dia>cap?"#b91c1c":"";
+    const cap=currentMachineModel().bar,over=[];
+    if(cfg.main.grip>cap)over.push("主轴夹持 φ"+cfg.main.grip+" 超过机型最大棒径 φ"+cap);
+    if(cfg.sub.grip>cap)over.push("背轴夹持 φ"+cfg.sub.grip+" 超过机型最大棒径 φ"+cap);
+    msg.textContent=over.length?"⚠ "+over.join("；")+"，请核对实机夹头规格。":"按当前机型保存，切换机型各自独立；尺寸为仿真参数，以实机为准。";
+    msg.style.color=over.length?"#b91c1c":"";
   }
 }
 function modelGroupRange(key){
@@ -1414,6 +1655,7 @@ const TOOL_LIBRARY=[
 ];
 const TOOL_LIB_CATS=["全部","车削","孔加工","铣削动力","背轴"];
 let toolLibCat="全部",pickerCtx=null,pendingToolPhoto=null,editingToolPhoto=null;
+let pendingRecognitionImage=null,pendingRecognition=null,recognitionRequestSeq=0,latestRecognitionRequestId="",toolPhotoContext="picker";
 function toolShapeIcon(shape){
   const p={turn:'<path d="M4 20 14 20 20 8 12 4 4 12Z"/><path d="m14 20 2-6"/>',
     groove:'<path d="M5 4h14v6h-5v10h-4V10H5Z"/>',
@@ -1448,26 +1690,30 @@ function toolShapeOf(t){
   if(/钻/.test(n))return "drill";
   return "turn";
 }
+function showToolPickerCard(){const c=$("toolPickerCard");if(c.parentNode!==document.body)document.body.appendChild(c);c.hidden=false;c.scrollTop=0;}
 function openToolPicker(channel,group,station,toolId){
   const tool=toolId?productTools().find(t=>t.id===toolId):null;
   pickerCtx={channel:channel,group:group,station:(station===undefined||station===null?null:+station),
     toolId:tool?tool.id:null};
   pendingToolPhoto=tool&&tool.photo?tool.photo:null;
   $("toolEditorCard").hidden=true;
-  $("toolPickerCard").hidden=false;
-  $("toolPickerTitle").textContent=(pickerCtx.station===null?"特殊刀位":pickerCtx.station+" 号刀位")+" · 选刀";
-  $("toolPickerState").textContent=(channel==="main"?"MAIN":"SUB")+" · "+group;
+  showToolPickerCard();
+  const dispG={"背轴固定刀位":"背轴刀","特殊刀位":channel==="sub"?"对面动力头":"B轴 / 特殊"}[group]||group;
+  $("toolPickerTitle").textContent=(channel==="main"?"主轴":"背轴")+" › "+dispG+" › "+(pickerCtx.station===null?"特殊刀位":pickerCtx.station+" 号刀位");
+  $("toolPickerState").textContent="③ 选刀具";
   $("toolPickerCurrent").textContent=tool?("当前："+tool.code+" "+tool.name+"，点下方类型即可更换。")
     :"当前为空刀位，点下方类型直接装刀，参数自动填好。";
   $("toolPickerClear").style.display=tool?"":"none";
   $("toolPickerMsg").textContent="";
   const img=$("toolPhotoPreview");
   if(pendingToolPhoto){img.src=pendingToolPhoto;img.hidden=false;}else{img.hidden=true;img.removeAttribute("src");}
-  $("toolPhotoMsg").textContent="拍下刀具照片后，在上方点选它的类型即可装到该刀位，照片缩略图会存本机绑定刀位。离线版不做自动识别，请点选类型确认；也可以把照片发到聊天里让 Muse 识别后告诉你选哪种。";
+  pendingRecognition=null;pendingRecognitionImage=null;
+  $("toolRecognitionBox").hidden=true;$("toolPhotoMenu").hidden=true;
+  $("toolPhotoMsg").textContent="点搜索框旁 📷，可用后置摄像头拍照或导入本地图片，再点「开始识别」由开源模型在本机识别（不用填 key，照片不上传；首次需下载约66MB模型，之后离线可用）。";
   renderToolLibrary();
-  $("toolPickerCard").scrollIntoView({behavior:"smooth",block:"start"});
+  $("toolPickerCard").scrollTop=0;
 }
-function closeToolPicker(){$("toolPickerCard").hidden=true;pickerCtx=null;pendingToolPhoto=null;}
+function closeToolPicker(){$("toolPickerCard").hidden=true;pickerCtx=null;pendingToolPhoto=null;pendingRecognition=null;pendingRecognitionImage=null;}
 function setToolLibCat(cat){toolLibCat=cat;renderToolLibrary();}
 function renderToolLibrary(){
   const cats=$("toolLibCats"),grid=$("toolLibGrid");if(!cats||!grid)return;
@@ -1476,7 +1722,7 @@ function renderToolLibrary(){
   const list=TOOL_LIBRARY.filter(t=>(toolLibCat==="全部"||t.cat===toolLibCat)&&
     (!q||(t.name+t.cat+t.spec+t.insert).includes(q)));
   grid.innerHTML=list.length?list.map(t=>
-    '<button class="tool-lib-item" onclick="applyLibraryTool(\''+t.id+'\')"><span class="tic">'+toolShapeIcon(t.shape)+
+    '<button class="tool-lib-item'+(pendingRecognition&&pendingRecognition.typeId===t.id?' recognized':'')+'" data-tool-id="'+t.id+'" onclick="applyLibraryTool(\''+t.id+'\')"><span class="tic">'+toolShapeIcon(t.shape)+
     '</span><span><b>'+escapeHtml(t.name)+'</b><span>'+escapeHtml(t.holder+" · "+t.insert)+'</span></span></button>').join("")
     :'<p class="muted">没找到这种刀，换个关键词，或用下方手动编辑。</p>';
 }
@@ -1512,40 +1758,462 @@ function openToolEditorFromPicker(){
   const c=pickerCtx;closeToolPicker();
   openToolEditor(c.channel,c.group,c.station,c.toolId);
 }
+function openToolPhotoMenu(context){
+  toolPhotoContext=context||"picker";
+  if(toolPhotoContext==="editor"&&$("toolPickerCard").hidden){
+    // Editor uses the same source menu/recognition panel in the picker card,
+    // while preserving the editor values underneath.
+    if(!pickerCtx)pickerCtx={channel:editingToolChannel||"main",group:editingToolGroup||"排刀",
+      station:(editingToolStation===undefined?null:editingToolStation),toolId:editingToolId||null};
+    showToolPickerCard();
+    $("toolPickerTitle").textContent="拍照识别刀具";
+    $("toolPickerState").textContent=(pickerCtx.channel==="main"?"MAIN":"SUB")+" · "+pickerCtx.group;
+    renderToolLibrary();
+  }
+  const menu=$("toolPhotoMenu");menu.hidden=!menu.hidden;
+  if(!menu.hidden)menu.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function chooseToolPhotoSource(source){
+  $("toolPhotoMenu").hidden=true;
+  const b=bridge();
+  $("toolPhotoMsg").textContent=source==="camera"?"正在打开后置摄像头…":"正在打开本地图片…";
+  if(b&&source==="camera"&&b.captureToolPhoto){b.captureToolPhoto();return;}
+  if(b&&source==="gallery"&&b.pickToolPhoto){b.pickToolPhoto();return;}
+  // Browser preview fallback: capture=environment requests the rear camera;
+  // the gallery input deliberately has no capture attribute.
+  $(source==="camera"?"toolPhotoFile":"toolGalleryFile").click();
+}
 function onToolPhoto(event){
   const file=event.target.files&&event.target.files[0];
   event.target.value="";
   if(!file)return;
   const reader=new FileReader();
   reader.onload=function(){
-    const img=new Image();
-    img.onload=function(){
-      const max=360,scale=Math.min(1,max/Math.max(img.width,img.height));
+    if(toolPhotoContext==="batch")processBatchPhotoDataUrl(String(reader.result||""),"本地图片");
+    else processToolPhotoDataUrl(String(reader.result||""),"本地图片");
+  };
+  reader.onerror=function(){$("toolPhotoMsg").textContent="读取图片失败，请换一张图片重试，或手动选择类型。";};
+  reader.readAsDataURL(file);
+}
+window.onToolPhotoCaptured=function(dataUrl,source){
+  if(toolPhotoContext==="batch"){processBatchPhotoDataUrl(dataUrl,source||"照片");return;}
+  processToolPhotoDataUrl(dataUrl,source||"照片");
+};
+window.onToolPhotoError=function(message){
+  if(toolPhotoContext==="batch"){$("batchToolMsg").textContent=message||"拍照/选图失败，请重试。";return;}
+  $("toolPhotoMsg").textContent=message||"拍照/选图失败，请重试或手动选择类型。";
+};
+function processToolPhotoDataUrl(dataUrl,source){
+  if(!dataUrl||dataUrl.indexOf("data:image/")!==0){
+    $("toolPhotoMsg").textContent="没有收到有效图片，请重试或手动选择类型。";return;
+  }
+  const img=new Image();
+  img.onload=function(){
+    function scaled(max,quality){
+      const scale=Math.min(1,max/Math.max(img.width,img.height));
       const cv=document.createElement("canvas");
       cv.width=Math.max(1,Math.round(img.width*scale));
       cv.height=Math.max(1,Math.round(img.height*scale));
       cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      const url=cv.toDataURL("image/jpeg",0.82);
-      pendingToolPhoto=url;editingToolPhoto=url;
-      const pv=$("toolPhotoPreview");pv.src=url;pv.hidden=false;
-      const ep=$("toolEditorPhoto");if(ep){ep.src=url;ep.hidden=false;}
-      $("toolPhotoMsg").textContent="照片已收到并存本机。现在在上方点选这把刀的类型，确认后就装到该刀位并绑定照片。离线版不自动识别；拿不准可把照片发聊天让 Muse 识别。";
-      if($("toolPickerCard").hidden&&!$("toolEditorCard").hidden)
-        $("toolEditorMsg").textContent="照片已绑定，保存刀具后生效。";
-    };
-    img.src=String(reader.result||"");
+      return cv.toDataURL("image/jpeg",quality);
+    }
+    pendingToolPhoto=scaled(360,0.82);
+    pendingRecognitionImage=scaled(1024,0.84);
+    editingToolPhoto=pendingToolPhoto;
+    pendingRecognition=null;
+    const pv=$("toolPhotoPreview");pv.src=pendingToolPhoto;pv.hidden=false;
+    const ep=$("toolEditorPhoto");if(ep){ep.src=pendingToolPhoto;ep.hidden=false;}
+    showToolPickerCard();
+    const box=$("toolRecognitionBox");box.hidden=false;
+    $("toolRecognitionTitle").textContent=source+"已收到";
+    $("toolRecognitionConfidence").innerHTML="";
+    $("toolRecognitionReason").textContent="照片尚未发送。点「开始识别」后由开源模型在本机分类，照片不上传；也可直接手动选择。";
+    $("toolRecognitionApply").disabled=true;
+    $("toolRecognitionRetry").disabled=false;
+    $("toolRecognitionRetry").textContent="开始识别";
+    $("toolPhotoMsg").textContent="照片已压缩并保存在本机待绑定。识别前不会上传。";
+    box.scrollIntoView({behavior:"smooth",block:"nearest"});
   };
-  reader.readAsDataURL(file);
+  img.onerror=function(){$("toolPhotoMsg").textContent="图片解码失败，请换一张 JPG/PNG 图片，或手动选择类型。";};
+  img.src=dataUrl;
+}
+function geminiKeyConfigured(){
+  const b=bridge();
+  try{return !!(b&&b.hasGeminiKey&&b.hasGeminiKey());}catch(e){return false;}
+}
+function refreshGeminiKeyStatus(){
+  const el=$("geminiKeyStatus");if(!el)return;
+  const b=bridge();
+  if(!b||!b.hasGeminiKey){el.textContent="网页预览不能安全保存 key；请在安卓 App 设置里填入。";return;}
+  el.textContent=geminiKeyConfigured()?"已保存 key（Keystore 加密，原文不显示）。可以拍照识别。"
+    :"尚未保存 key。填入你自己的 Gemini API key 后才能识别；无 key 时可手动选刀。";
+}
+function saveGeminiApiKey(){
+  const input=$("geminiApiKey"),b=bridge(),key=input.value.trim();
+  if(!b||!b.saveGeminiKey){$("geminiKeyStatus").textContent="当前环境不能安全保存 key，请在安卓 App 内设置。";return;}
+  if(key.length<20){$("geminiKeyStatus").textContent="Key 太短，未保存。请检查后重新粘贴。";return;}
+  const ok=b.saveGeminiKey(key);
+  input.value="";
+  $("geminiKeyStatus").textContent=ok?"已用 Android Keystore 加密保存到本机。可以回刀具页点 📷 识别。"
+    :"安全保存失败，未保存 key。请重启 App 后重试。";
+}
+function clearGeminiApiKey(){
+  const b=bridge();
+  if(b&&b.clearGeminiKey)b.clearGeminiKey();
+  $("geminiApiKey").value="";refreshGeminiKeyStatus();
+}
+// Open-source no-key tool recognition: MobileCLIP-S0 via Transformers.js.
+// Model (~66MB: vision fp16 ~23MB + text q8 ~43MB) downloads on first use
+// from Hugging Face and is cached by the WebView; afterwards works offline.
+// License: Apple ML Research Model License (MobileCLIP), Apache-2.0 export.
+// Fine-grained zero-shot accuracy is limited (see QA report), so callers
+// must show top-3 candidates for the user to confirm, never auto-install
+// silently on low confidence.
+const OPEN_TOOL_PROMPTS={
+ od55:'a photo of a lathe external turning tool holder with a diamond carbide insert',
+ od35:'a photo of a lathe profiling turning tool with a pointed 35 degree insert',
+ od80:'a photo of a lathe rough turning tool holder with an 80 degree diamond insert',
+ groove2:'a photo of a lathe grooving tool with a narrow 2mm blade insert',
+ groove1:'a photo of a lathe grooving tool with a very narrow 1mm blade insert',
+ cutoff2:'a photo of a lathe parting cutoff tool with a long thin blade',
+ cutoff15:'a photo of a lathe parting cutoff tool with a thin blade',
+ thread60:'a photo of a lathe external threading tool with a triangular insert',
+ thread55:'a photo of a lathe threading tool with a triangular insert',
+ backturn:'a photo of a small left hand lathe turning tool',
+ centerdrill:'a photo of a short center drill bit with a conical tip and thick body',
+ drill:'a photo of a twist drill bit with spiral flutes and a pointed tip',
+ drillcool:'a photo of a carbide coolant-through drill bit',
+ reamer:'a photo of a machine reamer with many straight flutes',
+ bore:'a photo of a small internal boring bar with a tiny insert at the tip',
+ idturn:'a photo of a small internal diameter turning tool bar',
+ idgroove:'a photo of a small internal grooving tool bar',
+ idthread:'a photo of an internal threading tool bar with triangular insert',
+ tap:'a photo of a cutting thread tap with fluted threaded body',
+ tapform:'a photo of a forming thread tap with smooth lobed threads',
+ endmill:'a photo of a flat end mill cutter with helical flutes',
+ endmill6:'a photo of a small flat end mill cutter',
+ ballmill:'a photo of a ball nose end mill cutter with a round tip',
+ chamfer:'a photo of a conical chamfer milling cutter',
+ keymill:'a photo of a two flute keyway end mill cutter',
+ saw:'a photo of a circular slitting saw milling cutter disc with teeth',
+ livedrill:'a photo of a small carbide drill bit for live tooling',
+ backbore:'a photo of a small boring bar for back spindle',
+ backdrill:'a photo of a small drill bit for back spindle',
+ backthread:'a photo of a small left hand threading tool'
+};
+let openToolModelPromise=null;
+async function loadOpenToolModel(onProgress){
+  if(openToolModelPromise)return openToolModelPromise;
+  openToolModelPromise=(async()=>{
+    const T=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');
+    T.env.allowLocalModels=false;
+    const id='Xenova/mobileclip_s0';
+    if(onProgress)onProgress('正在下载开源识别模型（首次约66MB，之后离线可用）…');
+    const tokenizer=await T.AutoTokenizer.from_pretrained(id);
+    const textModel=await T.CLIPTextModelWithProjection.from_pretrained(id);
+    const processor=await T.AutoProcessor.from_pretrained(id);
+    const visionModel=await T.CLIPVisionModelWithProjection.from_pretrained(id,{quantized:false});
+    const keys=Object.keys(OPEN_TOOL_PROMPTS);
+    const inputs=tokenizer(keys.map(k=>OPEN_TOOL_PROMPTS[k]),{padding:'max_length',truncation:true});
+    const {text_embeds}=await textModel(inputs);
+    return {T,processor,visionModel,keys,textNorm:text_embeds.normalize(2,-1).tolist()};
+  })();
+  try{return await openToolModelPromise;}
+  catch(e){openToolModelPromise=null;throw e;}
+}
+async function recognizeToolOpenSource(dataUrl,onProgress){
+  const m=await loadOpenToolModel(onProgress);
+  if(onProgress)onProgress('开源模型本机识别中（照片不上传）…');
+  const img=await m.T.RawImage.fromURL(dataUrl);
+  const inputs=await m.processor(img);
+  const {image_embeds}=await m.visionModel(inputs);
+  const im=image_embeds.normalize(2,-1).tolist()[0];
+  const logits=m.textNorm.map(y=>100*m.T.dot(im,y));
+  const probs=m.T.softmax(logits);
+  return m.keys.map((k,i)=>({typeId:k,confidence:Math.round(probs[i]*100)}))
+    .sort((a,b)=>b.confidence-a.confidence).slice(0,3);
+}
+
+async function recognizePendingToolPhoto(){
+  if(!pendingRecognitionImage){$("toolPhotoMsg").textContent="先拍照或导入本地图片，再开始识别。";return;}
+  const retry=$("toolRecognitionRetry");retry.disabled=true;retry.textContent="识别中…";
+  $("toolRecognitionTitle").textContent="开源模型识别中…";
+  $("toolRecognitionCandidates").innerHTML="";
+  try{
+    const top=await recognizeToolOpenSource(pendingRecognitionImage,function(m){$("toolRecognitionReason").textContent=m;});
+    const lib=TOOL_LIBRARY.find(t=>t.id===top[0].typeId);
+    pendingRecognition={typeId:top[0].typeId,confidence:top[0].confidence,reason:"开源 MobileCLIP 本机识别"};
+    toolLibCat="全部";$("toolLibSearch").value="";renderToolLibrary();
+    $("toolRecognitionTitle").textContent="最可能是："+lib.name;
+    $("toolRecognitionConfidence").innerHTML=top[0].confidence+"% <small>置信度</small>";
+    $("toolRecognitionReason").textContent="开源模型细分类仅供参考，请核对候选后确认装刀；不准可改选候选、手动选择"+(geminiKeyConfigured()?"，或用 Gemini 再识别。":"。");
+    $("toolRecognitionCandidates").innerHTML=top.map(function(c){const l=TOOL_LIBRARY.find(t=>t.id===c.typeId);
+      return '<button class="ghost" onclick="pickRecognitionCandidate(\''+c.typeId+'\','+c.confidence+')">'+escapeHtml(l?l.name:c.typeId)+' '+c.confidence+'%</button>';}).join("")
+      +(geminiKeyConfigured()?'<button class="ghost" onclick="recognizeWithGemini()">Gemini 再识别</button>':"");
+    $("toolRecognitionApply").disabled=false;
+    $("toolRecognitionApply").textContent="确认装刀："+lib.name;
+  }catch(e){
+    pendingRecognition=null;
+    $("toolRecognitionTitle").textContent="开源识别失败";
+    $("toolRecognitionReason").textContent="模型下载或运行失败（首次需联网下载约66MB）。可重试、手动选择"+(geminiKeyConfigured()?"，或用 Gemini 识别。":"。");
+    $("toolRecognitionCandidates").innerHTML=geminiKeyConfigured()?'<button class="ghost" onclick="recognizeWithGemini()">用 Gemini 识别</button>':"";
+    $("toolRecognitionApply").disabled=true;
+  }
+  retry.disabled=false;retry.textContent="重新识别";
+}
+function pickRecognitionCandidate(typeId,confidence){
+  const lib=TOOL_LIBRARY.find(t=>t.id===typeId);if(!lib)return;
+  pendingRecognition={typeId:typeId,confidence:confidence,reason:"开源候选确认"};
+  renderToolLibrary();
+  $("toolRecognitionTitle").textContent="已选候选："+lib.name;
+  $("toolRecognitionConfidence").innerHTML=confidence+"% <small>置信度</small>";
+  $("toolRecognitionApply").disabled=false;
+  $("toolRecognitionApply").textContent="确认装刀："+lib.name;
+}
+function recognizeWithGemini(){
+  if(!pendingRecognitionImage){
+    $("toolPhotoMsg").textContent="先拍照或导入本地图片，再开始识别。";return;
+  }
+  const b=bridge();
+  if(!b||!b.recognizeToolPhoto){
+    $("toolRecognitionTitle").textContent="当前环境不能识别";
+    $("toolRecognitionReason").textContent="请在安卓 App 内使用；网页预览没有安全 key 存储和原生相机桥。仍可手动选择类型。";
+    return;
+  }
+  if(!geminiKeyConfigured()){
+    $("toolRecognitionTitle").textContent="还没设置 Gemini key";
+    $("toolRecognitionReason").textContent="请到「更多 → 设置与更新 → 刀具拍照识别」填入你自己的 key。照片没有发送；也可以手动选择类型。";
+    $("toolRecognitionRetry").textContent="设置后重新识别";
+    return;
+  }
+  const requestId="tool-"+(++recognitionRequestSeq)+"-"+Date.now();
+  latestRecognitionRequestId=requestId;
+  const catalog=TOOL_LIBRARY.map(t=>({id:t.id,name:t.name,cat:t.cat,holder:t.holder,insert:t.insert,spec:t.spec}));
+  $("toolRecognitionTitle").textContent="Gemini 正在识别…";
+  $("toolRecognitionConfidence").innerHTML="";
+  $("toolRecognitionReason").textContent="正在把压缩照片发送给 Gemini，并与 30 种刀具库比对。";
+  $("toolRecognitionApply").disabled=true;
+  $("toolRecognitionRetry").disabled=true;
+  $("toolRecognitionRetry").textContent="识别中…";
+  b.recognizeToolPhoto(requestId,pendingRecognitionImage.split(",")[1]||"",JSON.stringify(catalog));
+}
+window.onToolRecognitionResult=function(requestId,ok,payload){
+  if(requestId!==latestRecognitionRequestId)return;
+  const retry=$("toolRecognitionRetry");retry.disabled=false;retry.textContent="重新识别";
+  let data=null;
+  try{data=JSON.parse(payload||"{}");}catch(e){}
+  if(!ok||!data){
+    pendingRecognition=null;renderToolLibrary();
+    $("toolRecognitionTitle").textContent="识别失败";
+    $("toolRecognitionConfidence").innerHTML="";
+    $("toolRecognitionReason").textContent=(data&&data.error?data.error:String(payload||"网络或 Gemini 返回异常"))+"。可重试，或手动选择类型。";
+    $("toolRecognitionApply").disabled=true;
+    return;
+  }
+  const lib=TOOL_LIBRARY.find(t=>t.id===data.typeId);
+  if(!lib){
+    pendingRecognition=null;renderToolLibrary();
+    $("toolRecognitionTitle").textContent="没认出库内刀具";
+    $("toolRecognitionConfidence").innerHTML="";
+    $("toolRecognitionReason").textContent=(data.reason||"照片里可能不是走心机刀具，或角度太模糊。")+" 请换角度重拍，或手动选择。";
+    $("toolRecognitionApply").disabled=true;
+    return;
+  }
+  const confidence=Math.max(0,Math.min(100,Math.round(Number(data.confidence)||0)));
+  pendingRecognition={typeId:lib.id,confidence:confidence,reason:String(data.reason||"")};
+  toolLibCat="全部";$("toolLibSearch").value="";renderToolLibrary();
+  $("toolRecognitionTitle").textContent="识别为："+lib.name;
+  $("toolRecognitionConfidence").innerHTML=confidence+"% <small>置信度</small>";
+  $("toolRecognitionReason").textContent=(pendingRecognition.reason||"已按外形与刀具库比对。")+
+    (confidence<60?" 置信度偏低，请仔细核对后再装刀。":" 请确认后装到当前刀位，也可改选其他类型。");
+  $("toolRecognitionApply").disabled=false;
+  $("toolRecognitionApply").textContent="确认装刀："+lib.name;
+  const item=document.querySelector('[data-tool-id="'+lib.id+'"]');
+  if(item)item.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+function applyRecognizedTool(){
+  if(!pendingRecognition)return;
+  if(toolPhotoContext==="editor"&&!$("toolEditorCard").hidden){
+    const lib=TOOL_LIBRARY.find(t=>t.id===pendingRecognition.typeId);if(!lib)return;
+    $("teName").value=lib.name;$("teHolder").value=lib.holder||"";$("teInsert").value=lib.insert||"";
+    $("teR").value=lib.r||"";$("teDirection").value=lib.direction||"";$("teClamp").value=lib.clamp||"";
+    $("teSpeed").value=lib.speed||"";$("teFeed").value=lib.feed||"";$("teSpec").value=lib.spec||"";
+    $("toolEditorMsg").textContent="已按识别结果填入 "+lib.name+"，核对后点保存刀具。";
+    $("toolEditorCard").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  applyLibraryTool(pendingRecognition.typeId);
+}
+function dismissToolRecognition(){
+  $("toolRecognitionBox").hidden=true;pendingRecognition=null;renderToolLibrary();
+  $("toolPhotoMsg").textContent="已改为手动选择：点上方任意刀具类型即可装刀，照片仍会绑定该刀位。";
+}
+
+
+/* ===== 识别刀单：机床配置旁 📷，一拍识别刀单 ===== */
+let batchToolImage=null,batchToolThumb=null,batchToolResults=[],batchRequestSeq=0,latestBatchRequestId="";
+function batchStationList(){
+  const seen={},out=[];
+  allStationSlots(prod).forEach(function(sl){
+    if(sl.station===null||sl.station===undefined||sl.group==="特殊刀位")return;
+    const key=sl.channel+"-"+sl.station;
+    if(seen[key])return;seen[key]=1;
+    out.push({channel:sl.channel,group:sl.group,station:+sl.station,
+      currentName:sl.tool?sl.tool.name:"空刀位"});
+  });
+  return out;
+}
+function openBatchToolPhoto(){
+  toolPhotoContext="batch";
+  const c=$("batchToolCard");
+  if(c.parentNode!==document.body)document.body.appendChild(c);
+  c.hidden=false;c.scrollTop=0;
+  const progSelEl=$("toolProgSel");
+  const progName=(progSelEl&&progSelEl.selectedOptions&&progSelEl.selectedOptions[0])?progSelEl.selectedOptions[0].textContent:prod;
+  $("batchToolCtx").textContent="当前程序："+progName+" · 机型："+currentMachineModel().name+
+    " · 共 "+batchStationList().length+" 个刀位，识别后装到这个程序＋机型。";
+  if(!batchToolImage)$("batchToolMsg").textContent="先拍全部刀全景或导入本地图片，再点「开始识别刀单」。";
+}
+function closeBatchToolPhoto(){$("batchToolCard").hidden=true;}
+function chooseBatchPhotoSource(source){
+  toolPhotoContext="batch";
+  $("batchToolMsg").textContent=source==="camera"?"正在打开后置摄像头…":"正在打开本地图片…";
+  const b=bridge();
+  if(b&&source==="camera"&&b.captureToolPhoto){b.captureToolPhoto();return;}
+  if(b&&source==="gallery"&&b.pickToolPhoto){b.pickToolPhoto();return;}
+  $(source==="camera"?"batchPhotoFile":"batchGalleryFile").click();
+}
+function processBatchPhotoDataUrl(dataUrl,source){
+  if(!dataUrl||dataUrl.indexOf("data:image/")!==0){
+    $("batchToolMsg").textContent="没有收到有效图片，请重试。";return;
+  }
+  const img=new Image();
+  img.onload=function(){
+    function scaled(max,quality){
+      const scale=Math.min(1,max/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*scale));
+      cv.height=Math.max(1,Math.round(img.height*scale));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      return cv.toDataURL("image/jpeg",quality);
+    }
+    batchToolImage=scaled(1600,0.85);
+    batchToolThumb=scaled(480,0.82);
+    batchToolResults=[];
+    const pv=$("batchPhotoPreview");pv.src=batchToolThumb;pv.hidden=false;
+    $("batchToolResults").innerHTML="";$("batchApplyRow").hidden=true;
+    $("batchRecognizeBtn").disabled=false;
+    $("batchRecognizeBtn").textContent="开始识别刀单";
+    openBatchToolPhoto();
+    $("batchToolMsg").textContent=source+"已收到，照片尚未发送。点「开始识别刀单」后 Gemini 逐把识别刀位。";
+  };
+  img.onerror=function(){$("batchToolMsg").textContent="图片解码失败，请换一张 JPG/PNG 图片。";};
+  img.src=dataUrl;
+}
+function recognizeBatchToolPhoto(){
+  if(!batchToolImage){$("batchToolMsg").textContent="先拍刀单或导入本地图片，再开始识别。";return;}
+  const b=bridge();
+  if(!b||!b.recognizeAllToolPhoto){
+    $("batchToolMsg").textContent="当前环境不能识别刀单：请在安卓 App 内使用（网页预览没有安全 key 存储和原生相机桥）。单刀仍可在选刀界面手动选。";
+    return;
+  }
+  if(!geminiKeyConfigured()){
+    $("batchToolMsg").textContent="还没设置 Gemini key：请到「更多 → 设置与更新 → 刀具拍照识别」填入你自己的 key。照片没有发送。";
+    return;
+  }
+  const requestId="batch-"+(++batchRequestSeq)+"-"+Date.now();
+  latestBatchRequestId=requestId;
+  const payload={catalog:TOOL_LIBRARY.map(t=>({id:t.id,name:t.name,cat:t.cat,holder:t.holder,insert:t.insert,spec:t.spec})),
+    stations:batchStationList(),model:currentMachineModel().name};
+  const btn=$("batchRecognizeBtn");btn.disabled=true;btn.textContent="Gemini 识别刀单中…";
+  $("batchToolMsg").textContent="正在把刀单照片发送给 Gemini，逐把识别类型与位置顺序…";
+  b.recognizeAllToolPhoto(requestId,batchToolImage.split(",")[1]||"",JSON.stringify(payload));
+}
+window.onBatchToolRecognitionResult=function(requestId,ok,payload){
+  if(requestId!==latestBatchRequestId)return;
+  const btn=$("batchRecognizeBtn");btn.disabled=false;btn.textContent="重新识别刀单";
+  let data=null;try{data=JSON.parse(payload||"{}");}catch(e){}
+  if(!ok||!data||!Array.isArray(data.tools)){
+    $("batchToolMsg").textContent=((data&&data.error)?data.error:"识别失败，网络或 Gemini 返回异常")+"。可重试，或逐刀位手动选刀。";
+    return;
+  }
+  const valid={};batchStationList().forEach(function(s){valid[s.channel+"-"+s.station]=s;});
+  batchToolResults=data.tools.filter(function(r){
+    return r&&valid[r.channel+"-"+r.station]&&TOOL_LIBRARY.some(t=>t.id===r.typeId);
+  }).map(function(r){
+    const conf=Math.max(0,Math.min(100,Math.round(Number(r.confidence)||0)));
+    const st=valid[r.channel+"-"+r.station];
+    return {channel:r.channel,group:st.group,station:+r.station,typeId:r.typeId,
+      confidence:conf,reason:String(r.reason||""),position:String(r.position||""),
+      currentName:st.currentName,checked:conf>=60};
+  }).sort(function(a,b){return a.channel===b.channel?a.station-b.station:(a.channel==="main"?-1:1);});
+  renderBatchToolResults(data.summary||"");
+};
+function renderBatchToolResults(summary){
+  const box=$("batchToolResults");
+  if(!batchToolResults.length){
+    box.innerHTML="";$("batchApplyRow").hidden=true;
+    $("batchToolMsg").textContent="没识别出可映射的刀具：请拍清刀单全景、刀尖朝向一致，或逐刀位手动选刀。";
+    return;
+  }
+  const opts=function(sel){
+    return TOOL_LIBRARY.map(t=>'<option value="'+t.id+'"'+(t.id===sel?" selected":"")+'>'+
+      escapeHtml(t.name)+'</option>').join("");
+  };
+  box.innerHTML='<h3 style="margin:14px 0 4px">识别结果预览（'+batchToolResults.length+' 把）</h3>'+
+    (summary?'<p class="muted" style="margin:0 0 6px">'+escapeHtml(summary)+'</p>':"")+
+    batchToolResults.map(function(r,i){
+      const lib=TOOL_LIBRARY.find(t=>t.id===r.typeId);
+      const low=r.confidence<60;
+      return '<div class="batch-tool-row'+(low?" low":"")+'">'+
+        '<input type="checkbox" '+(r.checked?"checked":"")+' onchange="batchToolResults['+i+'].checked=this.checked" aria-label="装此刀">'+
+        '<div><b>'+(r.channel==="main"?"主轴":"背轴")+' · '+escapeHtml(r.group)+' · '+r.station+' 号刀位</b> '+
+        '<span class="batch-conf'+(low?" low":"")+'">'+r.confidence+'%'+(low?" 低置信":"")+'</span>'+
+        '<select onchange="batchToolResults['+i+'].typeId=this.value" aria-label="改选刀具类型">'+opts(r.typeId)+'</select>'+
+        '<div class="batch-tool-meta">识别为：'+escapeHtml(lib?lib.name:r.typeId)+
+        (r.position?' · 图中位置：'+escapeHtml(r.position):"")+
+        '<br>当前刀位：'+escapeHtml(r.currentName)+
+        (r.reason?'<br>依据：'+escapeHtml(r.reason):"")+
+        (low?'<br>⚠ 置信度低，默认不装；核对无误再勾选。':"")+'</div></div></div>';
+    }).join("");
+  $("batchApplyRow").hidden=false;
+  $("batchToolMsg").textContent="逐项核对：可改选类型、取消勾选不装的刀，确认后点「一键全部装刀」。";
+}
+function applyBatchTools(){
+  const picked=batchToolResults.filter(r=>r.checked&&TOOL_LIBRARY.some(t=>t.id===r.typeId));
+  if(!picked.length){$("batchToolMsg").textContent="没有勾选要装的刀。";return;}
+  const tools=productTools();
+  picked.forEach(function(r){
+    const lib=TOOL_LIBRARY.find(t=>t.id===r.typeId);
+    const existing=tools.find(t=>t.channel===r.channel&&Number(t.station)===r.station&&t.enabled!==false);
+    const data={id:existing?existing.id:("tool-"+Date.now()+"-"+r.channel+"-"+r.station),
+      code:"T"+String(r.station).padStart(2,"0")+String(r.station).padStart(2,"0"),
+      station:r.station,name:lib.name,channel:r.channel,group:r.group,
+      order:existing?existing.order:r.station,enabled:true,
+      holder:lib.holder||"",insert:lib.insert||"",r:lib.r||"",direction:lib.direction||"",
+      life:existing?existing.life||"":"",clamp:lib.clamp||"",speed:lib.speed||"",feed:lib.feed||"",
+      spec:lib.spec||"",typeId:lib.id,shape:lib.shape,
+      photo:existing?existing.photo||null:null};
+    const idx=tools.findIndex(t=>t.id===data.id);
+    if(idx>=0)tools[idx]=data;else tools.push(data);
+  });
+  saveToolConfig();renderTools();compileProgramSim(false);drawSimFrame(performance.now());
+  $("batchToolMsg").textContent="已一键装刀 "+picked.length+" 把到当前程序＋机型，模拟与程序 T 调用已对应。";
+  setTimeout(closeBatchToolPhoto,900);
 }
 
 function renderTools(){
+  if(typeof renderToolProgramUI==="function")renderToolProgramUI();
   renderMachineConfig();
   for(const side of ["main","sub"]){
     const groups=side==="main"?["排刀","动力头","下挂","特殊刀位"]:["背轴固定刀位","特殊刀位"];
     $(side==="main"?"toolsMain":"toolsSub").innerHTML=groups.map(group=>{
       const slots=stationSlots(prod,side,group);
       if(!slots.length)return "";
-      return `<div class="tool-group-title">${group}</div>`+slots.map(slot=>{
+      const disp={"排刀":"排刀","动力头":"动力头","下挂":"下挂","背轴固定刀位":"背轴刀","特殊刀位":side==="sub"?"对面动力头 / 特殊":"B轴 / 特殊"}[group]||group;
+      const nums=slots.map(x=>x.station).filter(x=>x!==null);
+      const range=nums.length?` ${Math.min(...nums)}–${Math.max(...nums)}`:"";
+      return `<div class="tool-group-title">${disp}${range}</div>`+slots.map(slot=>{
         const t=slot.tool;
         const badge=slot.station===null?"?":slot.station;
         const title=t?(t.code+" "+t.name):((slot.station===null?"特殊刀位":slot.station+" 号刀位")+" · 空刀位");
@@ -1626,6 +2294,7 @@ function renderMachineModelUI(){
       ["导套",guideLabel()+"；可选："+m.guideOptions.map(x=>GUIDE_MODES[x]).join(" / ")],
       ["接料盒",m.catcher?"有（官网标准配置含传送带/接料）":"无"],
       ["主/背轴转速",m.spindle],["电机",m.motor],["快速进给",m.rapid],["行程",m.travel],
+       ["物理参数校准",(m.phys||{}).calib||"待校准"],["最大棒径/夹持","φ"+(m.phys||{}).barMax+" mm（主/背夹持 φ"+(m.phys||{}).clampMain+"/φ"+(m.phys||{}).clampSub+"，通孔 φ"+(m.phys||{}).throughMain+"/φ"+(m.phys||{}).throughSub+"）"],["一次送料",(m.phys||{}).feedOnce+" mm"],["主轴最高转速",(m.phys||{}).mainRpmText+" rpm"],["背轴最高转速",(m.phys||{}).subRpmText+" rpm"],["动力头","最高 "+(m.phys||{}).liveRpm+" rpm · "+(m.phys||{}).liveKw+" kW"],["电机功率","主 "+(m.phys||{}).mainKw+" kW · 背 "+(m.phys||{}).subKw+" kW · 进给 "+(m.phys||{}).feedKw+" kW/轴 · 额定 "+(m.phys||{}).ratedKw+" kW"],["主轴行程","有导套 "+(m.phys||{}).travelGuide+" mm / 无导套 "+(m.phys||{}).travelNoGuide+" mm"],["各轴行程","X/Y/Z 各轴行程官网未公布，待校准（点动软限位为仿真参数）"],["最大刀具数",(m.phys||{}).toolsMax+" 把（参数表列明 "+m.listedTools+" 把）"],
       ["外形尺寸",m.dimensions],["重量",m.weight],["电源/气源",m.power]
     ];
     $("modelInfoBody").innerHTML=
@@ -1643,13 +2312,14 @@ function renderMachineModelUI(){
       models.map(x=>"<th>"+escapeHtml(x.short)+"</th>").join("")+"</tr>"+
       fields.map(f=>"<tr><td>"+f[0]+"</td>"+models.map(x=>"<td>"+escapeHtml(String(f[1](x)))+"</td>").join("")+"</tr>").join("")+"</table>";
   }
-  renderBarStockUI();
+  renderBarStockUI();renderChuckUI();
+  try{renderHomeProduct();}catch(e){}
   if(typeof renderJogPanel==="function")renderJogPanel(true);
 }
 function setMachineModel(id){
   if(!MACHINE_MODELS[id]||id===machineModelId){renderMachineModelUI();return;}
   saveToolConfig();
-  machineModelId=id;store.set("machineModelId",id);
+  machineModelId=id;store.set("machineModelId",id);loadBarStockForContext();
   if(!toolConfigByModel[id]||!toolConfigByModel[id].products)
     toolConfigByModel[id]=defaultToolConfigForModel(id);
   if(toolConfigByModel[id].layoutVersion!==2){
@@ -1659,7 +2329,9 @@ function setMachineModel(id){
     });
     toolConfigByModel[id].layoutVersion=2;
   }
-  toolConfig=toolConfigByModel[id];saveToolConfig();
+  toolConfig=toolConfigByModel[id];
+  if(!toolConfig.products[prod])toolConfig.products[prod]={tools:[]};
+  saveToolConfig();
   selectedComponentId=null;lastComponentKey="";lastCollisionKey="";
   if(typeof WEBGL_SIM!=="undefined")WEBGL_SIM.modelKey="";
   renderMachineModelUI();renderTools();compileProgramSim(false);
@@ -1672,10 +2344,51 @@ function setGuideMode(mode){
   if(typeof WEBGL_SIM!=="undefined")WEBGL_SIM.modelKey="";
   renderMachineModelUI();renderTools();renderComponentPanel(true);drawSimFrame(performance.now());
 }
-function setProd(p,btn){
-  prod=p;
-  document.querySelectorAll("#prodSeg button").forEach(b=>b.classList.toggle("on",b===btn));
-  renderTools();
+const TOOL_PROGRAMS_BUILTIN=[{id:"030",label:"030-020"},{id:"1Q",label:"1Q401-C0380N"}];
+function toolProgramList(){
+  const custom=store.get("toolProgramList",[]);
+  const imported=(store.get("importedProgNames",[])||[]).map(n=>({id:"arc:"+n,label:n}));
+  const seen=new Set(),out=[];
+  TOOL_PROGRAMS_BUILTIN.concat(Array.isArray(custom)?custom:[],imported).forEach(x=>{
+    if(x&&x.id&&!seen.has(x.id)){seen.add(x.id);out.push({id:String(x.id),label:String(x.label||x.id)});}
+  });
+  return out;
+}
+let toolProdRestored=false;
+function renderHomeProduct(){
+  const nameEl=$("homeProdName"),metaEl=$("homeProdMeta");if(!nameEl||!metaEl)return;
+  const item=toolProgramList().find(x=>x.id===prod);
+  nameEl.textContent=item?item.label:prod;
+  metaEl.textContent=currentMachineModel().name;
+}
+function renderToolProgramUI(){
+  const sel=$("toolProgSel");if(!sel)return;
+  if(!toolProdRestored){toolProdRestored=true;const saved=store.get("toolProdId","");if(saved)prod=saved;}
+  const list=toolProgramList();
+  if(!list.some(x=>x.id===prod))list.push({id:prod,label:prod});
+  sel.innerHTML=list.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.label)}</option>`).join("");
+  sel.value=prod;
+  renderHomeProduct();
+}
+function setProd(p){
+  if(!p)return;
+  prod=String(p);store.set("toolProdId",prod);loadBarStockForContext();
+  if(!toolConfig.products[prod])toolConfig.products[prod]={tools:[]};
+  saveToolConfig();
+  const tp=document.getElementById("toolPickerCard");if(tp)tp.hidden=true;
+  renderToolProgramUI();renderTools();renderMachineModelUI();compileProgramSim(false);drawSimFrame(performance.now());
+}
+function newToolProgram(){
+  const row=$("newToolProgRow");row.hidden=false;$("newToolProgName").focus();
+}
+function confirmNewToolProgram(){
+  const name=($("newToolProgName").value||"").trim();
+  if(!name){$("newToolProgName").focus();return;}
+  $("newToolProgRow").hidden=true;$("newToolProgName").value="";
+  const list=store.get("toolProgramList",[]);
+  const id="custom-"+Date.now().toString(36);
+  list.push({id:id,label:name});store.set("toolProgramList",list);
+  setProd(id);
 }
 
 const progSel=$("progSel");
@@ -1684,6 +2397,7 @@ function refreshProgSel(selected){
   const keys=Object.keys(PROGS).concat(imported.filter(k=>!PROGS[k]));
   progSel.innerHTML=keys.map(k=>`<option>${escapeHtml(k)}</option>`).join("");
   if(selected&&keys.includes(selected))progSel.value=selected;
+  if(typeof renderToolProgramUI==="function")renderToolProgramUI();
 }
 refreshProgSel();
 function loadProg(){
@@ -2058,7 +2772,50 @@ function setSimProgress(v){
   updateSimUI(false);
   drawSimFrame(performance.now());
 }
+/* 红灯拦截（Gemini监督整改）：lint 有 red 时播放前明确拦截，
+   不能静默跑完。同一份程序（指纹不变）强确认后才放行；
+   程序一改指纹变化，重新拦截。负直径另在编译层钳制（见 moveTo）。 */
+let redGateAckKey="";
+function redLintItems(){
+  if(simSource!=="program")return [];
+  if(!programSim)compileProgramSim(false);
+  return programSim.lint.filter(x=>x.level==="red");
+}
+function redGateKey(items){
+  return editorPrograms.main+"\u0001"+editorPrograms.sub+"\u0001"+machineModelId+"\u0001"+items.map(x=>x.channel+x.line+x.text).join("|");
+}
+let redGatePending=null;
+function redGateCheck(resume){
+  const items=redLintItems();
+  if(!items.length)return true;
+  const key=redGateKey(items);
+  if(redGateAckKey===key)return true;
+  redGatePending=resume||null;
+  simPlaying=false;singleOpTarget=null;updatePlayBtn();
+  const box=$("redGate"),txt=$("redGateText");
+  if(txt)txt.textContent="共 "+items.length+" 项红灯（负直径 / G00穿材料 / 超程 / 棒径超限等），模拟未启动：\n"+
+    items.slice(0,5).map(x=>"• "+(x.channel==="main"?"MAIN":"SUB")+" 第"+x.line+"行："+x.text).join("\n")+
+    (items.length>5?"\n• …其余 "+(items.length-5)+" 项见「撞刀检查」":"")+
+    "\n请先改程序；确属误报再点下方强确认。负直径坐标已被钳制，不会跑到负直径位置。";
+  if(box){box.hidden=false;window.scrollTo({top:Math.max(0,box.getBoundingClientRect().top+window.scrollY-140),behavior:"instant"});}
+  return false;
+}
+function redGateOverride(){
+  const items=redLintItems();
+  redGateAckKey=redGateKey(items);
+  const box=$("redGate");if(box)box.hidden=true;
+  const resume=redGatePending;redGatePending=null;
+  if(resume)resume();
+}
+function redGateEdit(){
+  const box=$("redGate");if(box)box.hidden=true;
+  redGatePending=null;
+  const items=redLintItems();
+  if(items.length)jumpToLint(items[0].channel,items[0].line);
+  else goSimPanel("program");
+}
 function togglePlay(){
+  if(!simPlaying&&!redGateCheck(()=>togglePlay()))return;
   if(!simPlaying){
     if(simSource==="program"&&programSim&&programTime>=programSim.duration-0.001)programTime=0;
     if(simSource==="demo"&&simProgress>=SIM_STEPS.length-1)simProgress=0;
@@ -2092,6 +2849,7 @@ function stopSim(){
   simPlaying=false;singleOpTarget=null;updatePlayBtn();setSimProgress(0);saveSimPanelState(false);
 }
 function replaySim(){
+  if(!redGateCheck(()=>replaySim()))return;
   if(simSource==="program")programTime=0;else simProgress=0;
   simPlaying=true;simLastTs=0;updatePlayBtn();updateSimUI(true);startSimLoop();
 }
@@ -2157,7 +2915,7 @@ function startSimLoop(){
           if(singleOpTarget!==null&&programTime>=singleOpTarget){
             programTime=singleOpTarget;singleOpTarget=null;simPlaying=false;updatePlayBtn();saveSimPanelState(false);
           }else if(programTime>=programSim.duration){
-            if(continuousProduction){completedParts++;programTime=0;}
+            if(continuousProduction&&redGateCheck(null)){completedParts++;programTime=0;}
             else{programTime=programSim.duration;simPlaying=false;updatePlayBtn();}
             saveSimPanelState(false);
           }
@@ -2689,6 +3447,12 @@ function webglTexture(kind){
   const G=WEBGL_SIM;
   const cacheKey=kind==="nameplate"?kind+":"+machineModelId+":"+currentGuideMode():kind;
   if(G.textureCache[cacheKey])return G.textureCache[cacheKey];
+  const resTex=window.__resTextures&&window.__resTextures[kind];
+  if(resTex){
+    const tex=new THREE.TextureLoader().load(resTex);
+    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;
+    G.textureCache[cacheKey]=tex;return tex;
+  }
   const c=document.createElement("canvas");c.width=256;c.height=256;
   const x=c.getContext("2d");
   if(kind==="brushed"){
@@ -2991,6 +3755,8 @@ function buildMainAssembly(root){
 
   const moving=new THREE.Group();assembly.add(moving);G.groups.mainMoving=moving;
   const spin=new THREE.Group();moving.add(spin);G.mainSpin=spin;
+  const mc=chuckConfig().main,mcFs=clamp(mc.flange/92,0.65,1.6),mcNs=clamp(mc.nose/35,0.55,1.9);
+  spin.scale.set(mcNs,mcFs,mcFs);spin.position.x=-1.37*(1-mcNs); /* 鼻端前端固定，中心线不变 */
   addCyl(spin,"main-chuck",-2.62,0,0,1.42,0.42,"x",dark,56);
   addTorus(spin,"main-chuck",-2.4,0,0,1.2,0.055,"x",steel);
   for(let i=0;i<10;i++){
@@ -3001,8 +3767,9 @@ function buildMainAssembly(root){
   }
   addCyl(spin,"main-chuck",-2.14,0,0,0.8,0.62,"x",webglMaterial(0x465d70,0.3,0.82,"brushed"),48);
   addCyl(spin,"main-chuck",-1.68,0,0,0.58,0.62,"x",steel,48);
-  for(let i=0;i<3;i++){
-    const a=i/3*Math.PI*2+0.42;
+  const mainJaws=CHUCK_TYPES[mc.type].jaws;
+  for(let i=0;i<mainJaws;i++){
+    const a=i/mainJaws*Math.PI*2+0.42;
     const jaw=addBox(spin,"main-chuck",-1.86,Math.cos(a)*0.4,Math.sin(a)*0.4,0.26,0.17,0.17,
       webglMaterial(0x718da3,0.3,0.82));
     jaw.rotation.x=-a;
@@ -3433,6 +4200,15 @@ function buildBackSpindle(root){
     addCyl(spin,"back-chuck",3.465,Math.cos(a)*0.36,Math.sin(a)*0.36,0.032,0.025,"x",chuckDark,6);
   }
   addCyl(spin,"back-chuck",3.63,0,0,0.42,0.08,"x",webglMaterial(0x111417,0.36,0.68),44); /* 后端黑环Ø0.84 */
+  const sc=chuckConfig().sub;
+  if(sc.type==="three"||sc.type==="four"){ /* 卡盘卡爪（筒夹为三瓣缝） */
+    const jn=CHUCK_TYPES[sc.type].jaws;
+    for(let i=0;i<jn;i++){const a=i/jn*Math.PI*2+0.35;
+      const jaw=addBox(spin,"back-chuck",2.3,Math.cos(a)*0.24,Math.sin(a)*0.24,0.16,0.14,0.14,chuckDark);
+      jaw.rotation.x=-a;}
+  }
+  const scFs=clamp(sc.flange/92,0.65,1.6),scNs=clamp(sc.nose/35,0.55,1.9);
+  spin.scale.set(scNs,scFs,scFs);spin.position.x=2.26*(1-scNs); /* 鼻端固定，绕中心线旋转不抖 */
   markPickable(spin,"back-chuck");G.componentObjects["back-chuck"]=spin;
   addLabel(assembly,currentMachineModel().layout==="dualplate"?"背轴 Z2 / X2 / Y2":"背轴 Z2 / X2",4.45,1.05,0.45,0.2,"back-spindle");
 }
@@ -3599,9 +4375,25 @@ function buildAxesAndEffects(root){
   }
   G.chipPoints=makePoints(150,0xf5a400,0.035,0.9);
 }
-function latheFromProfile(profile,material,segments){
+function latheFromProfile(profile,material,segments,blankR){
   const pts=profile.map(function(p){return new THREE.Vector2(Math.max(0.001,p[0]),p[1]);});
   const geo=new THREE.LatheGeometry(pts,segments||48);
+  if(blankR&&material&&material.vertexColors!==undefined){
+    /* 已加工面高光与毛坯区分：r<毛坯半径处顶点色提亮，毛坯偏暗；
+       法向由 LatheGeometry 按轮廓重算，台阶/槽面光影真实。 */
+    const pos=geo.attributes.position,cols=new Float32Array(pos.count*3);
+    const yMin=Math.min.apply(null,profile.map(p=>p[1])),yMax=Math.max.apply(null,profile.map(p=>p[1]));
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i);
+      let r=blankR,best=1e9;
+      for(const p of profile){const d=Math.abs(p[1]-y);if(d<best){best=d;r=p[0];}}
+      const machined=r<blankR-0.008;
+      const v=machined?1.18:0.82;
+      cols[i*3]=v;cols[i*3+1]=v*(machined?1.0:0.97);cols[i*3+2]=v*(machined?1.02:0.94);
+    }
+    geo.setAttribute("color",new THREE.BufferAttribute(cols,3));
+    material=material.clone();material.vertexColors=true;
+  }
   const mesh=new THREE.Mesh(geo,material);
   mesh.rotation.z=-Math.PI/2;mesh.castShadow=true;mesh.receiveShadow=true;
   return mesh;
@@ -3610,7 +4402,24 @@ function latheFromProfile(profile,material,segments){
 /* 材料去除量：由已执行程序段推导（当前时刻之前切削过的最小直径/
    最大孔径），退刀不回长、拖动进度可复现。 */
 function materialRemovalAt(){
-  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.22,subBossR:0.16,subBore:0};
+  const out={mainR:0.34,mainFlangeR:0.34,mainBossR:0.34,mainBore:0,subR:0.22,subBossR:0.16,subBore:0,
+    mainProfile:null,subProfile:null,profileSig:"",cutRate:0};
+  /* 轮廓更新法 r(z)：旋转体一维半径数组，刀尖扫掠逐点取小。
+     z 程序坐标 +1.5..-12.5mm，0.25mm/格共56格；台阶/槽/倒角
+     随刀尖 X/Z 自然形成，不再是固定台阶示意。 */
+  const NZ=56,Z0=1.5,DZ=0.25;
+  const mainRz=new Array(NZ).fill(0.34),subRz=new Array(NZ).fill(0.22);
+  function sweepRz(arr,from,to,scale,rMax){
+    const steps=Math.min(400,Math.max(28,Math.ceil(Math.abs(to.z-from.z)/DZ*2),Math.ceil(Math.abs(to.x-from.x))));
+    for(let i=0;i<=steps;i++){
+      const f=i/steps,x=lerp(from.x,to.x,f),z=lerp(from.z,to.z,f);
+      if(Math.abs(x)>27)continue;
+      const idx=Math.round((Z0-z)/DZ);
+      if(idx<0||idx>=NZ)continue;
+      const r=clamp(Math.abs(x)/scale,0.02,rMax);
+      if(r<arr[idx])arr[idx]=r;
+    }
+  }
   if(simSource!=="program"||!programSim)return out;
   const t=programTime;
   const cache=materialRemovalAt._cache;
@@ -3621,10 +4430,13 @@ function materialRemovalAt(){
       if(!ev.cutting)continue;
       const st=ev.end<=t?ev.to:eventStateAt(events,t,channel);
       const station=st.station||ev.to.station||0;
-      if(channel==="main"&&station>=1&&station<=17&&Math.abs(st.pos.x)>=8&&!/M91|切断/.test(ev.op)){
-        const r=clamp(Math.abs(st.pos.x)/74,0.16,0.34);
-        out.mainR=Math.min(out.mainR,r);out.mainBossR=Math.min(out.mainBossR,r);
-        out.mainFlangeR=Math.max(0.3,Math.min(0.34,Math.max(out.mainFlangeR,r)));
+      if(channel==="main"&&station>=1&&station<=17&&!/M91|切断/.test(ev.op)){
+        sweepRz(mainRz,ev.from.pos,st.pos,74,0.34);
+        if(Math.abs(st.pos.x)>=8){
+          const r=clamp(Math.abs(st.pos.x)/74,0.16,0.34);
+          out.mainR=Math.min(out.mainR,r);out.mainBossR=Math.min(out.mainBossR,r);
+          out.mainFlangeR=Math.max(0.3,Math.min(0.34,Math.max(out.mainFlangeR,r)));
+        }
       }
       else if(channel==="main"&&station>=21&&st.pos.z<3)
         out.mainBore=Math.max(out.mainBore,clamp(Math.abs(st.pos.x)/76,0.08,0.2));
@@ -3634,6 +4446,7 @@ function materialRemovalAt(){
         if(/钻|镗|内径|内孔/.test(nm)){
           out.subBore=Math.max(out.subBore,clamp(Math.abs(st.pos.x)/110,0.04,0.13));
         }else{
+          sweepRz(subRz,ev.from.pos,st.pos,90,0.22);
           const r=clamp(Math.abs(st.pos.x)/90,0.09,0.22);
           out.subR=Math.min(out.subR,r);out.subBossR=Math.min(out.subBossR,Math.max(0.07,r*0.73));
         }
@@ -3642,6 +4455,15 @@ function materialRemovalAt(){
   }
   scan(programSim.mainEvents,"main");
   scan(programSim.subEvents,"sub");
+  out.mainProfile={z0:Z0,dz:DZ,r:mainRz};
+  out.subProfile={z0:Z0,dz:DZ,r:subRz};
+  out.profileSig=mainRz.map(v=>v.toFixed(2)).join(",")+"|"+subRz.map(v=>v.toFixed(2)).join(",");
+  /* 当前切削量（切屑密度/速度用）：进给×切深代理，真实 F/S 驱动 */
+  const cur=programStatesAt(t);
+  [cur.main,cur.sub].forEach(function(st){
+    if(st.cutting&&st.s>0&&st.f)out.cutRate=Math.max(out.cutRate,
+      clamp(Math.abs(st.f)*Math.abs(st.s)/60,0,3));
+  });
   materialRemovalAt._cache={sim:programSim,t:t,out:out};
   return out;
 }
@@ -3649,8 +4471,8 @@ function buildMainProfile(rs,step,phase){
   const G=WEBGL_SIM;
   if(G.mainProfile){G.groups.mainMoving.remove(G.mainProfile);disposeWebglObject(G.mainProfile);}
   const group=new THREE.Group();G.groups.mainMoving.add(group);G.mainProfile=group;
-  const steel=webglMaterial(barMaterial().color,0.22,0.9,"brushed");
-  const polished=webglMaterial(barMaterial().color,0.16,0.94,"brushed");
+  const steel=webglMaterial(barMaterial().color,barMaterial().rough??0.22,barMaterial().metal??0.9,"brushed");
+  const polished=webglMaterial(barMaterial().color,Math.max(0.1,(barMaterial().rough??0.22)-0.06),Math.min(1,(barMaterial().metal??0.9)+0.04),"brushed");
   const dark=webglMaterial(0x33475a,0.38,0.65);
   addCyl(group,"main-chuck",-1.22,0,0,0.2*barScale(),1.3*barLenScale(),"x",steel,44);
   let flangeR=0.22*barScale(),bossR=0.22*barScale(),boreR=0,cut=false;
@@ -3664,11 +4486,24 @@ function buildMainProfile(rs,step,phase){
     flangeR=rem.mainFlangeR;bossR=Math.min(rem.mainBossR,flangeR);boreR=rem.mainBore;
     cut=/M91|切断完成/.test(rs.main.op);
   }
-  const profile=[
+  let profile=[
     [0.001,-0.42],[flangeR*0.92,-0.42],[flangeR,-0.34],[flangeR,-0.02],
     [bossR,0.08],[bossR,0.34],[bossR*0.9,0.42],[0.001,0.42]
   ];
-  const part=latheFromProfile(profile,polished,56);
+  if(simSource!=="demo"){
+    const remP=materialRemovalAt();
+    if(remP.mainProfile){
+      /* r(z) -> lathe 轮廓：z=+1.5 前端面 y=+0.42，z=-12.5 y=-0.42 */
+      const mp=remP.mainProfile;
+      profile=[[0.001,-0.42]];
+      for(let i=mp.r.length-1;i>=0;i--){
+        const z=mp.z0-i*mp.dz,y=clamp((z+12.5)/14*0.84-0.42,-0.42,0.42);
+        profile.push([Math.max(0.02,mp.r[i]),y]);
+      }
+      profile.push([0.001,0.42]);
+    }
+  }
+  const part=latheFromProfile(profile,polished,56,0.34);
   part.position.set(-0.85,0,0);part.scale.x=0.65;part.userData.componentId="main-chuck";group.add(part);
   if(boreR>0){
     addCyl(group,"main-chuck",-0.285,0,0,boreR,0.035,"x",dark,40);
@@ -3707,7 +4542,20 @@ function buildSubProfile(rs,step,phase,visible){
     [grooveR,-0.03],[grooveR,0.01],[flangeR,0.055],[flangeR,0.19],
     [flangeR*0.9,0.235],[flangeR*0.9,0.28],[0.001,0.28]
   ];
-  const part=latheFromProfile(profile,polished,56);
+  let subProfilePts=profile;
+  if(simSource!=="demo"){
+    const remS=materialRemovalAt();
+    if(remS.subProfile){
+      const sp=remS.subProfile;
+      subProfilePts=[[0.001,0.28]];
+      for(let i=0;i<sp.r.length;i++){
+        const z=sp.z0-i*sp.dz,y=clamp(0.28-(1.5-z)/14*0.56,-0.28,0.28);
+        subProfilePts.push([Math.max(0.02,sp.r[i]),y]);
+      }
+      subProfilePts.push([0.001,-0.28]);
+    }
+  }
+  const part=latheFromProfile(subProfilePts,polished,56,0.22);
   part.position.set(2.0,0,0);part.userData.componentId="back-chuck";group.add(part);
   /* 端面中心孔 + 倒角环，轮廓更清晰 */
   addCyl(group,"back-chuck",1.72,0,0,boreR,0.03,"x",dark,36);
@@ -3721,7 +4569,7 @@ function buildSubProfile(rs,step,phase,visible){
   markPickable(group,"back-chuck");
 }
 function webglModelKey(){
-  return [machineModelId,currentGuideMode(),prod,barStockText(),JSON.stringify(toolConfig.machine.groups),
+  return [machineModelId,currentGuideMode(),prod,barStockText(),JSON.stringify(chuckConfig()),JSON.stringify(toolConfig.machine.groups),
     productTools(prod).map(function(t){
       return [t.id,t.code,t.station,t.name,t.channel,t.group,t.order,t.enabled,t.shape||"",t.typeId||""].join(":");
     }).join(";")].join("|");
@@ -3769,7 +4617,7 @@ function initWebglSim(canvas){
     G.scene.background=new THREE.Color(0xe8f0f7);
     G.scene.fog=new THREE.Fog(0xe8f0f7,18,34);
     G.camera=new THREE.PerspectiveCamera(44,1,0.1,60);
-    const hemi=new THREE.HemisphereLight(0xffffff,0x7d95ab,0.82);G.scene.add(hemi);
+    const hemi=new THREE.HemisphereLight(0xffffff,0x7d95ab,0.82);G.scene.add(hemi);G.hemiLight=hemi;
     const key=new THREE.DirectionalLight(0xffffff,1.72);
     key.position.set(-4,8,7);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
@@ -3777,7 +4625,8 @@ function initWebglSim(canvas){
     key.shadow.camera.top=7;key.shadow.camera.bottom=-5;
     key.shadow.camera.near=1;key.shadow.camera.far=24;key.shadow.bias=-0.0004;
     G.scene.add(key);G.keyLight=key;
-    const fill=new THREE.DirectionalLight(0xbcd7f5,0.55);fill.position.set(7,3,5);G.scene.add(fill);
+    const fill=new THREE.DirectionalLight(0xbcd7f5,0.55);fill.position.set(7,3,5);G.scene.add(fill);G.fillLight=fill;
+    if(window.__resEnv)applyResEnv();
     const rim=new THREE.PointLight(0x9fd4ec,0.75,18);rim.position.set(0,3.4,-2.5);G.scene.add(rim);
     const work=new THREE.SpotLight(0xfff2cc,0.9,16,0.72,0.45,1.2);
     work.position.set(-0.4,3.25,1.55);work.target.position.set(0,0,0);
@@ -3886,19 +4735,27 @@ function updateEffects(now,rs,mainTip,subTip){
   if(rs.sub.cutting&&rs.sub.s>0)targets.push(subTip);
   const hp=G.chipPoints.geometry.attributes.position.array;
   const quality=simOptions.quality;
+  const fx=window.__resEffects||{};
+  const cutRate=simSource==="program"?clamp(materialRemovalAt().cutRate,0.15,3):1;
+  const chipTotal=hp.length/3;
+  const chipShow=Math.round(chipTotal*clamp(0.25+cutRate*0.45,0.25,1)*
+    clamp((fx.chipCount||150)/150,0.5,1.6));
+  G.chipPoints.geometry.setDrawRange(0,Math.min(chipTotal,chipShow));
+  const chipSpeed=(fx.chipSpeed||1)*(0.7+cutRate*0.35);
   for(let i=0;i<hp.length/3;i++){
     const dst=targets[i%targets.length];
     /* 每颗切屑有固定种子与连续生命周期：从接触点沿切向飞出后重力下落，
        不再整屏随机跳点 */
     const seed=((i*53)%100)/100,seed2=((i*97)%100)/100;
-    const age=((now/850)+seed)%1;
-    const vx=(seed2-0.35)*0.55,vy=0.85+seed*0.75,vz=0.55+seed2*0.7;
+    const age=((now/(850/chipSpeed))+seed)%1;
+    const vx=(seed2-0.35)*0.55*chipSpeed,vy=(0.85+seed*0.75)*chipSpeed,vz=(0.55+seed2*0.7)*chipSpeed;
     hp[i*3]=dst[0]+vx*age;
     hp[i*3+1]=dst[1]+vy*age-1.55*age*age;
     hp[i*3+2]=dst[2]+vz*age;
   }
   G.chipPoints.geometry.attributes.position.needsUpdate=true;
-  G.chipPoints.material.size=quality?0.04:0.034;
+  G.chipPoints.material.size=(fx.chipSize||(quality?0.04:0.034))*(0.85+cutRate*0.15);
+  if(fx.chipColor)G.chipPoints.material.color.set(fx.chipColor);
 }
 function drawWebglSim(now){
   const G=WEBGL_SIM,canvas=$("cv3d");
@@ -4018,6 +4875,7 @@ function drawWebglSim(now){
   const remKey=materialRemovalAt();
   const profileKey=[simSource,step,Math.round(phase*24),mainState.station,
     remKey.mainBossR.toFixed(3),remKey.mainBore.toFixed(3),remKey.subBossR.toFixed(3),remKey.subBore.toFixed(3),
+    remKey.profileSig||"",window.__resApplied?window.__resApplied.version:"",
     subVisible].join("|");
   if(profileKey!==G.profileKey){
     G.profileKey=profileKey;
@@ -4484,21 +5342,41 @@ function compileChannel(channel,text,options){
     return ev;
   }
   function moveDuration(from,to,rapid){
+    /* 物理换算：X 为直径编程，径向距离=ΔX/2；快移按官网各轴 m/min，
+       进给 G98=F mm/min、G99=F×S mm/min，时长=距离/速度，不做假钳制 */
     const dx=(to.x-from.x)/2,dz=to.z-from.z,dy=(to.y||0)-(from.y||0);
     const dist=Math.hypot(dx,dz,dy);
-    if(dist<0.001)return 0.18;
-    if(rapid)return clamp(0.16+dist/72,0.16,1.5);
-    let mmMin=120;
-    if(state.feedMode==="G98"&&state.f)mmMin=Math.max(20,state.f);
-    else if(state.f&&state.s)mmMin=Math.max(12,state.f*state.s);
-    else if(state.f)mmMin=Math.max(20,state.f*1000);
-    return clamp(dist/mmMin*60,0.14,5);
+    if(dist<0.001)return 0.02;
+    if(rapid){
+      const r=modelPhys().rapidMmMin||{};
+      const rx=channel==="main"?(r.x1||24000):(r.x2||24000);
+      const rz=channel==="main"?(r.z1||24000):(r.z2||24000);
+      const ry=channel==="main"?(r.y1||24000):(r.y2||24000);
+      return Math.max(Math.abs(dx)/rx,Math.abs(dz)/rz,Math.abs(dy)/ry)*60;
+    }
+    let mmMin=0;
+    if(state.feedMode==="G98"&&state.f)mmMin=state.f;
+    else if(state.f&&state.s)mmMin=state.f*state.s;
+    if(!(mmMin>0))return 0.18;
+    return dist/mmMin*60;
   }
   function moveTo(target,op,meta){
     meta=meta||{};
+    /* 底层拦截：主轴 X 为直径值，X<-2 为负直径异常（X-1/X-0.5
+       过中心切断合法）。钳制到 X-2 并报红灯，模拟绝不跑到
+       X-5 之类负直径位置；背轴 X 负值是另一侧刀位，合法不钳。 */
+    if(channel==="main"&&target.x<-2){
+      lint.push(lintItem("red",channel,meta.line||state.line,
+        "主轴 X 直径值异常为负：X"+target.x+"，已钳制到 X-2 拦截，模拟不执行负直径位移，请改程序"));
+      target=Object.assign({},target,{x:-2});
+    }
+    if(channel==="main"&&meta.path)meta.path=meta.path.map(pt=>pt.x<-2?Object.assign({},pt,{x:-2}):pt);
     const from=Object.assign({},state.pos);
     const rapid=meta.rapid!==undefined?meta.rapid:state.motion==="G00";
     const duration=meta.duration||moveDuration(from,target,rapid);
+    if(channel==="main"&&Math.abs(target.z-from.z)>mainTravelMm()){
+      lint.push(lintItem("red",channel,meta.line||state.line,"单段 Z 位移 "+Math.abs(target.z-from.z).toFixed(1)+"mm 超主轴行程 "+mainTravelMm()+"mm（"+(currentGuideMode()==="none"?"无导套":"有导套")+"，官网参数），实机将超程报警"));
+    }
     if(rapid&&segmentHitsMaterial(channel,from,target)){
       lint.push(lintItem("red",channel,meta.line||state.line,"G00 快移轨迹穿过工件材料区，可能撞刀"));
     }
@@ -4644,7 +5522,11 @@ function compileChannel(channel,text,options){
     mCodes.forEach(m=>{
       if(!KNOWN_M.has(m))lint.push(lintItem("yellow",channel,lineObj.line,"未知 M 代码 M"+m+"，已显示并跳过该功能"));
     });
-    if(hasWord(words,"S"))state.s=Math.abs(firstWord(words,"S"));
+    if(hasWord(words,"S")){const _s=Math.abs(firstWord(words,"S"));const _p=modelPhys();
+      const _live=/动力|侧铣/.test(state.group||"");
+      const _max=_live?_p.liveRpm:(channel==="main"?_p.mainRpm:_p.subRpm);
+      if(_max&&_s>_max){lint.push(lintItem("yellow",channel,lineObj.line,"S"+Math.round(_s)+" 超过机型最高转速 "+_max+" rpm（"+(_live?"动力头":channel==="main"?"主轴":"背轴")+"，官网参数），模拟已钳制到上限"));state.s=_max;}
+      else state.s=_s;}
     if(hasWord(words,"F"))state.f=Math.abs(firstWord(words,"F"));
     if(gCodes.includes(98))state.feedMode="G98";
     if(gCodes.includes(99))state.feedMode="G99";
@@ -4729,7 +5611,6 @@ function compileChannel(channel,text,options){
       if(!rapid&&(!state.s||state.spindle==="停")){
         lint.push(lintItem("yellow",channel,lineObj.line,state.motion+" 切削时主轴未转或 S 为 0"));
       }
-      if(channel==="main"&&target.x<-2)lint.push(lintItem("red",channel,lineObj.line,"主轴 X 直径值异常为负：X"+target.x));
       if(Math.abs(target.x)>110||Math.abs(target.z)>130)lint.push(lintItem("yellow",channel,lineObj.line,"坐标超出常用行程范围，请核对"));
       let path=null;
       if(state.motion==="G02"||state.motion==="G03"){
@@ -4751,7 +5632,9 @@ function compileChannel(channel,text,options){
       pushEvent(waitCode?0.35:0.28,macroOp||opParts.join(" · ")||lineObj.clean,st=>{
         st.wait=waitCode;
       },{line:lineObj.line,raw:lineObj.raw,wait:waitCode,unknown:unknown});
-    }else if(lineObj.clean&&!/^O\d+/.test(lineObj.clean)&&lineObj.clean!=="%"){
+    }else if(lineObj.clean&&!/^O\d+/.test(lineObj.clean)&&lineObj.clean!=="%"
+        &&!hasWord(words,"T")&&!/^N\d+$/.test(lineObj.clean.replace(/\s+/g,""))){
+      /* 纯 T 换刀行已在上方处理、纯 N 标号行是段号，都不是未识别行 */
       lint.push(lintItem("yellow",channel,lineObj.line,"未识别行，已跳过："+lineObj.clean));
       pushEvent(0.18,"未识别，已跳过",null,{line:lineObj.line,raw:lineObj.raw,unknown:true});
     }
@@ -5041,6 +5924,7 @@ function runEditedProgram(){
   store.set(editorKey(editorChannel),editorPrograms[editorChannel]);
   setSimSource("program",document.querySelector('#simSourceSeg button[data-source="program"]'));
   programTime=0;compileProgramSim(true);
+  if(!redGateCheck(()=>runEditedProgram()))return;
   simPlaying=true;simLastTs=0;updatePlayBtn();startSimLoop();
   $("simStage").scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -5478,6 +6362,7 @@ function nextOperationBoundary(){
   return programSim.duration;
 }
 function runSingleOperation(){
+  if(!redGateCheck(()=>runSingleOperation()))return;
   if(simSource==="program"&&programSim&&programTime>=programSim.duration-0.001)programTime=0;
   if(simSource==="demo"&&simProgress>=SIM_STEPS.length-1)simProgress=0;
   singleOpTarget=nextOperationBoundary();
@@ -5552,6 +6437,7 @@ function restoreSimPanelState(){
 /* ===== 本地文件导入/导出程序（只在本机读取，不上传） ===== */
 let pendingImports=[],importTarget="archive";
 function pickLocalPrograms(target){importTarget=target;const inp=$("localProgInput");inp.value="";inp.click();}
+function importProgramFromProgPage(){setSecondary("prog","archive",document.querySelector('#progSubnav button[data-secondary="archive"]'));pickLocalPrograms("archive");}
 function detectProgramMeta(name,text){
   const o=(text.match(/(?:^|\n)\s*O\s*(\d{3,5})\b/i)||name.match(/O\s*(\d{3,5})/i)||[])[1];
   const sub=/背轴|副轴|SUB|PATH2|O3202|O4383/i.test(name+" "+text.slice(0,600));
@@ -5625,6 +6511,160 @@ function exportProgramFile(name,text){
 function exportArchiveProgram(){exportProgramFile(($("progSel").value||"program").replace(/[\\/:*?"<>|]/g,"_")+".nc",$("progText").value);}
 function exportEditorProgram(){exportProgramFile((editorChannel==="main"?"MAIN":"SUB")+".nc",$("simCode").value);}
 
+/* ===== 联网资源包（机主批准）：多源下载 + SHA-256 校验 + 本地缓存 + 降级内置 =====
+   清单 resources.json 与 OTA 同仓库 zliu67973-svg/cnc-workbench、同多源逻辑。
+   类别：textures/env/effects/data 已落地；model-pack/recognition-model/physics
+   为 reserved 接口预留，清单标注、设置页明示，不下载不假装。 */
+const RES_BASES=[
+  "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/",
+  "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/",
+  "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/",
+  "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/"];
+function resBases(){
+  const o=store.get("resBaseOverride","");
+  return o?[o].concat(RES_BASES):RES_BASES;
+}
+async function sha256Hex(buf){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    const h=await crypto.subtle.digest("SHA-256",buf);
+    return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return sha256HexPure(new Uint8Array(buf));
+}
+/* 纯 JS SHA-256（file:// 非安全上下文无 crypto.subtle 时的兜底） */
+function sha256HexPure(bytes){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l=bytes.length,bitLen=l*8;
+  const total=Math.ceil((l+9)/64)*64,msg=new Uint8Array(total);
+  msg.set(bytes);msg[l]=0x80;
+  const dv=new DataView(msg.buffer);
+  dv.setUint32(total-4,bitLen>>>0);dv.setUint32(total-8,Math.floor(bitLen/4294967296));
+  const w=new Uint32Array(64),rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let off=0;off<total;off+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+    for(let i=16;i<64;i++){
+      const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+      const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g);
+      const t1=(h+S1+ch+K[i]+w[i])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22),mj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+mj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H=[(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+  }
+  return H.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+function bufToDataUrl(buf,mime){
+  const bytes=new Uint8Array(buf);let bin="";
+  for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return "data:"+mime+";base64,"+btoa(bin);
+}
+async function fetchWithTimeout(url,ms){
+  const ctl=window.AbortController?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),ms||15000):0;
+  try{return await fetch(url,ctl?{signal:ctl.signal}:undefined);}
+  finally{if(timer)clearTimeout(timer);}
+}
+function resPackStatusText(extra){
+  const meta=store.get("resPackMeta",null);
+  const cats=meta&&meta.categories?Object.keys(meta.categories).map(function(k){
+    const c=meta.categories[k];
+    return "• "+c.label+"："+(c.status==="ready"?"已落地":(c.status==="reserved"?"接口预留（待真机验证）":c.status));
+  }).join("\n"):"";
+  return (meta?("资源包版本："+meta.version+" · 大小："+Math.round(meta.totalSize/1024)+" KB · 来源："+meta.source+"\n下载于 "+meta.at+"，已缓存本地，离线可用。")
+    :"资源包：内置（未下载，离线可用）")+(cats?"\n"+cats:"")+(extra?"\n"+extra:"");
+}
+function refreshResPackStatus(extra){
+  const el=$("resPackStatus");if(el)el.textContent=resPackStatusText(extra);
+}
+function applyResEnv(){
+  const env=window.__resEnv,G=WEBGL_SIM;
+  if(!env||!G.renderer)return;
+  if(env.exposure)G.renderer.toneMappingExposure=env.exposure;
+  if(G.hemiLight&&env.hemi)G.hemiLight.intensity=env.hemi;
+  if(G.keyLight){if(env.key)G.keyLight.intensity=env.key;
+    if(env.keyColor)G.keyLight.color.set(env.keyColor);}
+  if(G.fillLight){if(env.fill)G.fillLight.intensity=env.fill;
+    if(env.fillColor)G.fillLight.color.set(env.fillColor);}
+}
+function applyResourcePackFromCache(){
+  const cache=store.get("resPackCache",null),meta=store.get("resPackMeta",null);
+  if(!cache||!meta){window.__resApplied=null;return false;}
+  window.__resTextures={};
+  Object.keys(cache).forEach(function(name){
+    const item=cache[name];
+    if(item.category==="textures")window.__resTextures[item.kind]=item.data;
+    else if(item.kind==="env"){try{window.__resEnv=JSON.parse(item.data);}catch(e){}}
+    else if(item.kind==="effects"){try{window.__resEffects=JSON.parse(item.data);}catch(e){}}
+    else if(item.kind==="tool-library"){
+      try{const lib=JSON.parse(item.data);
+        (lib.tools||[]).forEach(function(t){
+          if(t&&t.id&&!TOOL_LIBRARY.some(x=>x.id===t.id))TOOL_LIBRARY.push(t);});
+      }catch(e){}
+    }
+  });
+  window.__resApplied={version:meta.version,totalSize:meta.totalSize};
+  if(typeof WEBGL_SIM!=="undefined"){
+    WEBGL_SIM.textureCache={};WEBGL_SIM.materialCache={};WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";
+  }
+  applyResEnv();
+  return true;
+}
+let resPackBusy=false;
+async function updateResourcePack(){
+  if(resPackBusy)return;resPackBusy=true;
+  const btn=$("resPackBtn");if(btn)btn.disabled=true;
+  refreshResPackStatus("正在多源下载清单 resources.json …");
+  let lastErr="";
+  try{
+    for(const base of resBases()){
+      try{
+        const mr=await fetchWithTimeout(base+"resources.json?ts="+Date.now(),15000);
+        if(!mr.ok)throw new Error("清单 HTTP "+mr.status);
+        const manifest=await mr.json();
+        if(!manifest||!Array.isArray(manifest.files))throw new Error("清单格式不对");
+        const cache={};let done=0;
+        for(const f of manifest.files){
+          const fr=await fetchWithTimeout(base+f.path,30000);
+          if(!fr.ok)throw new Error(f.path+" HTTP "+fr.status);
+          const buf=await fr.arrayBuffer();
+          const sha=await sha256Hex(buf);
+          if(sha!==String(f.sha256).toLowerCase())
+            throw new Error(f.path+" SHA-256 校验失败，已丢弃整包降级内置");
+          const isTex=f.category==="textures";
+          cache[f.name]={category:f.category,kind:f.kind,
+            data:isTex?bufToDataUrl(buf,"image/png"):new TextDecoder().decode(buf)};
+          done++;refreshResPackStatus("下载校验中 "+done+"/"+manifest.files.length+"（"+base+"）");
+        }
+        store.set("resPackCache",cache);
+        store.set("resPackMeta",{version:manifest.version,totalSize:manifest.totalSize,
+          categories:manifest.categories,source:base,at:new Date().toLocaleString()});
+        applyResourcePackFromCache();
+        refreshResPackStatus("✅ 资源包 "+manifest.version+" 已下载、SHA-256 全部校验通过并应用（纹理/环境/效果/数据已生效），之后离线可用。");
+        drawSimFrame(performance.now());
+        return;
+      }catch(e){lastErr=String(e&&e.message||e);}
+    }
+    refreshResPackStatus("⚠ 下载失败（"+lastErr+"），已降级内置资源，模拟不受影响。联网后可重试。");
+  }finally{resPackBusy=false;if(btn)btn.disabled=false;}
+}
+function clearResourcePack(){
+  try{localStorage.removeItem("resPackCache");localStorage.removeItem("resPackMeta");}catch(e){}
+  window.__resTextures=null;window.__resEnv=null;window.__resEffects=null;window.__resApplied=null;
+  if(typeof WEBGL_SIM!=="undefined"){
+    WEBGL_SIM.textureCache={};WEBGL_SIM.materialCache={};WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";
+    if(WEBGL_SIM.renderer)WEBGL_SIM.renderer.toneMappingExposure=1.0;
+  }
+  refreshResPackStatus("已清除缓存，回到内置资源。");
+  drawSimFrame(performance.now());
+}
+
 /* ===== OTA ===== */
 const DEFAULT_OTA_URL="https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json";
 const KNOWN_OTA_RE=/^https:\/\/(raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|(?:cdn|fastly|gcore|testingcf)\.jsdelivr\.net\/gh\/zliu67973-svg\/cnc-workbench@|api\.github\.com\/repos\/zliu67973-svg\/cnc-workbench\/contents\/|raw\.githack\.com\/zliu67973-svg\/cnc-workbench\/|gh-proxy\.com\/https:\/\/raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|ghproxy\.net\/https:\/\/raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|cdn\.statically\.io\/gh\/zliu67973-svg\/cnc-workbench\/).*update\.json/;
@@ -5645,6 +6685,8 @@ function initSet(){
   store.set("otaUrl",$("otaUrl").value);
   $("otaSourceStatus").textContent=otaSourceStatusText(migrated);
   $("lastCheck").textContent=store.get("lastCheck","从未");
+  refreshGeminiKeyStatus();
+  refreshResPackStatus();
   if(b&&$("otaUrl").value)setTimeout(function(){checkUpdate(true);},2500);
 }
 function saveOta(){
@@ -5675,6 +6717,7 @@ function rollback(){
   const b=bridge();
   if(b)b.rollbackHtml();else $("otaMsg").textContent="网页预览无内置版概念。";
 }
+applyResourcePackFromCache();
 restoreSimPanelState();renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
 </script>
 <style>
@@ -5737,7 +6780,8 @@ body.filament-on #cv3d{opacity:0}
       jog:{z1:jogOffsets.z1,x1:jogOffsets.x1,y1:jogOffsets.y1,
         x2:jogOffsets.x2,z2:jogOffsets.z2,y2:jogOffsets.y2||0},
       coords:coords,actualS:{main:actualS.main,sub:actualS.sub},
-      follow:simFollow,followMode:simFollowMode,material:materialRemovalAt()};
+      follow:simFollow,followMode:simFollowMode,material:materialRemovalAt(),
+      chuck:chuckConfig()}; /* 夹头选择/尺寸同步 Filament（原生层绕鼻端缩放） */
   }
   const origDraw3D=draw3D;
   draw3D=function(now){
@@ -6691,6 +7735,42 @@ button.act .hx-ripple{background:radial-gradient(circle,rgba(255,255,255,.65),tr
 @media(max-width:380px){.sim-quick-tools button{padding:7px 7px;font-size:11px}
   .progress-meta{gap:4px}.sim-quick-tools{gap:4px}}
 @media(prefers-reduced-motion:reduce){.sim-quick-tools button{transition:none}}
+/* 选刀页全屏：消除卡片上方半截空白；刀具卡片等高整齐 */
+.tool-steps{display:flex;align-items:center;gap:7px;margin:2px 2px 10px;font-size:13px;color:var(--muted,#5A6478)}
+.tool-steps span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(17,17,19,.07)}
+.tool-steps span.on{color:#B4791F;font-weight:700}
+.tool-steps i{font-style:normal;opacity:.5}
+.tool-side-nav button{font-size:16px;font-weight:700;padding:12px 0}
+.tool-group-title{font-size:15px;font-weight:800;margin:16px 2px 8px;color:#1d1d1f}
+#toolPickerCard{position:fixed;inset:0;z-index:80;margin:0;border-radius:0;overflow-y:auto;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  background:rgba(246,246,244,.92)}
+#toolPickerCard[hidden]{display:none}
+#batchToolCard{position:fixed;inset:0;z-index:81;margin:0;border-radius:0;overflow-y:auto;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  background:rgba(246,246,244,.94)}
+#batchToolCard[hidden]{display:none}
+.batch-tool-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;
+  padding:11px 12px;margin:9px 0;border-radius:18px;border:1px solid rgba(180,121,31,.30);
+  background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(17,17,19,.05)}
+.batch-tool-row.low{border-color:rgba(217,119,6,.65);background:rgba(255,251,235,.9)}
+.batch-tool-row input[type=checkbox]{width:54px;height:32px;margin-top:2px;flex:none}
+.batch-tool-row select{width:100%;margin:5px 0 0}
+.batch-tool-meta{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:4px}
+.batch-conf{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;
+  background:rgba(242,201,122,.5);color:#7a4d0d;border:1px solid rgba(180,121,31,.4)}
+.batch-conf.low{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+#toolsSubnav .batch-camera-tab{color:#7a4d0d}
+.tool-lib-grid{grid-auto-rows:1fr}
+.tool-lib-item{height:78px;min-height:78px;box-sizing:border-box;overflow:hidden}
+.tool-lib-item>span:last-child{min-width:0}
+.tool-lib-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool-lib-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 查询页外壳 Native 适配（功能布局不动；内页 query.html 同步 Native） */
+.query-shell{padding:0;overflow:hidden;border-radius:26px}
+.query-head{background:transparent;border-bottom:1px solid #DCDCD8}
+.query-head h2{margin:0}
+.query-frame{background:#F6F6F4}
 </style>
 <script>
 /* Native: remove light WebGL backdrop (CSS atmosphere instead), hero figure */
