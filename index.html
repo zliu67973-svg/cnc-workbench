@@ -6939,6 +6939,7 @@ function openFinishedContour(auto){
   const card=$("contourCard");if(!card)return;
   card.hidden=false;
   document.body.style.overflow="hidden";
+  bindContourTouch();
   renderContour();
 }
 function closeFinishedContour(){
@@ -6965,6 +6966,7 @@ function setContourSection(sec,btn){
 function contourZoomBy(f){contourState.zoom=clamp(contourState.zoom*f,0.4,4);renderContour();}
 function contourResetView(){contourState.yaw=-0.55;contourState.pitch=0.42;contourState.zoom=1;renderContour();}
 function renderContour(){
+  bindContourTouch();
   const d=finishedProfile(contourState.channel);
   contourState.data=d;
   const dims=$("contourDims"),note=$("contourNote"),sub=$("contourSub");
@@ -7153,18 +7155,22 @@ function drawContour3d(d){
   ctx.fillStyle="#6E6E73";ctx.font="12px -apple-system,sans-serif";ctx.textAlign="center";
   ctx.fillText((sec==="full"?"完整":sec==="half"?"半剖":"剖面")+" · φ"+contourFmt(d.maxDia)+" × 长 "+contourFmt(d.length)+" mm · 拖动旋转",W/2,H-14);
 }
-/* 3D 拖动旋转 + 双指缩放 */
-(function(){
-  const cv=$("contourCanvas");if(!cv)return;
-  const pointers=new Map();let lastDist=0;
-  cv.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);});
-  cv.addEventListener("pointermove",e=>{
-    if(!pointers.has(e.pointerId)||contourState.view!=="3d")return;
-    const prev=pointers.get(e.pointerId);
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+/* 3D 拖动旋转 + 双指缩放。轮廓卡片 HTML 在 body 末尾、主脚本之后，
+   旧版立即执行时画布尚不存在导致事件从未绑定（真机无法拖动）。
+   改为打开/渲染时懒绑定（幂等），pointer + touch 双通道。 */
+let contourTouchBound=false;
+function bindContourTouch(){
+  const cv=$("contourCanvas");if(!cv||contourTouchBound)return;
+  contourTouchBound=true;
+  cv.style.touchAction="none";
+  const pointers=new Map();let lastDist=0,pointerSeen=false;
+  function moveTo(id,x,y){
+    if(!pointers.has(id)||contourState.view!=="3d")return;
+    const prev=pointers.get(id);
+    pointers.set(id,{x:x,y:y});
     if(pointers.size===1){
-      contourState.yaw+=(e.clientX-prev.x)*0.01;
-      contourState.pitch=clamp(contourState.pitch+(e.clientY-prev.y)*0.008,-1.2,1.2);
+      contourState.yaw+=(x-prev.x)*0.01;
+      contourState.pitch=clamp(contourState.pitch+(y-prev.y)*0.008,-1.2,1.2);
       renderContour();
     }else if(pointers.size===2){
       const pts=Array.from(pointers.values());
@@ -7172,12 +7178,37 @@ function drawContour3d(d){
       if(lastDist>0)contourState.zoom=clamp(contourState.zoom*dist/lastDist,0.4,4);
       lastDist=dist;renderContour();
     }
-  });
-  const up=e=>{pointers.delete(e.pointerId);if(pointers.size<2)lastDist=0;};
+  }
+  function upId(id){pointers.delete(id);if(pointers.size<2)lastDist=0;}
+  cv.addEventListener("pointerdown",e=>{
+    pointerSeen=true;
+    if(contourState.view!=="3d")return;
+    e.preventDefault();
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  },{passive:false});
+  cv.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    e.preventDefault();moveTo(e.pointerId,e.clientX,e.clientY);
+  },{passive:false});
+  const up=e=>upId(e.pointerId);
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  /* touch 兜底：个别 WebView pointer 事件不完整时仍可拖 */
+  cv.addEventListener("touchstart",e=>{
+    if(pointerSeen||contourState.view!=="3d")return;
+    e.preventDefault();
+    for(const t of e.changedTouches)pointers.set("t"+t.identifier,{x:t.clientX,y:t.clientY});
+  },{passive:false});
+  cv.addEventListener("touchmove",e=>{
+    if(pointerSeen||contourState.view!=="3d")return;
+    e.preventDefault();
+    for(const t of e.changedTouches)moveTo("t"+t.identifier,t.clientX,t.clientY);
+  },{passive:false});
+  const tup=e=>{for(const t of e.changedTouches)upId("t"+t.identifier);};
+  cv.addEventListener("touchend",tup);cv.addEventListener("touchcancel",tup);
   cv.addEventListener("wheel",e=>{if(contourState.view!=="3d")return;e.preventDefault();
     contourState.zoom=clamp(contourState.zoom*(e.deltaY<0?1.1:0.9),0.4,4);renderContour();},{passive:false});
-})();
+}
 
 restoreSimPanelState();renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
 </script>
@@ -8244,7 +8275,9 @@ button.act .hx-ripple{background:radial-gradient(circle,rgba(255,255,255,.65),tr
 .contour-stage{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);
   border-radius:26px;box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(17,17,19,.07);
   padding:10px;margin-bottom:12px}
-#contourCanvas{display:block;width:100%;height:360px;touch-action:none;border-radius:18px;
+#contourCanvas{display:block;width:100%;height:360px;touch-action:none!important;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  position:relative;z-index:2;border-radius:18px;
   background:linear-gradient(180deg,#FDFDFB,#F1F1EE)}
 .contour-zoom{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
 .contour-zoom button{min-height:40px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
