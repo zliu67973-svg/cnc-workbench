@@ -1065,6 +1065,16 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <button class="ghost" onclick="saveOta()">保存更新源</button>
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate(false)">检查更新</button>
+    <div id="otaDl" hidden style="margin-top:12px;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:16px;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <b id="otaDlPhase" style="font-size:16px">正在下载更新…</b>
+        <b id="otaDlPct" style="font-size:30px;color:#B4791F;line-height:1">0%</b>
+      </div>
+      <div role="progressbar" aria-label="更新下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="otaDlBarWrap" style="height:18px;background:#ECECE9;border-radius:999px;overflow:hidden;margin:10px 0">
+        <div id="otaDlBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#B4791F,#F2C97A);transition:width .35s ease"></div>
+      </div>
+      <p id="otaDlDetail" style="margin:0;font-size:14px;line-height:1.6;color:#111113">准备下载…</p>
+    </div>
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
     <p id="otaMsg" role="status" style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55;min-height:24px">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
@@ -6683,6 +6693,45 @@ function saveOta(){
 }
 function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaSourceStatus").textContent=otaSourceStatusText(false);$("otaMsg").textContent="已恢复默认更新源（GH Proxy 默认稳定源 + GitHub API + jsDelivr Fastly/Gcore/TestingCF 并行）";}
 let otaCheckInFlight=false,otaWatchdog=null,otaHeartbeat=null,otaStartedAt=0;
+let otaDlMax=0,otaDlTotal=0,otaDlActive=false;
+function otaFmtMB(b){return (b/1048576).toFixed(1);}
+function otaFmtEta(s){if(!isFinite(s)||s<0)return "计算中";s=Math.round(s);
+  if(s<60)return "约 "+s+" 秒";const m=Math.floor(s/60);return "约 "+m+" 分 "+(s%60)+" 秒";}
+function otaDlReset(){otaDlMax=0;otaDlTotal=0;otaDlActive=false;
+  const d=$("otaDl");if(d)d.hidden=true;}
+function otaDlShow(phase,pct,detail,color){
+  const d=$("otaDl");if(!d)return;
+  if(d.hidden){d.hidden=false;setTimeout(function(){try{d.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}},60);}
+  pct=Math.max(0,Math.min(100,Math.round(pct)));
+  $("otaDlPhase").textContent=phase;
+  $("otaDlPct").textContent=pct+"%";
+  $("otaDlPct").style.color=color||"#B4791F";
+  const bar=$("otaDlBar");bar.style.width=pct+"%";
+  bar.style.background=color==="red"?"#C62828":color==="green"?"#2E7D32":"linear-gradient(90deg,#B4791F,#F2C97A)";
+  $("otaDlBarWrap").setAttribute("aria-valuenow",pct);
+  $("otaDlDetail").textContent=detail;}
+window.onOtaDownloadProgress=function(raw){
+  let d=raw;try{if(typeof raw==="string")d=JSON.parse(raw);}catch(e){return;}
+  if(!d)return;
+  otaDlActive=true;otaStopTimers(); /* download phase: no 45s watchdog/heartbeat overwrite */
+  const done=+d.downloaded||0,total=+d.total||0;
+  if(total>0)otaDlTotal=total;
+  if(done>otaDlMax)otaDlMax=done; /* resume/source switch never goes backwards */
+  const shown=Math.min(otaDlMax,otaDlTotal||otaDlMax);
+  let pct=otaDlTotal>0?shown*100/otaDlTotal:(+d.percent||0);
+  const speed=+d.speed||0; /* bytes/sec */
+  const eta=(otaDlTotal>shown&&speed>0)?(otaDlTotal-shown)/speed:-1;
+  const size=otaDlTotal>0?otaFmtMB(shown)+" / "+otaFmtMB(otaDlTotal)+" MB":otaFmtMB(shown)+" MB";
+  const spd=speed>0?" · "+(speed/1048576).toFixed(2)+" MB/s":"";
+  const et=eta>=0?" · 剩余 "+otaFmtEta(eta):"";
+  const src=d.source?" · "+d.source:"";
+  if(d.phase==="verifying"){otaDlShow("下载完成，正在校验…",100,size+" · SHA-256 校验中"+src,"green");}
+  else if(d.phase==="installing"){otaDlShow("校验通过，正在打开安装器…",100,size+" · 请按系统提示安装"+src,"green");}
+  else if(d.phase==="done"){otaDlShow("更新下载完成 ✓",100,size+src,"green");}
+  else if(d.phase==="switching"){otaDlShow("换源续传中…",pct,size+spd+et+src+"（进度不归零）");}
+  else{otaDlShow("正在下载更新…",pct,size+spd+et+src);}
+  const btn=$("otaCheckBtn");if(btn)btn.disabled=true;
+};
 function otaSetStatus(msg,kind){const el=$("otaMsg");el.textContent=msg;
   el.style.background=kind==="ok"?"#EAF7EE":kind==="err"?"#FDECEC":"#FFF7E6";
   el.style.borderColor=kind==="ok"?"#2E7D32":kind==="err"?"#C62828":"#B4791F";}
@@ -6692,26 +6741,35 @@ function checkUpdate(auto){
   if(otaCheckInFlight){if(!auto)otaSetStatus("⏳ 正在检查更新中…已等待 "+Math.round((Date.now()-otaStartedAt)/1000)+" 秒，请稍候（最多约30秒）","wait");return;}
   if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
   if(!b){if(!auto)$("otaMsg").textContent="网页预览无法执行更新，请在安卓应用内操作。";return;}
-  store.set("otaUrl",url);otaCheckInFlight=true;$("otaCheckBtn").disabled=true;
+  store.set("otaUrl",url);otaDlReset();otaCheckInFlight=true;$("otaCheckBtn").disabled=true;
   otaStartedAt=Date.now();otaStopTimers();
   otaSetStatus("⏳ "+(auto?"自动检查更新":"正在检查更新")+"中…已等待 0 秒（多源并行取最高版本，最多约30秒，请勿关页面）","wait");
   otaHeartbeat=setInterval(function(){if(!otaCheckInFlight)return;
     const sec=Math.round((Date.now()-otaStartedAt)/1000);
-    const el=$("otaMsg");if(el&&/检查更新中|等待/.test(el.textContent))
+    const el=$("otaMsg");if(el&&!otaDlActive&&/检查更新中|等待/.test(el.textContent))
       el.textContent="⏳ 正在检查更新中…已等待 "+sec+" 秒（多源并行取最高版本，最多约30秒）";},1000);
-  otaWatchdog=setTimeout(function(){if(!otaCheckInFlight)return;
+  otaWatchdog=setTimeout(function(){if(!otaCheckInFlight||otaDlActive)return;
     otaCheckInFlight=false;otaStopTimers();$("otaCheckBtn").disabled=false;
     otaSetStatus("❌ 检查更新失败：45秒内所有更新源都没有返回（多半是当前网络连不上更新源）。\n请切换 Wi-Fi/移动网络后点「检查更新」重试；仍失败把自救地址粘贴到上方更新源保存再检查。","err");},45000);
   try{if(b.checkUpdate(url)===false){/* native already running */}}
   catch(e){otaCheckInFlight=false;otaStopTimers();$("otaCheckBtn").disabled=false;
     otaSetStatus("❌ 检查更新失败：调用更新组件出错（"+e+"）。请重启应用后重试。","err");}
 }
-window.onOtaProgress=function(msg){otaSetStatus("⏳ "+msg,"wait");const btn=$("otaCheckBtn");if(btn)btn.disabled=true;};
+window.onOtaProgress=function(msg){otaSetStatus("⏳ "+msg,"wait");const btn=$("otaCheckBtn");if(btn)btn.disabled=true;
+  const mm=String(msg).match(/([\d.]+)MB\s*\/\s*([\d.]+)MB（(\d+)%）\s*([\d.]+)MB\/s/);
+  if(mm){window.onOtaDownloadProgress({phase:"downloading",downloaded:+mm[1]*1048576,total:+mm[2]*1048576,speed:+mm[4]*1048576,percent:+mm[3]});}
+  else if(/下载完成|校验通过/.test(msg)){window.onOtaDownloadProgress({phase:/安装器/.test(msg)?"installing":"verifying",downloaded:otaDlTotal,total:otaDlTotal});}};
 window.onOtaResult=function(msg){
   otaCheckInFlight=false;otaStopTimers();
   const kind=/失败|无法|错误|超时/.test(msg)?"err":/已是最新|已更新|校验通过/.test(msg)?"ok":"wait";
   otaSetStatus((kind==="err"?"❌ ":kind==="ok"?"✅ ":"ℹ️ ")+msg+(kind==="err"?"\n点「检查更新」可重试；换网络或粘贴自救地址到更新源再试。":""),kind);
   const btn=$("otaCheckBtn");if(btn)btn.disabled=false;
+  if(otaDlActive){
+    if(kind==="err"){const pct=otaDlTotal>0?otaDlMax*100/otaDlTotal:0;
+      otaDlShow("下载失败，可重试续传",pct,"已下载 "+otaFmtMB(otaDlMax)+(otaDlTotal>0?" / "+otaFmtMB(otaDlTotal):"")+" MB，点「检查更新」从已有进度续传","red");}
+    else if(/已是最新/.test(msg)){otaDlReset();}
+    else{otaDlShow("更新完成 ✓",100,"下载与校验完成","green");}
+    otaDlActive=false;}
   const t=new Date().toLocaleString();
   store.set("lastCheck",t);$("lastCheck").textContent=t;
 };
