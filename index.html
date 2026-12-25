@@ -479,45 +479,27 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 </header>
 <main>
 <section class="page on" id="p-home">
-  <div class="card hero">
-    <div class="hero-body">
-      <h2>机床概览</h2>
-      <p class="muted">FANUC / 三菱 / 新代 SYNTEC，背轴与动力刀具；常用材料不锈钢 304 / 316L，车床与加工中心。</p>
-    </div>
-    <div class="layout-map">
-      <div class="layout-title"><span id="homeLayoutTitle">定版布局</span><span class="muted small">以主轴夹头为中心</span></div>
-      <div class="layout-grid">
-        <div class="layout-cell main"><b id="homeLayoutMainTitle">排刀 1–6 · 动力头 11–16</b><span id="homeLayoutMainText">横梁横跨棒料在夹头前端正上方，内→外排刀1–6、动力头11–16</span></div>
-        <div class="layout-cell"><b id="homeLayoutUnderTitle">下挂 21–27</b><span id="homeLayoutUnderText">动力头旁最外侧、主轴左下方立柱侧面贴近床身，刀孔朝夹头，X1/Y1 移动</span></div>
-        <div class="layout-cell sub"><b id="homeLayoutBackTitle">背轴刀 31–35</b><span id="homeLayoutBackText">紧邻主/背轴交汇处横排，刀尖朝背轴夹头，背轴夹料 Z2 / X2 移动</span></div>
-      </div>
-    </div>
+  <div class="grid home-grid">
+    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><b>模拟</b></button>
+    <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><b>刀具</b></button>
+    <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><b>程序</b></button>
+    <button class="entry" onclick="go('query')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></span><b>查询</b></button>
+    <button class="entry" onclick="goSimPanel('model')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14"/></svg></span><b>机型参数</b></button>
+    <button class="entry" onclick="go('more')"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><b>更多</b></button>
   </div>
-
-  <div class="grid">
-    <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span><b>模拟</b><span>3D · 实时数据</span></span></button>
-    <button class="entry" onclick="go('tools')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg></span><span><b>刀具</b><span>主轴 / 背轴 / 机床配置</span></span></button>
-    <button class="entry" onclick="go('prog')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h5"/></svg></span><span><b>程序</b><span>档案 · 载入模拟</span></span></button>
-    <button class="entry" onclick="go('query')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></span><span><b>查询</b><span>代码 · 报警 · 面板</span></span></button>
-    <button class="entry" onclick="go('more')"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span><b>更多</b><span>计算 · 记录 · 更新</span></span></button>
-  </div>
-  <div class="card model-card">
-    <div class="panel-head"><div><h2>硕方机型库</h2><p>切换机型后，模拟布局、刀位、导套、轴与参数同步变化；每台机配置独立保存。</p></div><span class="pill">官网导入</span></div>
+  <div class="card model-card home-model">
     <div class="model-grid">
-      <div><label>当前机型</label><select class="machine-model-select" onchange="setMachineModel(this.value)"></select></div>
-      <div><label>导套模式</label><select class="guide-mode-select" onchange="setGuideMode(this.value)"></select></div>
+      <div><label>机型</label><select class="machine-model-select" onchange="setMachineModel(this.value)"></select></div>
+      <div><label>导套</label><select class="guide-mode-select" onchange="setGuideMode(this.value)"></select></div>
     </div>
     <div class="model-summary" id="homeModelSummary"></div>
-    <div class="row" style="margin-top:11px"><button class="act" onclick="goSimPanel('model')">查看机型参数与对比</button><button class="ghost" onclick="go('sim')">打开模拟</button></div>
-    <p class="muted">机型库保留机主确认的 4 款：SZ-206F、SZ-207F、SZ-325F1、SZ-326F。</p>
   </div>
-  <div class="card">
+  <div class="card home-products">
     <h2>产品</h2>
     <div class="product-row">
-      <div class="product"><b>030-020</b><p>SUS304 · φ26<br>主轴 O3201 / 背轴 O3202</p></div>
-      <div class="product"><b>1Q401-C0380N</b><p>304 · φ20 · 无导套<br>六角分度逐面铣，不刻字</p></div>
+      <button class="product" onclick="setProd('030',document.querySelector('#prodSeg button'));go('tools')"><b>030-020</b><span>SUS304 · φ26</span></button>
+      <button class="product" onclick="setProd('1Q',document.querySelectorAll('#prodSeg button')[1]);go('tools')"><b>1Q401-C0380N</b><span>304 · φ20 · 无导套</span></button>
     </div>
-    <p class="muted" style="margin:11px 0 0">程序均为草稿待核对，不能直接连续切削。</p>
   </div>
 </section>
 
@@ -6429,20 +6411,25 @@ button.act .hx-ripple{background:radial-gradient(circle,rgba(255,255,255,.65),tr
 .hx-dots i{background:#111113}.hx-dots i:nth-child(2){background:#B4791F}
 .hx-dots i:nth-child(3){background:#6E6E73}
 @media(prefers-reduced-motion:reduce){button.act,button.ghost{transition:none}}
+
+/* ===== home: concise, buttons only (no explanatory text) ===== */
+.home-grid{margin:4px 0 14px}
+.home-grid .entry{min-height:80px;justify-content:flex-start}
+.home-model .model-grid{grid-template-columns:1.25fr .75fr;gap:12px}
+.home-model{padding:16px 18px}
+.home-model .model-summary{margin-top:12px}
+.home-products{padding:16px 18px 8px}
+.home-products h2{font-size:15px;font-weight:600;color:#6E6E73;margin:0 0 4px}
+.home-products .product{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;
+  text-align:left;font:inherit;cursor:pointer;min-height:54px}
+.home-products .product span{color:#6E6E73;font-size:15px;white-space:nowrap}
+.home-products .product:active{opacity:.7}
 </style>
 <script>
 /* Native: remove light WebGL backdrop (CSS atmosphere instead), hero figure */
 (function(){
 "use strict";
 var bg=document.getElementById("lgBg");if(bg)bg.remove();
-var hero=document.querySelector("#p-home .hero-body");
-if(hero&&!hero.querySelector(".nt-figure")){
-  var d=document.createElement("div");
-  d.innerHTML="<div class=\"nt-eyebrow\">硕方走心机</div>"+
-    "<div class=\"nt-figure\">4<small>款机型</small></div>"+
-    "<div class=\"nt-statement\">主轴与背轴，同时加工。</div>";
-  hero.insertBefore(d,hero.firstChild);
-}
 window.__native={canvas:"#F6F6F4",tint:"#B4791F",glow:"#F2C97A"};
 })();
 </script>
