@@ -813,10 +813,11 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <button data-speed="2" onclick="setSpeed(2,this)">2 倍</button>
       <button data-speed="4" onclick="setSpeed(4,this)">4 倍</button>
     </div>
-    <div class="op-row" aria-label="生产模式">
+    <div class="op-row" aria-label="生产模式" style="grid-template-columns:repeat(4,1fr)">
       <button id="continuousBtn" class="on" onclick="toggleContinuous()">连续生产 开</button>
       <button id="singleOpBtn" onclick="runSingleOperation()">单工序</button>
       <button id="saveStateBtn" onclick="saveSimPanelState(true)">保存状态</button>
+      <button id="contourBtn" onclick="openFinishedContour(false)" aria-label="查看程序跑完的成品轮廓仿真" style="color:#7a4d08;border-color:rgba(180,121,31,.65);background:rgba(242,201,122,.45);font-weight:800">成品轮廓</button>
     </div>
     <div class="sim-settings-label">模拟方式</div>
     <div class="seg sim-source" id="simSourceSeg">
@@ -2894,7 +2895,7 @@ function startSimLoop(){
             programTime=singleOpTarget;singleOpTarget=null;simPlaying=false;updatePlayBtn();saveSimPanelState(false);
           }else if(programTime>=programSim.duration){
             if(continuousProduction&&redGateCheck(null)){completedParts++;programTime=0;}
-            else{programTime=programSim.duration;simPlaying=false;updatePlayBtn();}
+            else{programTime=programSim.duration;simPlaying=false;updatePlayBtn();setTimeout(function(){openFinishedContour(true);},350);}
             saveSimPanelState(false);
           }
         }else{
@@ -6722,6 +6723,404 @@ applyResourcePackFromCache();
 if(!store.get("resPackMeta",null)&&!store.get("resPackOptOut","")){
   setTimeout(function(){updateResourcePack();},1200);
 }
+
+/* ===== 成品轮廓仿真：程序跑完后由切削段推导成品轮廓（参考车工计算
+   视频的轮廓/三维预览）。X 为直径编程；外圆逐格取小、内孔逐格取大，
+   与材料去除 r(z) 同原理但按毫米真尺寸。未切到的地方保留毛坯直径并
+   标注，不编造尺寸；动力头铣削等非回转特征不进回转轮廓，如实注明。 */
+let contourState={channel:"main",view:"2d",section:"full",yaw:-0.55,pitch:0.42,zoom:1,data:null,auto:false};
+function contourFmt(v){return (Math.round(v*100)/100).toString();}
+function contourArcPts(from,to,R,clockwise){
+  /* 按程序 R + G02/G03 方向重算圆弧：平面坐标 u=-Z（工件向右）、
+     v=X/2（半径向上）；u=-Z 翻转手性，G03 在此平面为顺时针、G02 为逆时针。 */
+  const a={u:-from.z,v:Math.abs(from.x)/2},b={u:-to.z,v:Math.abs(to.x)/2};
+  const du=b.u-a.u,dv=b.v-a.v,chord=Math.hypot(du,dv);
+  if(!(R>0)||chord<0.001||chord>2*R)return [from,to];
+  const h=Math.sqrt(Math.max(0,R*R-chord*chord/4));
+  const nx=clockwise?dv/chord:-dv/chord,ny=clockwise?-du/chord:du/chord;
+  const c={u:(a.u+b.u)/2+h*nx,v:(a.v+b.v)/2+h*ny};
+  let a0=Math.atan2(a.v-c.v,a.u-c.u),a1=Math.atan2(b.v-c.v,b.u-c.u);
+  let delta=a1-a0;
+  if(clockwise){while(delta>0)delta-=Math.PI*2;}
+  else{while(delta<0)delta+=Math.PI*2;}
+  const pts=[];
+  for(let i=0;i<=40;i++){
+    const ang=a0+delta*i/40;
+    const u=c.u+Math.cos(ang)*R,v=c.v+Math.sin(ang)*R;
+    pts.push({x:v*2*(from.x<0?-1:1),z:-u,y:from.y||0});
+  }
+  pts[0]=from;pts[pts.length-1]=to;
+  return pts;
+}
+function finishedProfile(channel){
+  if(simSource!=="program")return {empty:true,reason:"当前是工序演示，切换到「程序模拟」跑完程序后看成品轮廓。"};
+  if(!programSim)compileProgramSim(false);
+  const events=channel==="main"?programSim.mainEvents:programSim.subEvents;
+  const blank=barStock.dia,segs=[],arcs=[];
+  let cutoffZ=null,liveCount=0,thread=false;const faceCands=[];
+  for(const ev of events){
+    if(!ev.cutting)continue;
+    const station=ev.to.station||0;
+    const tool=findTool(prod,channel,station);
+    const name=tool?((tool.name||"")+" "+(tool.spec||"")):"";
+    const op=ev.op||"",raw=ev.raw||"";
+    if(station===50||station===60)continue;
+    if(/等待|对接|落料|接料/.test(op))continue;
+    if(/M91|切断宏/.test(op)){if(ev.from.pos.z<=6&&ev.from.pos.z>=-90)cutoffZ=ev.from.pos.z;continue;}
+    if(channel==="main"&&station>=11&&station<=16){liveCount++;continue;}
+    if(Math.min(Math.abs(ev.from.pos.x),Math.abs(ev.to.pos.x))<2&&
+       Math.abs(ev.to.pos.z-ev.from.pos.z)>5&&Math.abs(Math.abs(ev.to.pos.x)-Math.abs(ev.from.pos.x))<2)
+      continue; /* 中心线空走/轮廓定义段不是外圆轮廓 */
+    if(ev.generated&&/粗车第\d+刀 1\/|精车轮廓 1\//.test(op))continue; /* 循环首点跳入斜线 */
+    if(ev.generated&&Math.abs(ev.to.pos.x-ev.from.pos.x)>1&&Math.abs(ev.to.pos.z-ev.from.pos.z)>1)
+      continue; /* 固定循环生成斜线是直线近似，不压真实圆弧轮廓 */
+    if(ev.generated&&Math.abs(ev.from.pos.x)>blank&&Math.abs(ev.to.pos.x)<2&&
+       Math.abs(ev.to.pos.z-ev.from.pos.z)<0.01)continue; /* 循环首点跳入段 */
+    let pts=[ev.from.pos,ev.to.pos];
+    if(ev.path&&ev.path.length){
+      pts=ev.path;
+      const rm2=(raw||"").toUpperCase().match(/R\s*(-?\d+(?:\.\d+)?)/);
+      if(rm2&&/G0[23]/.test(raw))pts=contourArcPts(ev.from.pos,ev.to.pos,Math.abs(parseFloat(rm2[1])),/G03/.test(raw));
+    }
+    if(pts.every(p=>p.z>6))continue;
+    if(/G76|螺纹/.test(op+" "+raw))thread=true;
+    if(ev.path&&/G0[23]/.test(raw)){
+      const rm=raw.toUpperCase().match(/R\s*(-?\d+(?:\.\d+)?)/);
+      if(rm)arcs.push({r:Math.abs(parseFloat(rm[1])),z:ev.to.pos.z,x:Math.abs(ev.to.pos.x)});
+    }
+    let bore=/钻|镗|内径|内孔|铰|丝锥|攻牙/.test(name)||(channel==="main"&&station>=21)||
+      (channel==="sub"&&station>=31&&!/G76|螺纹/.test(op+" "+raw)&&
+       Math.max(Math.abs(ev.from.pos.x),Math.abs(ev.to.pos.x))<blank*0.52&&ev.from.pos.z>=-0.5);
+    const maxX=Math.max.apply(null,pts.map(p=>Math.abs(p.x)));
+    if(bore&&maxX>blank*0.78)bore=false; /* 镗刀端面外扩段不是内孔 */
+    let drillDia=null;
+    if(/钻/.test(name)){const dm=name.match(/[φØD]\s*(\d+(?:\.\d+)?)/);if(dm)drillDia=parseFloat(dm[1]);}
+    segs.push({pts:pts,bore:bore,drillDia:drillDia});
+    const pa=ev.from.pos,pb=ev.to.pos;
+    if(!ev.generated&&Math.abs(pb.z-pa.z)<0.01&&Math.max(Math.abs(pa.x),Math.abs(pb.x))>=blank*0.7&&pa.z<=6)
+      faceCands.push(pa.z); /* 端面径向段定前端面 */
+    if(!ev.generated&&Math.abs(pb.x)>=blank*0.6&&pb.z<=2&&pa.z>pb.z&&Math.abs(pb.x-pa.x)>0.5)
+      faceCands.push(pb.z); /* 倒角/锥面落点近前端面 */
+    if(Math.abs(pa.x)<2&&pa.z>=-1&&pa.z<=2&&Math.abs(pb.x)>2&&Math.abs(pb.z-pa.z)>1)
+      faceCands.push(pa.z); /* 轮廓从中心起刀的端面 */
+  }
+  const zs=[];
+  segs.forEach(sg=>sg.pts.forEach(p=>{if(Math.abs(p.x)<=blank+3&&p.z<=6&&p.z>=-90)zs.push(p.z);}));
+  if(!zs.length)return {empty:true,reason:(channel==="main"?"主轴":"背轴")+"程序没有可推导的回转切削段，暂无成品轮廓。"};
+  let zMax=Math.min(6,Math.max.apply(null,zs)),zMin=Math.max(-90,Math.min.apply(null,zs));
+  if(cutoffZ!==null){zMin=Math.min(zMin,cutoffZ);zMax=Math.max(zMax,cutoffZ);}
+  if(zMax-zMin<0.2)zMax=zMin+0.2;
+  let dz=(zMax-zMin)>40?0.1:(zMax-zMin)>15?0.05:0.02;
+  let N=Math.ceil((zMax-zMin)/dz)+1;
+  if(N>1200){dz=(zMax-zMin)/1199;N=1200;}
+  const outer=new Array(N).fill(blank),boreArr=new Array(N).fill(0);
+  let boreMaxEst=0;
+  segs.forEach(sg=>{if(sg.bore)sg.pts.forEach(p=>{
+    const d=(sg.drillDia&&Math.abs(p.x)<1)?sg.drillDia:Math.abs(p.x);
+    if(d>0.5&&d<blank)boreMaxEst=Math.max(boreMaxEst,d);});});
+  function cell(z){return clamp(Math.round((zMax-z)/dz),0,N-1);}
+  for(const sg of segs){
+    for(let i=0;i<sg.pts.length-1;i++){
+      const a=sg.pts[i],b=sg.pts[i+1];
+      const radial=Math.abs(b.z-a.z)<0.01&&Math.abs(Math.abs(b.x)-Math.abs(a.x))>1;
+      if(radial&&!sg.bore&&Math.abs(b.x)>Math.abs(a.x))continue; /* 端面外扩只定面，不挖槽 */
+      if(radial&&!sg.bore&&boreMaxEst>0&&Math.abs(b.x)<=boreMaxEst+1)continue; /* 端面车到内孔边，不是槽 */
+      const steps=clamp(Math.ceil(Math.hypot(b.z-a.z,(b.x-a.x)/2)/dz*2),2,1600);
+      for(let k=0;k<=steps;k++){
+        const f=k/steps,x=lerp(a.x,b.x,f),z=lerp(a.z,b.z,f);
+        if(z>zMax+dz||z<zMin-dz)continue;
+        const idx=cell(z),dia=Math.abs(x);
+        if(sg.bore){
+          const d=(sg.drillDia&&dia<1)?sg.drillDia:dia;
+          if(d>0.5&&d<blank&&d>boreArr[idx])boreArr[idx]=d;
+        }else if(dia>0.5&&dia<=blank+0.5&&dia<outer[idx])outer[idx]=dia;
+      }
+    }
+  }
+  let first=-1,last=-1,firstOuter=-1,lastOuter=-1;
+  for(let i=0;i<N;i++){
+    if(outer[i]<blank-0.02||boreArr[i]>0){if(first<0)first=i;last=i;}
+    if(outer[i]<blank-0.02){if(firstOuter<0)firstOuter=i;lastOuter=i;}
+  }
+  if(first<0)return {empty:true,reason:(channel==="main"?"主轴":"背轴")+"程序切削未形成回转轮廓（可能只铣削/钻孔未标注孔径）。"};
+  /* 前端面：端面段定面，面外进刀空走不算工件；后端：外圆加工到哪
+     工件到哪（钻孔穿出不延长），切断位更靠后则保留毛坯尾段。 */
+  if(faceCands.length){
+    const fz=Math.max.apply(null,faceCands);
+    first=Math.max(first,cell(fz));
+  }else if(firstOuter>=0)first=Math.max(first,firstOuter);
+  if(lastOuter>=0)last=lastOuter;
+  if(cutoffZ!==null&&cutoffZ<zMax-last*dz)last=Math.max(last,cell(cutoffZ));
+  first=Math.max(0,first);last=Math.min(N-1,last+ (cutoffZ===null?1:0));
+  const zFront=zMax-first*dz,zBack=zMax-last*dz;
+  const out=outer.slice(first,last+1),bor=boreArr.slice(first,last+1);
+  function runs(arr,isBore){
+    const res=[];let i=0;
+    while(i<arr.length){
+      let j=i;
+      while(j+1<arr.length&&Math.abs(arr[j+1]-arr[j])<=0.12)j++;
+      const len=(j-i+1)*dz,dia=arr[i];
+      if(len>=dz*0.9&&(!isBore||dia>0.5))
+        res.push({dia:dia,diaEnd:arr[j],len:len,zStart:zFront-i*dz,zEnd:zFront-j*dz,blank:!isBore&&dia>=blank-0.02});
+      i=j+1;
+    }
+    return res;
+  }
+  const outerRuns=runs(out,false),boreRuns=runs(bor,true);
+  const grooves=outerRuns.filter((r,i)=>i>0&&i<outerRuns.length-1&&r.len<3.5&&
+    Math.abs(r.diaEnd-r.dia)<=0.05&&r.len>dz*1.2&&
+    r.dia<outerRuns[i-1].dia-0.3&&r.dia<outerRuns[i+1].dia-0.3);
+  return {channel:channel,blank:blank,dz:dz,zFront:zFront,zBack:zBack,length:zFront-zBack,
+    outer:out,bore:bor,outerRuns:outerRuns,boreRuns:boreRuns,grooves:grooves,
+    arcs:arcs,cutoffZ:cutoffZ,liveCount:liveCount,thread:thread,
+    maxDia:Math.max.apply(null,outerRuns.filter(r=>!r.blank).map(r=>Math.max(r.dia,r.diaEnd)).concat([0])),minDia:Math.min.apply(null,out),
+    maxBore:Math.max.apply(null,bor.concat([0]))};
+}
+function openFinishedContour(auto){
+  contourState.auto=!!auto;
+  const card=$("contourCard");if(!card)return;
+  card.hidden=false;
+  document.body.style.overflow="hidden";
+  renderContour();
+}
+function closeFinishedContour(){
+  const card=$("contourCard");if(card)card.hidden=true;
+  document.body.style.overflow="";
+}
+function setContourChannel(ch,btn){
+  contourState.channel=ch;
+  document.querySelectorAll("#contourChanSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  renderContour();
+}
+function setContourView(v,btn){
+  contourState.view=v;
+  document.querySelectorAll("#contourViewSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  $("contourSectionSeg").hidden=v!=="3d";
+  $("contourZoom").hidden=v!=="3d";
+  renderContour();
+}
+function setContourSection(sec,btn){
+  contourState.section=sec;
+  document.querySelectorAll("#contourSectionSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  renderContour();
+}
+function contourZoomBy(f){contourState.zoom=clamp(contourState.zoom*f,0.4,4);renderContour();}
+function contourResetView(){contourState.yaw=-0.55;contourState.pitch=0.42;contourState.zoom=1;renderContour();}
+function renderContour(){
+  const d=finishedProfile(contourState.channel);
+  contourState.data=d;
+  const dims=$("contourDims"),note=$("contourNote"),sub=$("contourSub");
+  const chanName=contourState.channel==="main"?"主轴件":"背轴件";
+  if(d.empty){
+    sub.textContent=chanName+" · 暂无轮廓";
+    dims.innerHTML="";note.textContent=d.reason;
+    const cv=$("contourCanvas"),ctx=cv.getContext("2d");
+    const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=r.width*dpr;cv.height=360*dpr;ctx.scale(dpr,dpr);
+    ctx.fillStyle="#6E6E73";ctx.font="15px -apple-system,sans-serif";ctx.textAlign="center";
+    ctx.fillText("暂无成品轮廓",r.width/2,170);
+    return;
+  }
+  sub.textContent=chanName+" · "+barStockText()+" 毛坯 · 程序切削段推导"+(contourState.auto?" · 程序已跑完":"");
+  const chips=[];
+  chips.push("总长 <b>"+contourFmt(d.length)+" mm</b>");
+  chips.push("最大外径 <b>φ"+contourFmt(d.maxDia)+"</b>");
+  d.outerRuns.filter(r=>!r.blank&&r.len>=0.25).slice(0,6).forEach(r=>{
+    const diaTxt=Math.abs(r.diaEnd-r.dia)>0.1?("φ"+contourFmt(r.dia)+"→φ"+contourFmt(r.diaEnd)):("φ"+contourFmt(r.dia));
+    chips.push(diaTxt+" × 长 "+contourFmt(r.len));
+  });
+  if(d.maxBore>0)chips.push("内孔 <b>φ"+contourFmt(d.maxBore)+"</b>");
+  d.grooves.slice(0,3).forEach(g=>chips.push("槽 φ"+contourFmt(g.dia)+" 宽 "+contourFmt(g.len)));
+  d.arcs.slice(0,4).forEach(a=>chips.push("圆弧 <b>R"+contourFmt(a.r)+"</b>"));
+  if(d.thread)chips.push("含螺纹段");
+  dims.innerHTML=chips.map(c=>"<span>"+c+"</span>").join("");
+  const notes=["轮廓由程序切削段按直径编程推导（外圆取小、内孔取大），尺寸为仿真推导值，上机前以图纸/实测为准。"];
+  if(d.outerRuns.some(r=>r.blank&&r.len>0.5))notes.push("灰色段为未加工毛坯（φ"+contourFmt(d.blank)+"），程序未切到。");
+  if(d.liveCount)notes.push("动力头铣削 "+d.liveCount+" 段为非回转特征，不进回转轮廓。");
+  if(contourState.view==="3d")notes.push("拖动旋转 · 双指或按钮缩放。");
+  note.textContent=notes.join(" ");
+  if(contourState.view==="3d")drawContour3d(d);else drawContour2d(d);
+}
+function contourCanvasCtx(){
+  const cv=$("contourCanvas"),ctx=cv.getContext("2d");
+  const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(300,r.width),h=360;
+  if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+function drawContour2d(d){
+  const o=contourCanvasCtx(),ctx=o.ctx,W=o.w,H=o.h;
+  const padL=46,padR=18,padT=44,padB=52;
+  const plotW=W-padL-padR,plotH=H-padT-padB,cy=padT+plotH/2;
+  const maxR=Math.max(d.blank,d.maxDia)/2*1.12;
+  const sx=plotW/Math.max(d.length,0.1),sy=(plotH/2)/maxR;
+  const X=z=>padL+(d.zFront-z)*sx, Y=r=>cy-r*sy;
+  /* 毛坯虚线框 */
+  ctx.strokeStyle="#B4B4B9";ctx.setLineDash([5,4]);ctx.lineWidth=1.2;
+  ctx.strokeRect(X(d.zFront),Y(d.blank/2),d.length*sx,d.blank*sy);
+  ctx.setLineDash([]);
+  ctx.fillStyle="#6E6E73";ctx.font="11px -apple-system,sans-serif";ctx.textAlign="left";
+  ctx.fillText("毛坯 φ"+contourFmt(d.blank),X(d.zFront)+2,Y(d.blank/2)-6);
+  /* 成品剖面：外轮廓 + 内孔（even-odd 挖孔） */
+  const n=d.outer.length;
+  ctx.beginPath();
+  for(let i=0;i<n;i++){const z=d.zFront-i*d.dz,x=X(z),y=Y(d.outer[i]/2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  for(let i=n-1;i>=0;i--){const z=d.zFront-i*d.dz;ctx.lineTo(X(z),Y(-d.outer[i]/2));}
+  ctx.closePath();
+  if(d.maxBore>0){
+    for(let i=0;i<n;i++){const z=d.zFront-i*d.dz,x=X(z),y=Y(Math.max(d.bore[i],0)/2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    for(let i=n-1;i>=0;i--){const z=d.zFront-i*d.dz;ctx.lineTo(X(z),Y(-Math.max(d.bore[i],0)/2));}
+    ctx.closePath();
+  }
+  const grad=ctx.createLinearGradient(0,padT,0,H-padB);
+  grad.addColorStop(0,"#F6DFAE");grad.addColorStop(0.5,"#EBC078");grad.addColorStop(1,"#D9A94F");
+  ctx.fillStyle=grad;ctx.fill("evenodd");
+  /* 未加工毛坯段灰色覆盖 */
+  ctx.fillStyle="rgba(148,152,160,.55)";
+  d.outerRuns.filter(r=>r.blank).forEach(r=>{
+    ctx.fillRect(X(r.zStart),Y(d.blank/2),Math.max(1,(r.zStart-r.zEnd)*sx),d.blank*sy);
+  });
+  /* 轮廓线 */
+  ctx.strokeStyle="#7a4d08";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<n;i++){const z=d.zFront-i*d.dz,x=X(z),y=Y(d.outer[i]/2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  for(let i=n-1;i>=0;i--){const z=d.zFront-i*d.dz;ctx.lineTo(X(z),Y(-d.outer[i]/2));}
+  ctx.closePath();ctx.stroke();
+  if(d.maxBore>0){
+    ctx.strokeStyle="#8a5a10";ctx.lineWidth=1.6;ctx.beginPath();
+    for(let i=0;i<n;i++){const z=d.zFront-i*d.dz,x=X(z),y=Y(d.bore[i]/2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();ctx.beginPath();
+    for(let i=0;i<n;i++){const z=d.zFront-i*d.dz,x=X(z),y=Y(-d.bore[i]/2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+  }
+  /* 中心线 */
+  ctx.strokeStyle="#B4791F";ctx.setLineDash([12,4,2,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(padL-14,cy);ctx.lineTo(W-padR+8,cy);ctx.stroke();ctx.setLineDash([]);
+  /* 尺寸标注 */
+  ctx.fillStyle="#111113";ctx.font="700 12px -apple-system,sans-serif";ctx.textAlign="center";
+  d.outerRuns.filter(r=>!r.blank&&r.len*sx>34).slice(0,6).forEach(r=>{
+    const xm=X((r.zStart+r.zEnd)/2);
+    ctx.fillText("φ"+contourFmt(r.dia),xm,Y(r.dia/2)-7);
+    ctx.strokeStyle="rgba(180,121,31,.5)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(xm,Y(r.dia/2)-4);ctx.lineTo(xm,Y(r.dia/2));ctx.stroke();
+  });
+  if(d.maxBore>0){
+    ctx.fillStyle="#7a4d08";
+    ctx.fillText("内孔 φ"+contourFmt(d.maxBore),X(d.zFront-d.length*0.25),cy+4);
+  }
+  d.arcs.slice(0,4).forEach(function(a,i){
+    if(a.z<d.zBack||a.z>d.zFront)return;
+    ctx.fillStyle="#7a4d08";ctx.font="700 11px -apple-system,sans-serif";
+    const lx=clamp(X(a.z),padL+18,W-padR-18);
+    ctx.fillText("R"+contourFmt(a.r),lx,Math.max(14,Y(a.x/2)-16-i*13));
+  });
+  /* 总长尺寸线 */
+  const dy=H-padB+26;
+  ctx.strokeStyle="#6E6E73";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(X(d.zFront),dy);ctx.lineTo(X(d.zBack),dy);ctx.stroke();
+  [X(d.zFront),X(d.zBack)].forEach(x=>{ctx.beginPath();ctx.moveTo(x,dy-5);ctx.lineTo(x,dy+5);ctx.stroke();});
+  ctx.fillStyle="#111113";ctx.font="700 13px -apple-system,sans-serif";
+  ctx.fillText("总长 "+contourFmt(d.length)+" mm",(X(d.zFront)+X(d.zBack))/2,dy+18);
+  ctx.fillStyle="#6E6E73";ctx.font="11px -apple-system,sans-serif";ctx.textAlign="left";
+  ctx.fillText("Z"+contourFmt(d.zFront),X(d.zFront)-4,padT-26);
+  ctx.textAlign="right";ctx.fillText("Z"+contourFmt(d.zBack),X(d.zBack)+4,padT-26);
+}
+function drawContour3d(d){
+  const o=contourCanvasCtx(),ctx=o.ctx,W=o.w,H=o.h;
+  const step=Math.max(1,Math.floor(d.outer.length/90));
+  const prof=[];
+  for(let i=0;i<d.outer.length;i+=step)
+    prof.push({a:(d.zFront-i*d.dz)-(d.zFront+d.zBack)/2,r:d.outer[i]/2,b:d.bore[i]/2});
+  const lastP={a:d.zBack-(d.zFront+d.zBack)/2,r:d.outer[d.outer.length-1]/2,b:d.bore[d.bore.length-1]/2};
+  if(prof[prof.length-1].a!==lastP.a)prof.push(lastP);
+  const maxR=Math.max(d.blank,d.maxDia)/2;
+  const scale=Math.min(W/(d.length+maxR*1.6),H/(maxR*2.6))*contourState.zoom;
+  const yaw=contourState.yaw,pitch=contourState.pitch;
+  const cyaw=Math.cos(yaw),syaw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  function proj(a,r,th){
+    const y=r*Math.cos(th),z=r*Math.sin(th);
+    const x1=a*cyaw+z*syaw,z1=-a*syaw+z*cyaw;
+    const y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    return {x:W/2+x1*scale,y:H/2-y1*scale,depth:z2};
+  }
+  const sec=contourState.section;
+  const thMax=sec==="full"?Math.PI*2:sec==="half"?Math.PI:Math.PI*1.5;
+  const th0=sec==="full"?0:Math.PI*0.5;
+  const NA=56,quads=[];
+  function addSurface(getR,flip,base){
+    for(let i=0;i<prof.length-1;i++){
+      for(let j=0;j<NA;j++){
+        const t0=th0+thMax*j/NA,t1=th0+thMax*(j+1)/NA;
+        const p00=proj(prof[i].a,getR(prof[i]),t0),p01=proj(prof[i].a,getR(prof[i]),t1);
+        const p10=proj(prof[i+1].a,getR(prof[i+1]),t0),p11=proj(prof[i+1].a,getR(prof[i+1]),t1);
+        const depth=(p00.depth+p01.depth+p10.depth+p11.depth)/4;
+        const shade=0.55+0.45*Math.abs(Math.sin((t0+t1)/2+pitch));
+        quads.push({pts:[p00,p01,p11,p10],depth:depth,shade:flip?shade*0.55:shade,base:base});
+      }
+    }
+  }
+  addSurface(p=>p.r,false,[216,178,110]);
+  if(d.maxBore>0)addSurface(p=>Math.max(p.b,0.01),true,[150,120,80]);
+  /* 端面环 */
+  [prof[0],prof[prof.length-1]].forEach(function(p){
+    for(let j=0;j<NA;j++){
+      const t0=th0+thMax*j/NA,t1=th0+thMax*(j+1)/NA;
+      const p00=proj(p.a,p.r,t0),p01=proj(p.a,p.r,t1);
+      const p10=proj(p.a,Math.max(p.b,0.01),t0),p11=proj(p.a,Math.max(p.b,0.01),t1);
+      quads.push({pts:[p00,p01,p11,p10],depth:(p00.depth+p11.depth)/2,shade:0.8,base:[226,196,138]});
+    }
+  });
+  quads.sort((a,b)=>a.depth-b.depth);
+  for(const q of quads){
+    ctx.beginPath();
+    q.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath();
+    const c=q.base.map(v=>Math.round(clamp(v*q.shade+40,0,255)));
+    ctx.fillStyle="rgb("+c[0]+","+c[1]+","+c[2]+")";
+    ctx.fill();
+    ctx.strokeStyle="rgba(122,77,8,.18)";ctx.lineWidth=0.5;ctx.stroke();
+  }
+  /* 剖切面（半剖/剖面）：轮廓截面填充 */
+  if(sec!=="full"){
+    [th0,th0+thMax].forEach(function(th){
+      ctx.beginPath();
+      prof.forEach((p,i)=>{const q=proj(p.a,p.r,th);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+      for(let i=prof.length-1;i>=0;i--){const q=proj(prof[i].a,Math.max(prof[i].b,0.01),th);ctx.lineTo(q.x,q.y);}
+      ctx.closePath();
+      ctx.fillStyle="rgba(242,201,122,.85)";ctx.fill();
+      ctx.strokeStyle="#7a4d08";ctx.lineWidth=1.4;ctx.stroke();
+    });
+  }
+  ctx.fillStyle="#6E6E73";ctx.font="12px -apple-system,sans-serif";ctx.textAlign="center";
+  ctx.fillText((sec==="full"?"完整":sec==="half"?"半剖":"剖面")+" · φ"+contourFmt(d.maxDia)+" × 长 "+contourFmt(d.length)+" mm · 拖动旋转",W/2,H-14);
+}
+/* 3D 拖动旋转 + 双指缩放 */
+(function(){
+  const cv=$("contourCanvas");if(!cv)return;
+  const pointers=new Map();let lastDist=0;
+  cv.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId)||contourState.view!=="3d")return;
+    const prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      contourState.yaw+=(e.clientX-prev.x)*0.01;
+      contourState.pitch=clamp(contourState.pitch+(e.clientY-prev.y)*0.008,-1.2,1.2);
+      renderContour();
+    }else if(pointers.size===2){
+      const pts=Array.from(pointers.values());
+      const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      if(lastDist>0)contourState.zoom=clamp(contourState.zoom*dist/lastDist,0.4,4);
+      lastDist=dist;renderContour();
+    }
+  });
+  const up=e=>{pointers.delete(e.pointerId);if(pointers.size<2)lastDist=0;};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{if(contourState.view!=="3d")return;e.preventDefault();
+    contourState.zoom=clamp(contourState.zoom*(e.deltaY<0?1.1:0.9),0.4,4);renderContour();},{passive:false});
+})();
+
 restoreSimPanelState();renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
 </script>
 <style>
@@ -7770,6 +8169,36 @@ button.act .hx-ripple{background:radial-gradient(circle,rgba(255,255,255,.65),tr
 .tool-lib-item>span:last-child{min-width:0}
 .tool-lib-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tool-lib-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== 成品轮廓仿真（程序跑完，参考车工计算视频）Native ===== */
+#contourCard{position:fixed;inset:0;z-index:82;margin:0;border-radius:0;overflow-y:auto;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  background:radial-gradient(520px 340px at 85% -60px,rgba(242,201,122,.45),rgba(242,201,122,0) 62%),
+  radial-gradient(460px 320px at -80px 30%,rgba(220,229,235,.8),rgba(220,229,235,0) 62%),#F6F6F4}
+#contourCard[hidden]{display:none}
+.contour-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.contour-head h2{margin:0;font-size:21px;font-weight:800;color:#111113}
+.contour-head p{margin:4px 0 0;color:#6E6E73;font-size:13px;line-height:1.55}
+.contour-close{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;font-size:19px;
+  border:1px solid rgba(255,255,255,.85);color:#111113;cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));
+  box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(17,17,19,.08)}
+.contour-stage{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);
+  border-radius:26px;box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(17,17,19,.07);
+  padding:10px;margin-bottom:12px}
+#contourCanvas{display:block;width:100%;height:360px;touch-action:none;border-radius:18px;
+  background:linear-gradient(180deg,#FDFDFB,#F1F1EE)}
+.contour-zoom{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
+.contour-zoom button{min-height:40px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  border:1px solid rgba(180,121,31,.4);background:rgba(255,255,255,.8);color:#7a4d08;cursor:pointer}
+.contour-dims{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.contour-dims span{padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700;color:#111113;
+  background:rgba(255,255,255,.78);border:1px solid rgba(17,17,19,.08);
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(17,17,19,.05)}
+.contour-dims span b{color:#B4791F}
+.contour-note{color:#6E6E73;font-size:12.5px;line-height:1.65;margin:0 2px}
+#contourCard .seg{margin-bottom:9px}
+#contourSectionSeg[hidden],#contourZoom[hidden]{display:none!important}
 /* 查询页外壳 Native 适配（功能布局不动；内页 query.html 同步 Native） */
 .query-shell{padding:0;overflow:hidden;border-radius:26px}
 .query-head{background:transparent;border-bottom:1px solid #DCDCD8}
@@ -7784,5 +8213,35 @@ var bg=document.getElementById("lgBg");if(bg)bg.remove();
 window.__native={canvas:"#F6F6F4",tint:"#B4791F",glow:"#F2C97A"};
 })();
 </script>
+
+<section class="card" id="contourCard" hidden aria-label="成品轮廓仿真">
+  <div class="contour-head">
+    <div><h2>成品轮廓</h2><p id="contourSub">程序跑完后的工件轮廓 · 由切削段真实推导</p></div>
+    <button class="contour-close" onclick="closeFinishedContour()" aria-label="关闭成品轮廓">✕</button>
+  </div>
+  <div class="seg" id="contourChanSeg" aria-label="主轴件背轴件切换">
+    <button class="on" data-chan="main" onclick="setContourChannel('main',this)">主轴件</button>
+    <button data-chan="sub" onclick="setContourChannel('sub',this)">背轴件</button>
+  </div>
+  <div class="seg" id="contourViewSeg" aria-label="二维三维切换">
+    <button class="on" data-view="2d" onclick="setContourView('2d',this)">2D 轮廓</button>
+    <button data-view="3d" onclick="setContourView('3d',this)">3D 成品</button>
+  </div>
+  <div class="seg" id="contourSectionSeg" aria-label="完整半剖剖面切换" hidden>
+    <button class="on" data-sec="full" onclick="setContourSection('full',this)">完整</button>
+    <button data-sec="half" onclick="setContourSection('half',this)">半剖</button>
+    <button data-sec="section" onclick="setContourSection('section',this)">剖面</button>
+  </div>
+  <div class="contour-stage">
+    <canvas id="contourCanvas" aria-label="成品工件轮廓图"></canvas>
+    <div class="contour-zoom" id="contourZoom" hidden>
+      <button onclick="contourZoomBy(1.25)" aria-label="放大">＋ 放大</button>
+      <button onclick="contourZoomBy(0.8)" aria-label="缩小">－ 缩小</button>
+      <button onclick="contourResetView()">复位</button>
+    </div>
+  </div>
+  <div class="contour-dims" id="contourDims"></div>
+  <p class="contour-note" id="contourNote"></p>
+</section>
 </body>
 </html>
