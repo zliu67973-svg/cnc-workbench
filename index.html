@@ -1017,9 +1017,8 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
   <div class="more-list">
     <button class="more-item" onclick="go('calc')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span><b>计算</b><span>切削参数快速计算；完整计算工具在查询页</span></span><span class="chev">›</span></button>
     <button class="more-item" onclick="go('rec')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span><span><b>生产记录</b><span>日期、产品、数量与报警备注</span></span><span class="chev">›</span></button>
-    <button class="more-item" onclick="go('set')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>设置与更新</b><span>OTA 自动检查、恢复内置版、数据说明</span></span><span class="chev">›</span></button>
+    <button class="more-item" onclick="go('set')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>设置与更新</b><span>OTA 自动检查、恢复内置版</span></span><span class="chev">›</span></button>
   </div>
-  <div class="card data-note" style="margin-top:11px"><h2>数据说明</h2><p class="muted">刀具、程序、记录与模拟状态保存在本机，不与 Muse 自动同步。<b class="data-warn">卸载应用会清除本地数据。</b></p></div>
 </section>
 
 <section class="page" id="p-calc">
@@ -1053,7 +1052,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 </section>
 
 <section class="page" id="p-set">
-  <div class="page-head"><div><h2>设置与更新</h2><p>更多 · OTA 与数据</p></div><button class="ghost back-btn" onclick="go('more')">返回更多</button></div>
+  <div class="page-head"><div><h2>设置与更新</h2><p>更多 · OTA</p></div><button class="ghost back-btn" onclick="go('more')">返回更多</button></div>
   <div class="card">
     <h2>设置与更新</h2>
     <p class="muted">应用名称：<b>CNC工作台</b><br>当前版本：<b id="ver">—</b><br>上次检查：<span id="lastCheck">从未</span></p>
@@ -1079,16 +1078,18 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted">隐私：照片默认只在本机预览和绑定刀位；只有你点「开始识别」时，压缩图才会经 HTTPS 发送给 Google Gemini（gemini-3.5-flash-lite）。无 key 或网络失败时可手动选刀，不会假装识别。</p>
   </div>
   <div class="card">
-    <h2>联网资源包（提升模拟逼真度）</h2>
-    <p class="muted">机主已批准联网加载：材质纹理 PBR、HDR 环境光、切屑效果、机型参数/刀具库/代码报警库 JSON 从自有 GitHub 仓库多源下载，SHA-256 校验后本地缓存，之后离线可用；无网/校验失败自动降级内置资源，不白屏。下载只在你点按钮时发生。</p>
-    <p class="muted" id="resPackStatus" style="white-space:pre-line;word-break:break-word">资源包：内置（未下载）</p>
+    <h2>联网资源包</h2>
+    <p class="muted" id="resPackStatus" style="white-space:pre-line;word-break:break-word">未下载 · 内置资源</p>
     <div class="row">
       <button class="act" id="resPackBtn" type="button" onclick="updateResourcePack()">下载/更新资源包</button>
       <button class="ghost" type="button" onclick="clearResourcePack()">清除缓存（回内置）</button>
     </div>
-    <p class="muted">高精度模型包、识别模型大文件、物理驱动包：接口已预留（清单 categories 标注 reserved），需真机验证后随后续版本开放，不假装已完成。</p>
+    <button class="ghost" id="resPackDetailBtn" type="button" style="width:100%;margin-top:9px" onclick="toggleResPackDetail(this)" aria-expanded="false">展开详情 ▾</button>
+    <div id="resPackDetail" hidden>
+      <p class="muted">材质纹理 PBR · HDR 环境光 · 切屑效果 · 机型参数/刀具库/代码报警库</p>
+      <p class="muted" id="resPackDetailMeta">来源：自有 GitHub 仓库多源下载，SHA-256 校验后缓存本地，离线可用；无网自动用内置资源。打开 App 会自动下载，未下载时也可点上方按钮。</p>
+    </div>
   </div>
-  <div class="card"><h2>数据说明</h2><p class="muted">刀具、程序、记录保存在本机，不与 Muse 自动同步。卸载应用会清除本地数据。</p></div>
 </section>
 </main>
 <nav id="nav" aria-label="主导航"></nav>
@@ -6518,6 +6519,8 @@ function exportEditorProgram(){exportProgramFile((editorChannel==="main"?"MAIN":
 const RES_BASES=[
   "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/",
   "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/",
+  "https://gcore.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/",
+  "https://testingcf.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/",
   "https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/",
   "https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/"];
 function resBases(){
@@ -6573,12 +6576,14 @@ async function fetchWithTimeout(url,ms){
 }
 function resPackStatusText(extra){
   const meta=store.get("resPackMeta",null);
-  const cats=meta&&meta.categories?Object.keys(meta.categories).map(function(k){
-    const c=meta.categories[k];
-    return "• "+c.label+"："+(c.status==="ready"?"已落地":(c.status==="reserved"?"接口预留（待真机验证）":c.status));
-  }).join("\n"):"";
-  return (meta?("资源包版本："+meta.version+" · 大小："+Math.round(meta.totalSize/1024)+" KB · 来源："+meta.source+"\n下载于 "+meta.at+"，已缓存本地，离线可用。")
-    :"资源包：内置（未下载，离线可用）")+(cats?"\n"+cats:"")+(extra?"\n"+extra:"");
+  if(extra)return extra;
+  return meta?("版本 "+meta.version+" · "+Math.round(meta.totalSize/1024)+" KB · 已下载")
+    :"未下载 · 内置资源";
+}
+function toggleResPackDetail(btn){
+  const d=$("resPackDetail");if(!d)return;
+  d.hidden=!d.hidden;
+  if(btn){btn.textContent=d.hidden?"展开详情 ▾":"收起 ▴";btn.setAttribute("aria-expanded",String(!d.hidden));}
 }
 function refreshResPackStatus(extra){
   const el=$("resPackStatus");if(el)el.textContent=resPackStatusText(extra);
@@ -6620,7 +6625,7 @@ let resPackBusy=false;
 async function updateResourcePack(){
   if(resPackBusy)return;resPackBusy=true;
   const btn=$("resPackBtn");if(btn)btn.disabled=true;
-  refreshResPackStatus("正在多源下载清单 resources.json …");
+  refreshResPackStatus("下载中…");
   let lastErr="";
   try{
     for(const base of resBases()){
@@ -6640,18 +6645,19 @@ async function updateResourcePack(){
           const isTex=f.category==="textures";
           cache[f.name]={category:f.category,kind:f.kind,
             data:isTex?bufToDataUrl(buf,"image/png"):new TextDecoder().decode(buf)};
-          done++;refreshResPackStatus("下载校验中 "+done+"/"+manifest.files.length+"（"+base+"）");
+          done++;refreshResPackStatus("下载中 "+done+"/"+manifest.files.length);
         }
         store.set("resPackCache",cache);
         store.set("resPackMeta",{version:manifest.version,totalSize:manifest.totalSize,
           categories:manifest.categories,source:base,at:new Date().toLocaleString()});
         applyResourcePackFromCache();
-        refreshResPackStatus("✅ 资源包 "+manifest.version+" 已下载、SHA-256 全部校验通过并应用（纹理/环境/效果/数据已生效），之后离线可用。");
+        try{localStorage.removeItem("resPackOptOut");}catch(e){}
+        refreshResPackStatus();
         drawSimFrame(performance.now());
         return;
       }catch(e){lastErr=String(e&&e.message||e);}
     }
-    refreshResPackStatus("⚠ 下载失败（"+lastErr+"），已降级内置资源，模拟不受影响。联网后可重试。");
+    refreshResPackStatus("⚠ 下载失败 · 内置资源");
   }finally{resPackBusy=false;if(btn)btn.disabled=false;}
 }
 function clearResourcePack(){
@@ -6661,7 +6667,8 @@ function clearResourcePack(){
     WEBGL_SIM.textureCache={};WEBGL_SIM.materialCache={};WEBGL_SIM.modelKey="";WEBGL_SIM.profileKey="";
     if(WEBGL_SIM.renderer)WEBGL_SIM.renderer.toneMappingExposure=1.0;
   }
-  refreshResPackStatus("已清除缓存，回到内置资源。");
+  try{localStorage.setItem("resPackOptOut","1");}catch(e){}
+  refreshResPackStatus();
   drawSimFrame(performance.now());
 }
 
@@ -6718,6 +6725,9 @@ function rollback(){
   if(b)b.rollbackHtml();else $("otaMsg").textContent="网页预览无内置版概念。";
 }
 applyResourcePackFromCache();
+if(!store.get("resPackMeta",null)&&!store.get("resPackOptOut","")){
+  setTimeout(function(){updateResourcePack();},1200);
+}
 restoreSimPanelState();renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
 </script>
 <style>
