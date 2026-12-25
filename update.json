@@ -1,21 +1,21 @@
 {
-  "version": "1.9.2",
-  "versionCode": 49,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
+  "version": "1.9.3",
+  "versionCode": 50,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://edgeone.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://hk.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://fastgit.cc/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://tvv.tw/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk",
-    "https://xsadwsd.kdns.fr/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/CNC-Workbench.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://edgeone.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://hk.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://fastgit.cc/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://tvv.tw/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk",
+    "https://xsadwsd.kdns.fr/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/CNC-Workbench.apk"
   ],
-  "apkSha256": "78141233af98b602aac721acdec11bda5f67acb550880b8836d7da5125234101",
+  "apkSha256": "cc67b081b6a7406199d016888ae670d9d8b490ee1e662a8bfda2e9fcfecea600",
   "apkSize": 36400531,
-  "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/5af93949344871e2165b459ae8fd41565f9080de/index.html",
-  "htmlSha256": "6947b406480fe025c528bd39e012c546b93d5459c3e45ceef5a1687311666a62",
-  "notes": "OTA下载进度条：百分比/MB/速度/剩余时间，换源续传不归零",
+  "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba168d0ef58296737774303555fad7ddf2e80cc2/index.html",
+  "htmlSha256": "9d90b0acc24938fc96788f9ccd018b2e3417aabe6ffb2a634abcda3851af2839",
+  "notes": "修复成品轮廓3D真机无法拖动：事件懒绑定，单指旋转双指缩放",
   "mandatory": false
 }
