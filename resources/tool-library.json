@@ -1,0 +1,19 @@
+{
+ "version": "1.0.0",
+ "tools": [
+  {
+   "id": "res-groove-3",
+   "name": "槽刀 3mm（资源包）",
+   "cat": "车削",
+   "shape": "groove",
+   "holder": "□16",
+   "insert": "MGMN300",
+   "r": "0.2",
+   "direction": "",
+   "clamp": "20mm",
+   "speed": "1800",
+   "feed": "0.04",
+   "spec": "资源包增补，装刀前核对实机"
+  }
+ ]
+}
