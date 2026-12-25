@@ -1,0 +1,112 @@
+{
+ "version": "1.0.0",
+ "name": "CNC工作台联网资源包",
+ "categories": {
+  "textures": {
+   "label": "材质纹理 PBR",
+   "status": "ready"
+  },
+  "env": {
+   "label": "HDR 环境光参数",
+   "status": "ready"
+  },
+  "effects": {
+   "label": "切屑/切削效果",
+   "status": "ready"
+  },
+  "data": {
+   "label": "机型参数/刀具库/代码报警库",
+   "status": "ready"
+  },
+  "model-pack": {
+   "label": "高精度模型包",
+   "status": "reserved",
+   "note": "接口预留：需按四机型导出高精度场景包并真机验证帧率，未随本包下载"
+  },
+  "recognition-model": {
+   "label": "识别模型更新",
+   "status": "reserved",
+   "note": "接口预留：MobileCLIP 大文件需原生层下载与校验，未随本包下载"
+  },
+  "physics": {
+   "label": "物理驱动更新",
+   "status": "reserved",
+   "note": "接口预留：切削时长/材料去除已内置真换算，物理参数包随后续版本"
+  }
+ },
+ "files": [
+  {
+   "name": "tex-brushed",
+   "category": "textures",
+   "kind": "brushed",
+   "path": "resources/tex-brushed.png",
+   "sha256": "d3abb8ddfdd87fb18ac14a7ea587f5a0b077ffa18a85dc092bf621dbe9b9aaea",
+   "size": 12240,
+   "desc": "PBR 纹理 brushed 512px"
+  },
+  {
+   "name": "tex-cast",
+   "category": "textures",
+   "kind": "cast",
+   "path": "resources/tex-cast.png",
+   "sha256": "e9306d15c7ae6bb08e61ae1c9a454428a2bfddfeb350820697edf712d42ea683",
+   "size": 266320,
+   "desc": "PBR 纹理 cast 512px"
+  },
+  {
+   "name": "tex-sheet",
+   "category": "textures",
+   "kind": "sheet",
+   "path": "resources/tex-sheet.png",
+   "sha256": "dfe73b65c6cdcec0f24c5c92b85fbfb8086ad5752065f22204c365d3932ceb72",
+   "size": 46075,
+   "desc": "PBR 纹理 sheet 512px"
+  },
+  {
+   "name": "env",
+   "category": "env",
+   "kind": "env",
+   "path": "resources/env.json",
+   "sha256": "856facdec3e587bda040e942026ab3b677d93a4199febfee9525582e9d6caab5",
+   "size": 134,
+   "desc": "HDR 环境光参数（曝光/主光/填充光）"
+  },
+  {
+   "name": "effects",
+   "category": "effects",
+   "kind": "effects",
+   "path": "resources/effects.json",
+   "sha256": "a7ddd24e0d2af55cfe5f701b2f5feb8512b4fe0323abb99382e4c18ff99afc13",
+   "size": 107,
+   "desc": "切屑/切削效果参数"
+  },
+  {
+   "name": "machine-params",
+   "category": "data",
+   "kind": "machine-params",
+   "path": "resources/machine-params.json",
+   "sha256": "7d0a5185fc039ee3b9799570c5336f2c89a6e8a48fb9e45fac3bb86a5bffc246",
+   "size": 231,
+   "desc": "机型参数在线更新（与内置官网参数核对）"
+  },
+  {
+   "name": "tool-library",
+   "category": "data",
+   "kind": "tool-library",
+   "path": "resources/tool-library.json",
+   "sha256": "57538c02ef193a36a8dffff436db00ebd86cceb5d60c0a3fc80d10c7e67b9c8a",
+   "size": 347,
+   "desc": "刀具库在线增补"
+  },
+  {
+   "name": "code-library",
+   "category": "data",
+   "kind": "code-library",
+   "path": "resources/code-library.json",
+   "sha256": "bf736875b8930382280f5408d53c0cb7d46a085004281b5246850731ceead43f",
+   "size": 203,
+   "desc": "G/M 代码报警库在线增补"
+  }
+ ],
+ "totalSize": 325657
+}
