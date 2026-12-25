@@ -1065,7 +1065,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <button class="ghost" onclick="resetOta()">恢复默认更新源</button>
     <button class="act" id="otaCheckBtn" style="width:100%;margin-top:10px" onclick="checkUpdate(false)">检查更新</button>
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
-    <p class="muted" id="otaMsg" style="white-space:pre-line;word-break:break-word">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
+    <p id="otaMsg" role="status" style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55;min-height:24px">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card">
@@ -6681,19 +6681,36 @@ function saveOta(){
   $("otaMsg").textContent=known?"已规范为默认 resilient 更新源":"更新源已保存（自定义源优先，失败自动备用默认源）";
 }
 function resetOta(){$("otaUrl").value=DEFAULT_OTA_URL;store.set("otaUrl",DEFAULT_OTA_URL);$("otaSourceStatus").textContent=otaSourceStatusText(false);$("otaMsg").textContent="已恢复默认更新源（GH Proxy 默认稳定源 + GitHub API + jsDelivr Fastly/Gcore/TestingCF 并行）";}
-let otaCheckInFlight=false;
+let otaCheckInFlight=false,otaWatchdog=null,otaHeartbeat=null,otaStartedAt=0;
+function otaSetStatus(msg,kind){const el=$("otaMsg");el.textContent=msg;
+  el.style.background=kind==="ok"?"#EAF7EE":kind==="err"?"#FDECEC":"#FFF7E6";
+  el.style.borderColor=kind==="ok"?"#2E7D32":kind==="err"?"#C62828":"#B4791F";}
+function otaStopTimers(){if(otaWatchdog)clearTimeout(otaWatchdog);if(otaHeartbeat)clearInterval(otaHeartbeat);otaWatchdog=otaHeartbeat=null;}
 function checkUpdate(auto){
   const url=$("otaUrl").value.trim(),b=bridge();
-  if(otaCheckInFlight){if(!auto)$("otaMsg").textContent="正在检查更新，请勿重复点击…";return;}
+  if(otaCheckInFlight){if(!auto)otaSetStatus("⏳ 正在检查更新中…已等待 "+Math.round((Date.now()-otaStartedAt)/1000)+" 秒，请稍候（最多约30秒）","wait");return;}
   if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
   if(!b){if(!auto)$("otaMsg").textContent="网页预览无法执行更新，请在安卓应用内操作。";return;}
   store.set("otaUrl",url);otaCheckInFlight=true;$("otaCheckBtn").disabled=true;
-  $("otaMsg").textContent=(auto?"自动检查更新":"正在检查更新")+"（多源并行，取最高版本）…";
-  if(b.checkUpdate(url)===false){/* native already running; progress callback keeps button disabled */}
+  otaStartedAt=Date.now();otaStopTimers();
+  otaSetStatus("⏳ "+(auto?"自动检查更新":"正在检查更新")+"中…已等待 0 秒（多源并行取最高版本，最多约30秒，请勿关页面）","wait");
+  otaHeartbeat=setInterval(function(){if(!otaCheckInFlight)return;
+    const sec=Math.round((Date.now()-otaStartedAt)/1000);
+    const el=$("otaMsg");if(el&&/检查更新中|等待/.test(el.textContent))
+      el.textContent="⏳ 正在检查更新中…已等待 "+sec+" 秒（多源并行取最高版本，最多约30秒）";},1000);
+  otaWatchdog=setTimeout(function(){if(!otaCheckInFlight)return;
+    otaCheckInFlight=false;otaStopTimers();$("otaCheckBtn").disabled=false;
+    otaSetStatus("❌ 检查更新失败：45秒内所有更新源都没有返回（多半是当前网络连不上更新源）。\n请切换 Wi-Fi/移动网络后点「检查更新」重试；仍失败把自救地址粘贴到上方更新源保存再检查。","err");},45000);
+  try{if(b.checkUpdate(url)===false){/* native already running */}}
+  catch(e){otaCheckInFlight=false;otaStopTimers();$("otaCheckBtn").disabled=false;
+    otaSetStatus("❌ 检查更新失败：调用更新组件出错（"+e+"）。请重启应用后重试。","err");}
 }
-window.onOtaProgress=function(msg){$("otaMsg").textContent=msg;const btn=$("otaCheckBtn");if(btn)btn.disabled=true;};
+window.onOtaProgress=function(msg){otaSetStatus("⏳ "+msg,"wait");const btn=$("otaCheckBtn");if(btn)btn.disabled=true;};
 window.onOtaResult=function(msg){
-  otaCheckInFlight=false;$("otaMsg").textContent=msg;const btn=$("otaCheckBtn");if(btn)btn.disabled=false;
+  otaCheckInFlight=false;otaStopTimers();
+  const kind=/失败|无法|错误|超时/.test(msg)?"err":/已是最新|已更新|校验通过/.test(msg)?"ok":"wait";
+  otaSetStatus((kind==="err"?"❌ ":kind==="ok"?"✅ ":"ℹ️ ")+msg+(kind==="err"?"\n点「检查更新」可重试；换网络或粘贴自救地址到更新源再试。":""),kind);
+  const btn=$("otaCheckBtn");if(btn)btn.disabled=false;
   const t=new Date().toLocaleString();
   store.set("lastCheck",t);$("lastCheck").textContent=t;
 };
@@ -7436,7 +7453,7 @@ if(otaMsg&&otaBtn&&window.MutationObserver){
         otaBtn.classList.add("hx-loading");
         otaBtn.innerHTML="检查中<span class=\"hx-dots\"><i></i><i></i><i></i></span>";
       }
-      if(otaStatus)otaStatus.classList.add("hx-skeleton");
+      /* no skeleton: it blanked the status text */
     }else if(wasLoading){
       wasLoading=false;
       otaBtn.classList.remove("hx-loading");otaBtn.innerHTML=origBtn;
