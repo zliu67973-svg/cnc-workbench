@@ -1,0 +1,15 @@
+{
+ "version": "1.0.0",
+ "models": {
+  "sz325f1": {
+   "mainRpm": 6000,
+   "subRpm": 6000,
+   "note": "官网主/背未分开"
+  },
+  "sz207f": {
+   "calib": "待校准：暂按207N",
+   "listedTools": 33,
+   "toolsMax": 30
+  }
+ }
+}
