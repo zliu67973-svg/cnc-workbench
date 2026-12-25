@@ -1,0 +1,23 @@
+{
+ "version": "1.0.0",
+ "name": "SigLIP 增强模型包",
+ "totalSize": 53432212,
+ "sha256": "8b9373399fd031dccf5b00deee2b05365ca0e0733014ab6e2f5144172a49b8f8",
+ "chunks": [
+  {
+   "path": "model/siglip-int4.part1",
+   "size": 17810738,
+   "sha256": "b8006549f1ee6fe510def50cb833c6c7a5ab983dbfe82b65c1ba09545d166dd5"
+  },
+  {
+   "path": "model/siglip-int4.part2",
+   "size": 17810738,
+   "sha256": "263b19053ddcaa261a17a18fc291553ba3d9fa6254ade5fd9dbcb058eff5ee21"
+  },
+  {
+   "path": "model/siglip-int4.part3",
+   "size": 17810736,
+   "sha256": "a3792e23e517ab30cf16f3a6d2be627d1ebcee521da69cb8a28abf18f26aff79"
+  }
+ ]
+}
