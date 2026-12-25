@@ -1,10 +1,10 @@
 {
-  "version": "1.7.9",
-  "versionCode": 36,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76747389218892b909cbe7e566f3046b88fb675e/CNC-Workbench.apk",
-  "apkSha256": "827ffd0e710c03b48aac82681a1da43fe2fd79a5c6f598446cc2e01c517bb556",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76747389218892b909cbe7e566f3046b88fb675e/index.html",
-  "htmlSha256": "48ec1a5e791a96639591b64da1a856c25055ab73f98cc26f56cc9a21fc598ce7",
-  "notes": "Liquid Glass玻璃UI：WebGL2背景/毛玻璃折射/透镜Tabs/可拖拽底部导航/玻璃开关滑杆，低性能自动降级",
+  "version": "1.8.0",
+  "versionCode": 37,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@5e3b9fdd1fe7c60457fb88b662d09f40965ecdb9/CNC-Workbench.apk",
+  "apkSha256": "b9a0e71862437cc38ab1ec54fbb296af2ab45a0015f8bf915e0c40cceb000932",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@5e3b9fdd1fe7c60457fb88b662d09f40965ecdb9/index.html",
+  "htmlSha256": "e72f1febb6341283e3f98b2062594f5855d23aae5fe25cb1d512da2bb49794e9",
+  "notes": "Native风格重构主界面：暖白冷雾暖光、悬浮毛玻璃大圆角面板、大数字小灰单位、唯一琥珀；按钮类玻璃折射；融合halfxai动效组件（水波纹/Toast/弹跳点加载/复制反馈/倾斜卡片/滑块气泡等）",
   "mandatory": false
 }
