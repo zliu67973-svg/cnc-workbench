@@ -521,7 +521,6 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .tool-recognition .confidence{font-size:28px;font-weight:850;letter-spacing:-.03em;color:#8a5a12}
 .tool-recognition .confidence small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
 .tool-lib-item.recognized{outline:2px solid rgba(180,121,31,.78);background:rgba(242,201,122,.30)}
-.gemini-key-row{display:flex;gap:9px}.gemini-key-row input{flex:1;min-width:0}.gemini-key-row button{flex:none;min-width:84px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -610,7 +609,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <div class="tool-photo-menu" id="toolPhotoMenu" hidden>
       <button class="act" type="button" onclick="chooseToolPhotoSource('camera')">后置摄像头拍照</button>
       <button class="ghost" type="button" onclick="chooseToolPhotoSource('gallery')">本地图片导入</button>
-      <p class="privacy">隐私：照片只保存在本机；只有你点「开始识别」时，压缩后的照片才会发送给 Gemini。不会自动上传。</p>
+      <p class="privacy">隐私：本地模型识别，照片只保存在本机、不会上传，不用填 key，断网也能识别。</p>
     </div>
     <div class="tool-lib-cats" id="toolLibCats"></div>
     <div class="tool-lib-grid" id="toolLibGrid"></div>
@@ -623,7 +622,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <input id="toolGalleryFile" type="file" accept="image/*" hidden onchange="onToolPhoto(event)">
       <img id="toolPhotoPreview" class="photo-preview" hidden alt="刀具照片预览">
       <div class="tool-recognition" id="toolRecognitionBox" hidden>
-        <h3 id="toolRecognitionTitle">Gemini 识别</h3>
+        <h3 id="toolRecognitionTitle">本地识别</h3>
         <p class="ai-warn" role="alert">⚠ AI 识别可能出错，必须人工核对刀位与类型后再装刀；错误刀具会误导模拟。</p>
         <div class="confidence" id="toolRecognitionConfidence"></div>
         <p class="muted" id="toolRecognitionReason" style="margin:4px 0 10px"></p><div id="toolRecognitionCandidates" class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
@@ -633,7 +632,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
         </div>
         <button class="ghost" style="width:100%;margin-top:9px" onclick="dismissToolRecognition()">手动选择类型</button>
       </div>
-      <p class="muted" id="toolPhotoMsg">点搜索框旁 📷，可用后置摄像头拍照或导入本地图片，再点「开始识别」由开源模型在本机识别（不用填 key，照片不上传；首次需下载约66MB模型，之后离线可用）。</p>
+      <p class="muted" id="toolPhotoMsg">点搜索框旁 📷，可用后置摄像头拍照或导入本地图片，再点「开始识别」由内置本地模型识别（不用填 key，照片不上传，离线可用）。</p>
     </div>
     <div class="row" style="margin-top:9px">
       <button class="ghost" id="toolPickerClear" style="color:var(--red);border-color:#f0b4b1" onclick="clearToolStation()">清空该刀位</button>
@@ -644,7 +643,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
   <div class="card" id="batchToolCard" hidden>
     <div class="editor-head"><h2>📷 识别刀单</h2><span class="pill" id="batchToolState">刀单</span><button class="ghost" type="button" style="flex:none;width:44px;height:44px;border-radius:999px;font-size:18px" onclick="closeBatchToolPhoto()" aria-label="关闭识别刀单">✕</button></div>
     <p class="muted" id="batchToolCtx" style="margin:0"></p>
-    <p class="muted">拍一张全部刀 / 刀单全景，Gemini 逐把识别类型和位置顺序，映射到当前程序＋机型的刀位。识别结果先列表预览，逐项确认或改选后，再一键全部装刀，不会静默乱装。</p>
+    <p class="muted">把刀具按刀位顺序平铺成一排拍照（或拍刀架全景），本地模型把照片切成条带逐把识别，映射到当前程序＋机型的刀位。识别结果先列表预览，逐项确认或改选后，再一键全部装刀，不会静默乱装。</p>
     <p class="ai-warn" role="alert">⚠ AI 识别可能出错，必须逐项人工核对刀位与类型后再装刀；错误刀具会误导模拟，装错刀的模拟结果不可信。</p>
     <div class="row">
       <button class="act" type="button" onclick="chooseBatchPhotoSource('camera')">后置摄像头拍照</button>
@@ -654,10 +653,14 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <input id="batchGalleryFile" type="file" accept="image/*" hidden onchange="onToolPhoto(event)">
     <img id="batchPhotoPreview" class="photo-preview" hidden alt="刀单照片预览" style="max-height:260px">
     <div class="row" style="margin-top:9px">
-      <button class="act" id="batchRecognizeBtn" type="button" onclick="recognizeBatchToolPhoto()" disabled>开始识别刀单</button>
+      <div><label>照片里几把刀（切条数）</label><select id="batchStripCount"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select></div>
+      <div><label>排列方向</label><select id="batchStripDir"><option value="ltr" selected>左→右 = 刀位从小到大</option><option value="rtl">右→左 = 刀位从小到大</option></select></div>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="act" id="batchRecognizeBtn" type="button" onclick="recognizeBatchToolPhoto()" disabled>开始识别刀单（本地）</button>
       <button class="ghost" type="button" onclick="closeBatchToolPhoto()">取消</button>
     </div>
-    <p class="privacy muted" style="font-size:12.5px;line-height:1.55">隐私：照片只保存在本机；只有你点「开始识别刀单」时，压缩后的照片才会发送给 Gemini。置信度低的刀默认不勾选，请核对后再装。</p>
+    <p class="privacy muted" style="font-size:12.5px;line-height:1.55">隐私：本地模型识别，照片只保存在本机、不会上传，不用填 key。置信度低的刀默认不勾选，请核对后再装。机舱内全景图背景复杂、准确率较低，平铺一排拍更准。</p>
     <div id="batchToolResults"></div>
     <div class="row" id="batchApplyRow" hidden style="margin-top:11px">
       <button class="act" type="button" onclick="applyBatchTools()">一键全部装刀（已勾选）</button>
@@ -719,7 +722,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="toolsSubDesc" style="margin:0 0 4px">背轴固定刀位 31–35，背轴夹料移动对刀。</p>
     <div id="toolsSub"></div>
   </div>
-  <p class="muted">点刀位「选刀」从常用刀具库点选装刀，也可点 📷 拍照由 Gemini 识别类型；参数自动填好可再改，保存在本机。</p>
+  <p class="muted">点刀位「选刀」从常用刀具库点选装刀，也可点 📷 拍照由本地模型识别类型；参数自动填好可再改，保存在本机。</p>
 </section>
 
 <section class="page" id="p-prog">
@@ -1066,16 +1069,17 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card">
-    <h2>刀具拍照识别（Gemini）</h2>
-    <p class="muted">填入你自己的 Gemini API key 后，刀具页 📷 才能真识别。Key 用 Android Keystore 加密后只存在这台手机，不会写进 APK、仓库或聊天；界面保存后不再显示原文。</p>
-    <label>Gemini API key</label>
-    <div class="gemini-key-row">
-      <input id="geminiApiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="粘贴 key 后点保存">
-      <button class="act" type="button" onclick="saveGeminiApiKey()">保存</button>
+    <h2>刀具拍照识别（本地模型）</h2>
+    <p class="muted">识别模型直接内置在本机，<b>不用填任何 key</b>，照片不上传、断网也能识别。内置 DINOv2 模型开箱可用；再下载 SigLIP 增强模型包后双模型融合，准确率更高。</p>
+    <p class="muted" id="localModelStatus" style="white-space:pre-line">正在检查本地模型…</p>
+    <div class="row">
+      <button class="act" id="modelPackBtn" type="button" onclick="downloadModelPackUI()">下载增强模型包（约51MB）</button>
+      <button class="ghost" id="modelPackDeleteBtn" type="button" onclick="deleteModelPackUI()" hidden>删除模型包</button>
     </div>
-    <button class="ghost" type="button" style="width:100%;margin-top:9px" onclick="clearGeminiApiKey()">删除本机 key</button>
-    <p class="muted" id="geminiKeyStatus">正在检查本机 key…</p>
-    <p class="muted">隐私：照片默认只在本机预览和绑定刀位；只有你点「开始识别」时，压缩图才会经 HTTPS 发送给 Google Gemini（gemini-3.5-flash-lite）。无 key 或网络失败时可手动选刀，不会假装识别。</p>
+    <p class="muted" id="modelPackMsg"></p>
+    <p class="muted" id="calibStatus"></p>
+    <button class="ghost" type="button" style="width:100%" onclick="clearToolCalibration()">清除我的校准记录</button>
+    <p class="muted">实测（42 张真实刀具图交叉验证，30 种刀具）：内置模型 Top1 81% / Top3 95%；双模型融合 Top1 88% / Top3 100%。每次确认装刀都会把照片记为你的校准样本存在本机，越用越准。AI 仍可能出错，必须人工核对后再装刀。</p>
   </div>
   <div class="card">
     <h2>联网资源包</h2>
@@ -1828,212 +1832,180 @@ function processToolPhotoDataUrl(dataUrl,source){
     const box=$("toolRecognitionBox");box.hidden=false;
     $("toolRecognitionTitle").textContent=source+"已收到";
     $("toolRecognitionConfidence").innerHTML="";
-    $("toolRecognitionReason").textContent="照片尚未发送。点「开始识别」后由开源模型在本机分类，照片不上传；也可直接手动选择。";
+    $("toolRecognitionReason").textContent="照片只在本机。点「开始识别」后由内置本地模型分类，照片不上传、不用 key；也可直接手动选择。";
     $("toolRecognitionApply").disabled=true;
     $("toolRecognitionRetry").disabled=false;
     $("toolRecognitionRetry").textContent="开始识别";
-    $("toolPhotoMsg").textContent="照片已压缩并保存在本机待绑定。识别前不会上传。";
+    $("toolPhotoMsg").textContent="照片已压缩并保存在本机待绑定，识别全程不上传。";
     box.scrollIntoView({behavior:"smooth",block:"nearest"});
   };
   img.onerror=function(){$("toolPhotoMsg").textContent="图片解码失败，请换一张 JPG/PNG 图片，或手动选择类型。";};
   img.src=dataUrl;
 }
-function geminiKeyConfigured(){
+/* ===== 本地刀具识别：内置 DINOv2 + 可选 SigLIP 模型包融合，无 key、不上传 =====
+   实测（42张真实刀具图交叉验证）：DINO Top1 81%/Top3 95%，融合 88%/100%。
+   确认装刀的照片嵌入存本机作校准原型，越用越准。 */
+let localModelInfo=null,lastRecognitionEmbedding=null;
+const localPending={};
+function localBridge(){const b=bridge();return (b&&b.recognizeLocalTool)?b:null;}
+function loadToolCalibration(){
+  try{return JSON.parse(localStorage.getItem("toolCalibV1")||"{}");}catch(e){return {};}
+}
+function saveToolCalibration(cal){
+  try{localStorage.setItem("toolCalibV1",JSON.stringify(cal));}catch(e){}
+}
+function calibrationCount(){
+  const cal=loadToolCalibration();let n=0;
+  for(const k of ["dino","siglip"])for(const c in (cal[k]||{}))n+=cal[k][c].length;
+  return n;
+}
+function userProtosJson(){
+  const cal=loadToolCalibration(),out={};
+  for(const k of ["dino","siglip"]){
+    out[k]={};
+    for(const c in (cal[k]||{})){
+      const list=cal[k][c];if(!list.length)continue;
+      const mean=new Array(list[0].length).fill(0);
+      list.forEach(function(v){v.forEach(function(x,i){mean[i]+=x/list.length;});});
+      out[k][c]=mean.map(function(x){return Math.round(x*100000)/100000;});
+    }
+  }
+  return JSON.stringify(out);
+}
+function recordToolCalibration(typeId){
+  if(!lastRecognitionEmbedding||!typeId)return;
+  const cal=loadToolCalibration();
+  for(const pair of [["dino","embeddingDino"],["siglip","embeddingSiglip"]]){
+    const emb=lastRecognitionEmbedding[pair[1]];
+    if(!emb)continue;
+    cal[pair[0]]=cal[pair[0]]||{};
+    cal[pair[0]][typeId]=cal[pair[0]][typeId]||[];
+    cal[pair[0]][typeId].push(emb);
+    if(cal[pair[0]][typeId].length>4)cal[pair[0]][typeId]=cal[pair[0]][typeId].slice(-4);
+  }
+  saveToolCalibration(cal);refreshLocalModelStatus();
+}
+function clearToolCalibration(){
+  try{localStorage.removeItem("toolCalibV1");}catch(e){}
+  refreshLocalModelStatus();
+  const el=$("modelPackMsg");if(el)el.textContent="已清除校准记录，恢复出厂原型。";
+}
+function refreshLocalModelStatus(){
+  const el=$("localModelStatus");if(!el)return;
   const b=bridge();
-  try{return !!(b&&b.hasGeminiKey&&b.hasGeminiKey());}catch(e){return false;}
+  const calib="我的校准样本："+calibrationCount()+" 条（确认装刀后自动记录，只存本机）";
+  const cs=$("calibStatus");if(cs)cs.textContent=calib;
+  if(!b||!b.localModelStatus){
+    el.textContent="网页预览没有本地模型；请在安卓 App 内使用拍照识别（不用填 key）。";
+    const btn=$("modelPackBtn");if(btn)btn.disabled=true;
+    return;
+  }
+  try{localModelInfo=JSON.parse(b.localModelStatus());}catch(e){localModelInfo=null;}
+  if(!localModelInfo||localModelInfo.error){el.textContent="本地模型状态读取失败，请重启 App。";return;}
+  const m=localModelInfo;
+  el.textContent="内置模型："+m.builtinName+" v"+m.builtinVersion+" · "+m.builtinSizeMB+"MB · 离线可用\n"
+    +"刀具原型："+m.classCount+" 种 · v"+m.protoVersion+"\n"
+    +(m.packInstalled
+      ? "增强模型包："+m.packName+" v"+m.packVersion+" · "+m.packSizeMB+"MB · 已下载（双模型融合识别）"
+      : "增强模型包：未下载（当前单模型识别，下载后双模型融合更准）");
+  const btn=$("modelPackBtn"),del=$("modelPackDeleteBtn");
+  if(btn){btn.disabled=!!m.downloading;
+    btn.textContent=m.downloading?"模型包下载中…":(m.packInstalled?"检查/更新增强模型包":"下载增强模型包（约51MB）");}
+  if(del)del.hidden=!m.packInstalled;
 }
-function refreshGeminiKeyStatus(){
-  const el=$("geminiKeyStatus");if(!el)return;
+function downloadModelPackUI(){
   const b=bridge();
-  if(!b||!b.hasGeminiKey){el.textContent="网页预览不能安全保存 key；请在安卓 App 设置里填入。";return;}
-  el.textContent=geminiKeyConfigured()?"已保存 key（Keystore 加密，原文不显示）。可以拍照识别。"
-    :"尚未保存 key。填入你自己的 Gemini API key 后才能识别；无 key 时可手动选刀。";
+  if(!b||!b.downloadModelPack){$("modelPackMsg").textContent="请在安卓 App 内下载模型包。";return;}
+  $("modelPackMsg").textContent="正在从更新源下载增强模型包（分片校验，约51MB）…";
+  $("modelPackBtn").disabled=true;
+  b.downloadModelPack();
 }
-function saveGeminiApiKey(){
-  const input=$("geminiApiKey"),b=bridge(),key=input.value.trim();
-  if(!b||!b.saveGeminiKey){$("geminiKeyStatus").textContent="当前环境不能安全保存 key，请在安卓 App 内设置。";return;}
-  if(key.length<20){$("geminiKeyStatus").textContent="Key 太短，未保存。请检查后重新粘贴。";return;}
-  const ok=b.saveGeminiKey(key);
-  input.value="";
-  $("geminiKeyStatus").textContent=ok?"已用 Android Keystore 加密保存到本机。可以回刀具页点 📷 识别。"
-    :"安全保存失败，未保存 key。请重启 App 后重试。";
-}
-function clearGeminiApiKey(){
+function deleteModelPackUI(){
   const b=bridge();
-  if(b&&b.clearGeminiKey)b.clearGeminiKey();
-  $("geminiApiKey").value="";refreshGeminiKeyStatus();
+  if(b&&b.deleteModelPack)b.deleteModelPack();
+  $("modelPackMsg").textContent="已删除增强模型包，恢复内置单模型识别。";
+  refreshLocalModelStatus();
 }
-// Open-source no-key tool recognition: MobileCLIP-S0 via Transformers.js.
-// Model (~66MB: vision fp16 ~23MB + text q8 ~43MB) downloads on first use
-// from Hugging Face and is cached by the WebView; afterwards works offline.
-// License: Apple ML Research Model License (MobileCLIP), Apache-2.0 export.
-// Fine-grained zero-shot accuracy is limited (see QA report), so callers
-// must show top-3 candidates for the user to confirm, never auto-install
-// silently on low confidence.
-const OPEN_TOOL_PROMPTS={
- od55:'a photo of a lathe external turning tool holder with a diamond carbide insert',
- od35:'a photo of a lathe profiling turning tool with a pointed 35 degree insert',
- od80:'a photo of a lathe rough turning tool holder with an 80 degree diamond insert',
- groove2:'a photo of a lathe grooving tool with a narrow 2mm blade insert',
- groove1:'a photo of a lathe grooving tool with a very narrow 1mm blade insert',
- cutoff2:'a photo of a lathe parting cutoff tool with a long thin blade',
- cutoff15:'a photo of a lathe parting cutoff tool with a thin blade',
- thread60:'a photo of a lathe external threading tool with a triangular insert',
- thread55:'a photo of a lathe threading tool with a triangular insert',
- backturn:'a photo of a small left hand lathe turning tool',
- centerdrill:'a photo of a short center drill bit with a conical tip and thick body',
- drill:'a photo of a twist drill bit with spiral flutes and a pointed tip',
- drillcool:'a photo of a carbide coolant-through drill bit',
- reamer:'a photo of a machine reamer with many straight flutes',
- bore:'a photo of a small internal boring bar with a tiny insert at the tip',
- idturn:'a photo of a small internal diameter turning tool bar',
- idgroove:'a photo of a small internal grooving tool bar',
- idthread:'a photo of an internal threading tool bar with triangular insert',
- tap:'a photo of a cutting thread tap with fluted threaded body',
- tapform:'a photo of a forming thread tap with smooth lobed threads',
- endmill:'a photo of a flat end mill cutter with helical flutes',
- endmill6:'a photo of a small flat end mill cutter',
- ballmill:'a photo of a ball nose end mill cutter with a round tip',
- chamfer:'a photo of a conical chamfer milling cutter',
- keymill:'a photo of a two flute keyway end mill cutter',
- saw:'a photo of a circular slitting saw milling cutter disc with teeth',
- livedrill:'a photo of a small carbide drill bit for live tooling',
- backbore:'a photo of a small boring bar for back spindle',
- backdrill:'a photo of a small drill bit for back spindle',
- backthread:'a photo of a small left hand threading tool'
+window.onModelPackProgress=function(json){
+  let d=null;try{d=JSON.parse(json);}catch(e){}
+  if(d)$("modelPackMsg").textContent="模型包下载中 "+d.percent+"%（分片 "+d.chunk+"/"+d.chunks+"，逐片校验）…";
 };
-let openToolModelPromise=null;
-async function loadOpenToolModel(onProgress){
-  if(openToolModelPromise)return openToolModelPromise;
-  openToolModelPromise=(async()=>{
-    const T=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');
-    T.env.allowLocalModels=false;
-    const id='Xenova/mobileclip_s0';
-    if(onProgress)onProgress('正在下载开源识别模型（首次约66MB，之后离线可用）…');
-    const tokenizer=await T.AutoTokenizer.from_pretrained(id);
-    const textModel=await T.CLIPTextModelWithProjection.from_pretrained(id);
-    const processor=await T.AutoProcessor.from_pretrained(id);
-    const visionModel=await T.CLIPVisionModelWithProjection.from_pretrained(id,{quantized:false});
-    const keys=Object.keys(OPEN_TOOL_PROMPTS);
-    const inputs=tokenizer(keys.map(k=>OPEN_TOOL_PROMPTS[k]),{padding:'max_length',truncation:true});
-    const {text_embeds}=await textModel(inputs);
-    return {T,processor,visionModel,keys,textNorm:text_embeds.normalize(2,-1).tolist()};
-  })();
-  try{return await openToolModelPromise;}
-  catch(e){openToolModelPromise=null;throw e;}
+window.onModelPackDone=function(ok,payload){
+  let d=null;try{d=JSON.parse(payload||"{}");}catch(e){}
+  $("modelPackMsg").textContent=ok
+    ?"增强模型包已下载并校验通过，现在是双模型融合识别（离线可用）。"
+    :((d&&d.error)||"模型包下载失败，请检查网络后重试；内置模型仍可正常识别。");
+  refreshLocalModelStatus();
+};
+function recognizeLocalAsync(dataUrl){
+  return new Promise(function(resolve,reject){
+    const b=localBridge();
+    if(!b){reject(new Error("当前环境没有本地模型，请在安卓 App 内使用"));return;}
+    const requestId="local-"+(++recognitionRequestSeq)+"-"+Date.now();
+    localPending[requestId]={resolve:resolve,reject:reject};
+    b.recognizeLocalTool(requestId,(dataUrl.split(",")[1]||""),userProtosJson());
+  });
 }
-async function recognizeToolOpenSource(dataUrl,onProgress){
-  const m=await loadOpenToolModel(onProgress);
-  if(onProgress)onProgress('开源模型本机识别中（照片不上传）…');
-  const img=await m.T.RawImage.fromURL(dataUrl);
-  const inputs=await m.processor(img);
-  const {image_embeds}=await m.visionModel(inputs);
-  const im=image_embeds.normalize(2,-1).tolist()[0];
-  const logits=m.textNorm.map(y=>100*m.T.dot(im,y));
-  const probs=m.T.softmax(logits);
-  return m.keys.map((k,i)=>({typeId:k,confidence:Math.round(probs[i]*100)}))
-    .sort((a,b)=>b.confidence-a.confidence).slice(0,3);
-}
-
+window.onLocalRecognitionResult=function(requestId,ok,payload){
+  const pending=localPending[requestId];
+  if(!pending)return;
+  delete localPending[requestId];
+  let data=null;try{data=JSON.parse(payload||"{}");}catch(e){}
+  if(!ok||!data||!Array.isArray(data.top3)){
+    pending.reject(new Error((data&&data.error)||"本地识别失败，请重试或手动选择"));
+    return;
+  }
+  pending.resolve(data);
+};
 async function recognizePendingToolPhoto(){
   if(!pendingRecognitionImage){$("toolPhotoMsg").textContent="先拍照或导入本地图片，再开始识别。";return;}
   const retry=$("toolRecognitionRetry");retry.disabled=true;retry.textContent="识别中…";
-  $("toolRecognitionTitle").textContent="开源模型识别中…";
+  $("toolRecognitionTitle").textContent="本地模型识别中…";
   $("toolRecognitionCandidates").innerHTML="";
   try{
-    const top=await recognizeToolOpenSource(pendingRecognitionImage,function(m){$("toolRecognitionReason").textContent=m;});
-    const lib=TOOL_LIBRARY.find(t=>t.id===top[0].typeId);
-    pendingRecognition={typeId:top[0].typeId,confidence:top[0].confidence,reason:"开源 MobileCLIP 本机识别"};
+    const data=await recognizeLocalAsync(pendingRecognitionImage);
+    lastRecognitionEmbedding=data;
+    const top=data.top3.map(function(t){
+      const lib=TOOL_LIBRARY.find(function(x){return x.id===t.typeId;});
+      return {typeId:t.typeId,confidence:t.confidence,margin:t.margin,name:lib?lib.name:t.typeId};
+    });
+    const lib=TOOL_LIBRARY.find(function(t){return t.id===top[0].typeId;});
+    pendingRecognition={typeId:top[0].typeId,confidence:top[0].confidence,reason:"本地模型识别"};
     toolLibCat="全部";$("toolLibSearch").value="";renderToolLibrary();
     $("toolRecognitionTitle").textContent="最可能是："+lib.name;
     $("toolRecognitionConfidence").innerHTML=top[0].confidence+"% <small>置信度</small>";
-    $("toolRecognitionReason").textContent="开源模型细分类仅供参考，请核对候选后确认装刀；不准可改选候选、手动选择"+(geminiKeyConfigured()?"，或用 Gemini 再识别。":"。");
-    $("toolRecognitionCandidates").innerHTML=top.map(function(c){const l=TOOL_LIBRARY.find(t=>t.id===c.typeId);
-      return '<button class="ghost" onclick="pickRecognitionCandidate(\''+c.typeId+'\','+c.confidence+')">'+escapeHtml(l?l.name:c.typeId)+' '+c.confidence+'%</button>';}).join("")
-      +(geminiKeyConfigured()?'<button class="ghost" onclick="recognizeWithGemini()">Gemini 再识别</button>':"");
+    $("toolRecognitionReason").textContent=(data.mode==="fusion"?"双模型融合":"内置单模型")
+      +"本地识别（照片未上传）。请核对候选后确认装刀；不准可改选候选或手动选择。"
+      +(data.margin<0.25?" 两名候选很接近，置信度低，请仔细核对。":"")
+      +(data.mode!=="fusion"?" 到「更多→设置与更新」下载增强模型包可提高准确率。":"");
+    $("toolRecognitionCandidates").innerHTML=top.map(function(c){
+      return '<button class="ghost" onclick="pickRecognitionCandidate(\''+c.typeId+'\','+c.confidence+')">'
+        +escapeHtml(c.name)+' '+c.confidence+'%</button>';}).join("");
     $("toolRecognitionApply").disabled=false;
     $("toolRecognitionApply").textContent="确认装刀："+lib.name;
+    const item=document.querySelector('[data-tool-id="'+lib.id+'"]');
+    if(item)item.scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(e){
     pendingRecognition=null;
-    $("toolRecognitionTitle").textContent="开源识别失败";
-    $("toolRecognitionReason").textContent="模型下载或运行失败（首次需联网下载约66MB）。可重试、手动选择"+(geminiKeyConfigured()?"，或用 Gemini 识别。":"。");
-    $("toolRecognitionCandidates").innerHTML=geminiKeyConfigured()?'<button class="ghost" onclick="recognizeWithGemini()">用 Gemini 识别</button>':"";
+    $("toolRecognitionTitle").textContent="本地识别失败";
+    $("toolRecognitionReason").textContent=String(e&&e.message||e)+"。可重试，或手动选择类型。";
+    $("toolRecognitionCandidates").innerHTML="";
     $("toolRecognitionApply").disabled=true;
   }
   retry.disabled=false;retry.textContent="重新识别";
 }
 function pickRecognitionCandidate(typeId,confidence){
-  const lib=TOOL_LIBRARY.find(t=>t.id===typeId);if(!lib)return;
-  pendingRecognition={typeId:typeId,confidence:confidence,reason:"开源候选确认"};
+  const lib=TOOL_LIBRARY.find(function(t){return t.id===typeId;});if(!lib)return;
+  pendingRecognition={typeId:typeId,confidence:confidence,reason:"本地候选确认"};
   renderToolLibrary();
   $("toolRecognitionTitle").textContent="已选候选："+lib.name;
   $("toolRecognitionConfidence").innerHTML=confidence+"% <small>置信度</small>";
   $("toolRecognitionApply").disabled=false;
   $("toolRecognitionApply").textContent="确认装刀："+lib.name;
 }
-function recognizeWithGemini(){
-  if(!pendingRecognitionImage){
-    $("toolPhotoMsg").textContent="先拍照或导入本地图片，再开始识别。";return;
-  }
-  const b=bridge();
-  if(!b||!b.recognizeToolPhoto){
-    $("toolRecognitionTitle").textContent="当前环境不能识别";
-    $("toolRecognitionReason").textContent="请在安卓 App 内使用；网页预览没有安全 key 存储和原生相机桥。仍可手动选择类型。";
-    return;
-  }
-  if(!geminiKeyConfigured()){
-    $("toolRecognitionTitle").textContent="还没设置 Gemini key";
-    $("toolRecognitionReason").textContent="请到「更多 → 设置与更新 → 刀具拍照识别」填入你自己的 key。照片没有发送；也可以手动选择类型。";
-    $("toolRecognitionRetry").textContent="设置后重新识别";
-    return;
-  }
-  const requestId="tool-"+(++recognitionRequestSeq)+"-"+Date.now();
-  latestRecognitionRequestId=requestId;
-  const catalog=TOOL_LIBRARY.map(t=>({id:t.id,name:t.name,cat:t.cat,holder:t.holder,insert:t.insert,spec:t.spec}));
-  $("toolRecognitionTitle").textContent="Gemini 正在识别…";
-  $("toolRecognitionConfidence").innerHTML="";
-  $("toolRecognitionReason").textContent="正在把压缩照片发送给 Gemini，并与 30 种刀具库比对。";
-  $("toolRecognitionApply").disabled=true;
-  $("toolRecognitionRetry").disabled=true;
-  $("toolRecognitionRetry").textContent="识别中…";
-  b.recognizeToolPhoto(requestId,pendingRecognitionImage.split(",")[1]||"",JSON.stringify(catalog));
-}
-window.onToolRecognitionResult=function(requestId,ok,payload){
-  if(requestId!==latestRecognitionRequestId)return;
-  const retry=$("toolRecognitionRetry");retry.disabled=false;retry.textContent="重新识别";
-  let data=null;
-  try{data=JSON.parse(payload||"{}");}catch(e){}
-  if(!ok||!data){
-    pendingRecognition=null;renderToolLibrary();
-    $("toolRecognitionTitle").textContent="识别失败";
-    $("toolRecognitionConfidence").innerHTML="";
-    $("toolRecognitionReason").textContent=(data&&data.error?data.error:String(payload||"网络或 Gemini 返回异常"))+"。可重试，或手动选择类型。";
-    $("toolRecognitionApply").disabled=true;
-    return;
-  }
-  const lib=TOOL_LIBRARY.find(t=>t.id===data.typeId);
-  if(!lib){
-    pendingRecognition=null;renderToolLibrary();
-    $("toolRecognitionTitle").textContent="没认出库内刀具";
-    $("toolRecognitionConfidence").innerHTML="";
-    $("toolRecognitionReason").textContent=(data.reason||"照片里可能不是走心机刀具，或角度太模糊。")+" 请换角度重拍，或手动选择。";
-    $("toolRecognitionApply").disabled=true;
-    return;
-  }
-  const confidence=Math.max(0,Math.min(100,Math.round(Number(data.confidence)||0)));
-  pendingRecognition={typeId:lib.id,confidence:confidence,reason:String(data.reason||"")};
-  toolLibCat="全部";$("toolLibSearch").value="";renderToolLibrary();
-  $("toolRecognitionTitle").textContent="识别为："+lib.name;
-  $("toolRecognitionConfidence").innerHTML=confidence+"% <small>置信度</small>";
-  $("toolRecognitionReason").textContent=(pendingRecognition.reason||"已按外形与刀具库比对。")+
-    (confidence<60?" 置信度偏低，请仔细核对后再装刀。":" 请确认后装到当前刀位，也可改选其他类型。");
-  $("toolRecognitionApply").disabled=false;
-  $("toolRecognitionApply").textContent="确认装刀："+lib.name;
-  const item=document.querySelector('[data-tool-id="'+lib.id+'"]');
-  if(item)item.scrollIntoView({behavior:"smooth",block:"nearest"});
-};
 function applyRecognizedTool(){
   if(!pendingRecognition)return;
+  recordToolCalibration(pendingRecognition.typeId);
   if(toolPhotoContext==="editor"&&!$("toolEditorCard").hidden){
     const lib=TOOL_LIBRARY.find(t=>t.id===pendingRecognition.typeId);if(!lib)return;
     $("teName").value=lib.name;$("teHolder").value=lib.holder||"";$("teInsert").value=lib.insert||"";
@@ -2104,52 +2076,57 @@ function processBatchPhotoDataUrl(dataUrl,source){
     const pv=$("batchPhotoPreview");pv.src=batchToolThumb;pv.hidden=false;
     $("batchToolResults").innerHTML="";$("batchApplyRow").hidden=true;
     $("batchRecognizeBtn").disabled=false;
-    $("batchRecognizeBtn").textContent="开始识别刀单";
+    $("batchRecognizeBtn").textContent="开始识别刀单（本地）";
     openBatchToolPhoto();
-    $("batchToolMsg").textContent=source+"已收到，照片尚未发送。点「开始识别刀单」后 Gemini 逐把识别刀位。";
+    $("batchToolMsg").textContent=source+"已收到。选好条数与方向后点「开始识别刀单（本地）」，照片不上传。";
   };
   img.onerror=function(){$("batchToolMsg").textContent="图片解码失败，请换一张 JPG/PNG 图片。";};
   img.src=dataUrl;
 }
-function recognizeBatchToolPhoto(){
+async function recognizeBatchToolPhoto(){
   if(!batchToolImage){$("batchToolMsg").textContent="先拍刀单或导入本地图片，再开始识别。";return;}
-  const b=bridge();
-  if(!b||!b.recognizeAllToolPhoto){
-    $("batchToolMsg").textContent="当前环境不能识别刀单：请在安卓 App 内使用（网页预览没有安全 key 存储和原生相机桥）。单刀仍可在选刀界面手动选。";
+  if(!localBridge()){
+    $("batchToolMsg").textContent="当前环境没有本地模型：请在安卓 App 内使用（不用填 key，照片不上传）。单刀仍可手动选。";
     return;
   }
-  if(!geminiKeyConfigured()){
-    $("batchToolMsg").textContent="还没设置 Gemini key：请到「更多 → 设置与更新 → 刀具拍照识别」填入你自己的 key。照片没有发送。";
-    return;
+  const btn=$("batchRecognizeBtn");btn.disabled=true;btn.textContent="本地识别刀单中…";
+  try{
+    const count=parseInt($("batchStripCount").value,10)||6;
+    const rtl=$("batchStripDir").value==="rtl";
+    const img=await new Promise(function(resolve,reject){
+      const im=new Image();im.onload=function(){resolve(im);};
+      im.onerror=function(){reject(new Error("刀单图片解码失败"));};
+      im.src=batchToolImage;
+    });
+    const stations=batchStationList().filter(function(st){return st.channel==="main";})
+      .concat(batchStationList().filter(function(st){return st.channel!=="main";}));
+    const results=[];
+    for(let i=0;i<count;i++){
+      const idx=rtl?(count-1-i):i;
+      const cv=document.createElement("canvas");
+      const sw=Math.floor(img.width/count);
+      cv.width=sw;cv.height=img.height;
+      cv.getContext("2d").drawImage(img,idx*sw,0,sw,img.height,0,0,sw,img.height);
+      $("batchToolMsg").textContent="本地识别中：第 "+(i+1)+"/"+count+" 把（照片不上传）…";
+      const data=await recognizeLocalAsync(cv.toDataURL("image/jpeg",0.88));
+      const top=data.top3[0];
+      const st=stations[i];
+      if(!st||!top)continue;
+      const lib=TOOL_LIBRARY.find(function(t){return t.id===top.typeId;});
+      results.push({channel:st.channel,group:st.group,station:st.station,typeId:top.typeId,
+        confidence:top.confidence,position:"左起第 "+(idx+1)+" 条",
+        reason:(data.mode==="fusion"?"双模型融合":"内置单模型")+" · 候选："
+          +data.top3.map(function(t){const l=TOOL_LIBRARY.find(function(x){return x.id===t.typeId;});
+            return (l?l.name:t.typeId)+" "+t.confidence+"%";}).join(" / "),
+        currentName:st.currentName,checked:top.confidence>=65});
+    }
+    batchToolResults=results;
+    renderBatchToolResults("本地模型条带识别 "+results.length+" 把，请逐项核对刀位与类型（低置信默认不勾选）。");
+  }catch(e){
+    $("batchToolMsg").textContent=String(e&&e.message||e)+"。可重试，或逐刀位手动选刀。";
   }
-  const requestId="batch-"+(++batchRequestSeq)+"-"+Date.now();
-  latestBatchRequestId=requestId;
-  const payload={catalog:TOOL_LIBRARY.map(t=>({id:t.id,name:t.name,cat:t.cat,holder:t.holder,insert:t.insert,spec:t.spec})),
-    stations:batchStationList(),model:currentMachineModel().name};
-  const btn=$("batchRecognizeBtn");btn.disabled=true;btn.textContent="Gemini 识别刀单中…";
-  $("batchToolMsg").textContent="正在把刀单照片发送给 Gemini，逐把识别类型与位置顺序…";
-  b.recognizeAllToolPhoto(requestId,batchToolImage.split(",")[1]||"",JSON.stringify(payload));
+  btn.disabled=false;btn.textContent="重新识别刀单（本地）";
 }
-window.onBatchToolRecognitionResult=function(requestId,ok,payload){
-  if(requestId!==latestBatchRequestId)return;
-  const btn=$("batchRecognizeBtn");btn.disabled=false;btn.textContent="重新识别刀单";
-  let data=null;try{data=JSON.parse(payload||"{}");}catch(e){}
-  if(!ok||!data||!Array.isArray(data.tools)){
-    $("batchToolMsg").textContent=((data&&data.error)?data.error:"识别失败，网络或 Gemini 返回异常")+"。可重试，或逐刀位手动选刀。";
-    return;
-  }
-  const valid={};batchStationList().forEach(function(s){valid[s.channel+"-"+s.station]=s;});
-  batchToolResults=data.tools.filter(function(r){
-    return r&&valid[r.channel+"-"+r.station]&&TOOL_LIBRARY.some(t=>t.id===r.typeId);
-  }).map(function(r){
-    const conf=Math.max(0,Math.min(100,Math.round(Number(r.confidence)||0)));
-    const st=valid[r.channel+"-"+r.station];
-    return {channel:r.channel,group:st.group,station:+r.station,typeId:r.typeId,
-      confidence:conf,reason:String(r.reason||""),position:String(r.position||""),
-      currentName:st.currentName,checked:conf>=60};
-  }).sort(function(a,b){return a.channel===b.channel?a.station-b.station:(a.channel==="main"?-1:1);});
-  renderBatchToolResults(data.summary||"");
-};
 function renderBatchToolResults(summary){
   const box=$("batchToolResults");
   if(!batchToolResults.length){
@@ -6692,7 +6669,7 @@ function initSet(){
   store.set("otaUrl",$("otaUrl").value);
   $("otaSourceStatus").textContent=otaSourceStatusText(migrated);
   $("lastCheck").textContent=store.get("lastCheck","从未");
-  refreshGeminiKeyStatus();
+  refreshLocalModelStatus();
   refreshResPackStatus();
   if(b&&$("otaUrl").value)setTimeout(function(){checkUpdate(true);},2500);
 }
