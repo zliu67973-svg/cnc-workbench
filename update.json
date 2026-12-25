@@ -1,10 +1,21 @@
 {
-  "version": "1.8.9",
-  "versionCode": 46,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a82c725e82fbb670059f0112e91e4bb770e9f128/CNC-Workbench.apk",
-  "apkSha256": "39d97ffac229acf6c3f106895416dd938e62ee0f7d51af45c0e605c4af9afceb",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@a82c725e82fbb670059f0112e91e4bb770e9f128/index.html",
+  "version": "1.9.0",
+  "versionCode": 47,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+  "apkUrls": [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://edgeone.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://hk.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://fastgit.cc/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://cdn.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://tvv.tw/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk",
+    "https://xsadwsd.kdns.fr/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/CNC-Workbench.apk"
+  ],
+  "apkSha256": "fbd068b41821975ffa6fe3f009ecc14cf8598e27294ed65957f7ad637187c5bc",
+  "apkSize": 36388243,
+  "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/02b8699cf0bf65be75b9b07a75faea36d8dae20b/index.html",
   "htmlSha256": "952c580343dcbb1a5e126bdbe91b6d69e6217389db1a4398fb6faf7054448a0f",
-  "notes": "修复检测更新空白无提示：醒目状态框+等待计时+失败原因重试",
+  "notes": "大陆稳定更新源：多镜像优先+断点续传+下载进度，APK不再走20MB限制CDN",
   "mandatory": false
 }
