@@ -1,10 +1,10 @@
 {
-  "version": "1.8.3",
-  "versionCode": 40,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e8be606d4585219bb3327eb3f908a6a4cd38a786/CNC-Workbench.apk",
-  "apkSha256": "2894393762812896a53dc98e8b19312b645b0633d564ca2e6b1109b63b83e05c",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@e8be606d4585219bb3327eb3f908a6a4cd38a786/index.html",
-  "htmlSha256": "a1b6819538504e2c0c50ddfb22cc722237845143c59ac8673cb3b0de3bcb5a1d",
-  "notes": "刀具库点选装刀：30种走心机常用刀具分类搜索，选刀位点选自动填参数，拍照选图绑定刀位，模拟形状随类型变化",
+  "version": "1.8.4",
+  "versionCode": 41,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@ec9efec24fe359aec609ea4cc366c5d4951c34cf/CNC-Workbench.apk",
+  "apkSha256": "6c92ae8bf944acec0a92032da731b2fb2253f62e789c455af75c997062d8968e",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@ec9efec24fe359aec609ea4cc366c5d4951c34cf/index.html",
+  "htmlSha256": "3504cf4207210d6be7e81e010944459ec096f06758fcfecd1ff8bbcd271d26db",
+  "notes": "模拟三按钮移到总时长读数左侧，不遮挡刀路模拟",
   "mandatory": false
 }
