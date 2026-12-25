@@ -1,10 +1,10 @@
 {
-  "version": "1.7.8",
-  "versionCode": 35,
-  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b8d07c5e740b072aba77f80408126e5e8c160dde/CNC-Workbench.apk",
-  "apkSha256": "33199ffe7f8159755470b6190ffd5ca8702ed3adb8f74afa5bf9b03fe4187895",
-  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@b8d07c5e740b072aba77f80408126e5e8c160dde/index.html",
-  "htmlSha256": "640113cefc8a5801103176b2592f6e9bc54e19d64b81f66c73506680c3d3fd15",
-  "notes": "背轴夹头按工作台比例缩小，夹半成品台阶料加工",
+  "version": "1.7.9",
+  "versionCode": 36,
+  "apkUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76747389218892b909cbe7e566f3046b88fb675e/CNC-Workbench.apk",
+  "apkSha256": "827ffd0e710c03b48aac82681a1da43fe2fd79a5c6f598446cc2e01c517bb556",
+  "htmlUrl": "https://fastly.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@76747389218892b909cbe7e566f3046b88fb675e/index.html",
+  "htmlSha256": "48ec1a5e791a96639591b64da1a856c25055ab73f98cc26f56cc9a21fc598ce7",
+  "notes": "Liquid Glass玻璃UI：WebGL2背景/毛玻璃折射/透镜Tabs/可拖拽底部导航/玻璃开关滑杆，低性能自动降级",
   "mandatory": false
 }
