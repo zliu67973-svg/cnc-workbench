@@ -1080,6 +1080,17 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
   </div>
   <div class="card">
+    <h2>画质与流畅度</h2>
+    <p class="muted">卡顿时选「流畅」或保持「自动」：自动会检测帧率，掉帧自动降画质保拖动顺滑。拖 3D 成品时会自动降质、松手恢复。</p>
+    <div class="seg" id="perfTierSeg" aria-label="画质选择">
+      <button data-tier="auto" onclick="setPerfTier('auto',this)">自动</button>
+      <button data-tier="high" onclick="setPerfTier('high',this)">高画质</button>
+      <button data-tier="medium" onclick="setPerfTier('medium',this)">均衡</button>
+      <button data-tier="low" onclick="setPerfTier('low',this)">流畅</button>
+    </div>
+    <p class="muted" id="perfTierStatus"></p>
+  </div>
+  <div class="card">
     <h2>刀具拍照识别（本地模型）</h2>
     <p class="muted">识别模型直接内置在本机，<b>不用填任何 key</b>，照片不上传、断网也能识别。内置 DINOv2 模型开箱可用；再下载 SigLIP 增强模型包后双模型融合，准确率更高。</p>
     <p class="muted" id="localModelStatus" style="white-space:pre-line">正在检查本地模型…</p>
@@ -2874,7 +2885,7 @@ $("simProgress").addEventListener("input",e=>{
 });
 function resizeCanvas(c){
   const r=c.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1,typeof simOptions!=="undefined"&&simOptions.quality?2:1.35);
+  const dpr=Math.min(window.devicePixelRatio||1,(typeof perfDprCap==="function")?perfDprCap():2);
   const w=Math.max(320,Math.round(r.width*dpr));
   const h=Math.max(300,Math.round(r.height*dpr));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
@@ -2890,6 +2901,46 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden){stopSimLoop();}
   else if(currentPage==="sim"){simLastTs=0;startSimLoop();}
 });
+/* ===== 性能分档：auto/high/medium/low，帧率检测自动降档 ===== */
+let perfTierSel=store.get("perfTier","auto");
+let perfTierEff=perfTierSel==="auto"?"high":perfTierSel;
+function perfDprCap(){return perfTierEff==="high"?2:perfTierEff==="medium"?1.5:1.15;}
+function applyPerfTier(announce){
+  document.body.classList.toggle("perf-medium",perfTierEff==="medium");
+  document.body.classList.toggle("perf-low",perfTierEff==="low");
+  simOptions.quality=perfTierEff==="high";
+  const qb=$("toggleQuality");
+  if(qb){qb.textContent=perfTierEff==="high"?"高画质":perfTierEff==="medium"?"均衡画质":"流畅画质";
+    qb.classList.toggle("on",perfTierEff!=="low");}
+  document.querySelectorAll("#perfTierSeg button").forEach(b=>b.classList.toggle("on",b.dataset.tier===perfTierSel));
+  const st=$("perfTierStatus");
+  if(st)st.textContent="当前生效："+(perfTierEff==="high"?"高画质（MSAA4+SSAO+阴影）":
+    perfTierEff==="medium"?"均衡（MSAA2+阴影，模糊减半）":"流畅（关阴影/SSAO，模糊最小，分辨率降低）")+
+    (perfTierSel==="auto"?" · 自动检测帧率降档":"");
+  const b=window.AndroidBridge;
+  if(b&&b.filamentSetPerfTier)b.filamentSetPerfTier(perfTierEff);
+  else if(b&&b.filamentSetQuality)b.filamentSetQuality(perfTierEff==="high");
+  if(announce){const hint=$("viewHint");
+    if(hint)hint.textContent="已切"+(perfTierEff==="high"?"高画质":perfTierEff==="medium"?"均衡画质":"流畅画质")+" · 设置里可改";}
+  resizeSim();
+}
+function setPerfTier(tier,btn){
+  perfTierSel=tier;store.set("perfTier",tier);
+  perfTierEff=tier==="auto"?"high":tier;
+  window.__perfFrameEma=16;window.__perfFrames=0;
+  applyPerfTier(false);drawSimFrame(performance.now());
+}
+function perfAutoCheck(frameMs){
+  if(perfTierSel!=="auto"||perfTierEff==="low")return;
+  window.__perfFrameEma=(window.__perfFrameEma||16)*0.9+frameMs*0.1;
+  window.__perfFrames=(window.__perfFrames||0)+1;
+  if(window.__perfFrames>30&&window.__perfFrameEma>24){
+    perfTierEff=perfTierEff==="high"?"medium":"low";
+    window.__perfFrames=0;window.__perfFrameEma=16;
+    applyPerfTier(true);
+  }
+}
+let simLastDrawTs=0;
 function startSimLoop(){
   if(simRaf||currentPage!=="sim")return;
   const tick=ts=>{
@@ -2928,6 +2979,12 @@ function startSimLoop(){
         if(ts-lastRtUi>110){lastRtUi=ts;updateSimUI(true);}
       }
     }
+    /* 空闲停渲染：没播放、主背轴停转、无跟随/自转时降到约10fps，
+       不再每帧重绘整机；播放或交互时全速。 */
+    const idle=!simPlaying&&actualS.main<0.5&&actualS.sub<0.5&&!simFollow&&!simAutoRotate&&!camTransition;
+    if(idle&&ts-simLastDrawTs<100){simRaf=requestAnimationFrame(tick);return;}
+    if(simLastDrawTs)perfAutoCheck(Math.min(100,ts-simLastDrawTs));
+    simLastDrawTs=ts;
     const drawT0=performance.now();
     drawSimFrame(ts);
     /* 画质自动降档：默认高画质；持续掉帧(EMA>45ms/60帧)自动切流畅档保触摸流畅，
@@ -3407,7 +3464,7 @@ const WEBGL_SIM={ready:false,failed:false,renderer:null,scene:null,camera:null,r
 function simViewportMetrics(cssW,cssH,dpr,quality){
   cssW=Math.max(280,Math.round(cssW||280));cssH=Math.max(320,Math.round(cssH||320));
   const aspect=cssW/cssH;
-  const pixelRatio=Math.min(Math.max(1,dpr||1),quality?2:1.35);
+  const pixelRatio=Math.min(Math.max(1,dpr||1),(typeof perfDprCap==="function")?perfDprCap():(quality?2:1.35));
   return {cssW:cssW,cssH:cssH,aspect:aspect,pixelRatio:pixelRatio,
     bitmapW:Math.round(cssW*pixelRatio),bitmapH:Math.round(cssH*pixelRatio),
     fov:aspect<0.78?42:(aspect<1.05?40:(aspect<1.45?37:34))};
@@ -6965,6 +7022,27 @@ function setContourSection(sec,btn){
 }
 function contourZoomBy(f){contourState.zoom=clamp(contourState.zoom*f,0.4,4);renderContour();}
 function contourResetView(){contourState.yaw=-0.55;contourState.pitch=0.42;contourState.zoom=1;renderContour();}
+/* 拖动性能：旧版每次 pointermove 都 renderContour() 全量重算
+   finishedProfile + 重写 DOM + 重建约1万面片并逐个 fill+stroke，DPR2，
+   真机拖动必然卡。现在：轮廓数据缓存，拖动只重绘画布，
+   RAF 节流合并移动事件，拖动降分辨率/面数/去描边，松手恢复全质。 */
+let contourDragging=false,contourRaf=0,contourDrawMs=0;
+function scheduleContourDrag(){
+  if(contourRaf)return;
+  contourRaf=requestAnimationFrame(function(){
+    contourRaf=0;
+    const t0=performance.now();
+    if(contourState.data&&!contourState.data.empty)drawContour3d(contourState.data,true);
+    contourDrawMs=contourDrawMs*0.7+(performance.now()-t0)*0.3;
+  });
+}
+function endContourDrag(){
+  if(!contourDragging)return;
+  contourDragging=false;
+  if(contourRaf){cancelAnimationFrame(contourRaf);contourRaf=0;}
+  if(contourState.data&&!contourState.data.empty&&contourState.view==="3d")
+    drawContour3d(contourState.data,false); /* 松手恢复全质 */
+}
 function renderContour(){
   bindContourTouch();
   const d=finishedProfile(contourState.channel);
@@ -7001,11 +7079,13 @@ function renderContour(){
   note.textContent=notes.join(" ");
   if(contourState.view==="3d")drawContour3d(d);else drawContour2d(d);
 }
-function contourCanvasCtx(){
+function contourCanvasCtx(dragging){
   const cv=$("contourCanvas"),ctx=cv.getContext("2d");
-  const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect();
+  const tierCap=(typeof perfDprCap==="function")?perfDprCap():2;
+  const dpr=dragging?1:Math.min(window.devicePixelRatio||1,tierCap);
   const w=Math.max(300,r.width),h=360;
-  if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr;}
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=w*dpr;cv.height=h*dpr;}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   return {ctx:ctx,w:w,h:h};
@@ -7086,48 +7166,70 @@ function drawContour2d(d){
   ctx.fillText("Z"+contourFmt(d.zFront),X(d.zFront)-4,padT-26);
   ctx.textAlign="right";ctx.fillText("Z"+contourFmt(d.zBack),X(d.zBack)+4,padT-26);
 }
-function drawContour3d(d){
-  const o=contourCanvasCtx(),ctx=o.ctx,W=o.w,H=o.h;
-  const step=Math.max(1,Math.floor(d.outer.length/90));
-  const prof=[];
-  for(let i=0;i<d.outer.length;i+=step)
-    prof.push({a:(d.zFront-i*d.dz)-(d.zFront+d.zBack)/2,r:d.outer[i]/2,b:d.bore[i]/2});
-  const lastP={a:d.zBack-(d.zFront+d.zBack)/2,r:d.outer[d.outer.length-1]/2,b:d.bore[d.bore.length-1]/2};
-  if(prof[prof.length-1].a!==lastP.a)prof.push(lastP);
+function drawContour3d(d,dragging){
+  const o=contourCanvasCtx(dragging),ctx=o.ctx,W=o.w,H=o.h;
+  /* 轮廓网格缓存：同一数据只采样一次，拖动不重建几何 */
+  const targetPts=dragging?44:72;
+  let cache=contourState._mesh;
+  if(!cache||cache.d!==d||cache.pts!==targetPts){
+    const step=Math.max(1,Math.floor(d.outer.length/targetPts));
+    const prof=[];
+    for(let i=0;i<d.outer.length;i+=step)
+      prof.push({a:(d.zFront-i*d.dz)-(d.zFront+d.zBack)/2,r:d.outer[i]/2,b:d.bore[i]/2});
+    const lastP={a:d.zBack-(d.zFront+d.zBack)/2,r:d.outer[d.outer.length-1]/2,b:d.bore[d.bore.length-1]/2};
+    if(prof[prof.length-1].a!==lastP.a)prof.push(lastP);
+    cache=contourState._mesh={d:d,pts:targetPts,prof:prof,trig:{}};
+  }
+  const prof=cache.prof;
   const maxR=Math.max(d.blank,d.maxDia)/2;
   const scale=Math.min(W/(d.length+maxR*1.6),H/(maxR*2.6))*contourState.zoom;
   const yaw=contourState.yaw,pitch=contourState.pitch;
   const cyaw=Math.cos(yaw),syaw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  function proj(a,r,th){
-    const y=r*Math.cos(th),z=r*Math.sin(th);
-    const x1=a*cyaw+z*syaw,z1=-a*syaw+z*cyaw;
-    const y1=y*cp-z1*sp,z2=y*sp+z1*cp;
-    return {x:W/2+x1*scale,y:H/2-y1*scale,depth:z2};
-  }
   const sec=contourState.section;
   const thMax=sec==="full"?Math.PI*2:sec==="half"?Math.PI:Math.PI*1.5;
   const th0=sec==="full"?0:Math.PI*0.5;
-  const NA=56,quads=[];
-  function addSurface(getR,flip,base){
-    for(let i=0;i<prof.length-1;i++){
-      for(let j=0;j<NA;j++){
-        const t0=th0+thMax*j/NA,t1=th0+thMax*(j+1)/NA;
-        const p00=proj(prof[i].a,getR(prof[i]),t0),p01=proj(prof[i].a,getR(prof[i]),t1);
-        const p10=proj(prof[i+1].a,getR(prof[i+1]),t0),p11=proj(prof[i+1].a,getR(prof[i+1]),t1);
-        const depth=(p00.depth+p01.depth+p10.depth+p11.depth)/4;
-        const shade=0.55+0.45*Math.abs(Math.sin((t0+t1)/2+pitch));
-        quads.push({pts:[p00,p01,p11,p10],depth:depth,shade:flip?shade*0.55:shade,base:base});
+  const NA=dragging?26:44;
+  const trigKey=NA+"|"+sec;
+  let trig=cache.trig[trigKey];
+  if(!trig){
+    trig={cos:[],sin:[],shade:[]};
+    for(let j=0;j<=NA;j++){
+      const th=th0+thMax*j/NA;
+      trig.cos.push(Math.cos(th));trig.sin.push(Math.sin(th));
+      if(j<NA)trig.shade.push(0.55+0.45*Math.abs(Math.sin(th0+thMax*(j+0.5)/NA+pitch)));
+    }
+    cache.trig[trigKey]=trig;
+  }
+  /* 网格投影：每个顶点只算一次（旧版每面片重复算4次） */
+  function grid(getR){
+    const g=new Array(prof.length);
+    for(let i=0;i<prof.length;i++){
+      const a=prof[i].a,r=getR(prof[i]),row=new Array(NA+1);
+      for(let j=0;j<=NA;j++){
+        const y=r*trig.cos[j],z=r*trig.sin[j];
+        const x1=a*cyaw+z*syaw,z1=-a*syaw+z*cyaw;
+        const y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+        row[j]={x:W/2+x1*scale,y:H/2-y1*scale,depth:z2};
       }
+      g[i]=row;
+    }
+    return g;
+  }
+  const quads=[];
+  function addSurface(g,flip,base){
+    for(let i=0;i<prof.length-1;i++)for(let j=0;j<NA;j++){
+      const p00=g[i][j],p01=g[i][j+1],p10=g[i+1][j],p11=g[i+1][j+1];
+      quads.push({pts:[p00,p01,p11,p10],
+        depth:(p00.depth+p01.depth+p10.depth+p11.depth)/4,
+        shade:flip?trig.shade[j]*0.55:trig.shade[j],base:base});
     }
   }
-  addSurface(p=>p.r,false,[216,178,110]);
-  if(d.maxBore>0)addSurface(p=>Math.max(p.b,0.01),true,[150,120,80]);
-  /* 端面环 */
-  [prof[0],prof[prof.length-1]].forEach(function(p){
+  addSurface(grid(p=>p.r),false,[216,178,110]);
+  if(d.maxBore>0)addSurface(grid(p=>Math.max(p.b,0.01)),true,[150,120,80]);
+  const gOut=grid(p=>p.r),gBore=grid(p=>Math.max(p.b,0.01));
+  [0,prof.length-1].forEach(function(i){
     for(let j=0;j<NA;j++){
-      const t0=th0+thMax*j/NA,t1=th0+thMax*(j+1)/NA;
-      const p00=proj(p.a,p.r,t0),p01=proj(p.a,p.r,t1);
-      const p10=proj(p.a,Math.max(p.b,0.01),t0),p11=proj(p.a,Math.max(p.b,0.01),t1);
+      const p00=gOut[i][j],p01=gOut[i][j+1],p10=gBore[i][j],p11=gBore[i][j+1];
       quads.push({pts:[p00,p01,p11,p10],depth:(p00.depth+p11.depth)/2,shade:0.8,base:[226,196,138]});
     }
   });
@@ -7136,24 +7238,26 @@ function drawContour3d(d){
     ctx.beginPath();
     q.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     ctx.closePath();
-    const c=q.base.map(v=>Math.round(clamp(v*q.shade+40,0,255)));
-    ctx.fillStyle="rgb("+c[0]+","+c[1]+","+c[2]+")";
+    const c=q.base;
+    ctx.fillStyle="rgb("+Math.round(clamp(c[0]*q.shade+40,0,255))+","+
+      Math.round(clamp(c[1]*q.shade+40,0,255))+","+Math.round(clamp(c[2]*q.shade+40,0,255))+")";
     ctx.fill();
-    ctx.strokeStyle="rgba(122,77,8,.18)";ctx.lineWidth=0.5;ctx.stroke();
+    if(!dragging){ctx.strokeStyle="rgba(122,77,8,.18)";ctx.lineWidth=0.5;ctx.stroke();}
   }
-  /* 剖切面（半剖/剖面）：轮廓截面填充 */
-  if(sec!=="full"){
-    [th0,th0+thMax].forEach(function(th){
+  if(sec!=="full"&&!dragging){
+    [0,NA].forEach(function(j){
       ctx.beginPath();
-      prof.forEach((p,i)=>{const q=proj(p.a,p.r,th);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
-      for(let i=prof.length-1;i>=0;i--){const q=proj(prof[i].a,Math.max(prof[i].b,0.01),th);ctx.lineTo(q.x,q.y);}
+      prof.forEach((p,i)=>{const q=gOut[i][j];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+      for(let i=prof.length-1;i>=0;i--){const q=gBore[i][j];ctx.lineTo(q.x,q.y);}
       ctx.closePath();
       ctx.fillStyle="rgba(242,201,122,.85)";ctx.fill();
       ctx.strokeStyle="#7a4d08";ctx.lineWidth=1.4;ctx.stroke();
     });
   }
-  ctx.fillStyle="#6E6E73";ctx.font="12px -apple-system,sans-serif";ctx.textAlign="center";
-  ctx.fillText((sec==="full"?"完整":sec==="half"?"半剖":"剖面")+" · φ"+contourFmt(d.maxDia)+" × 长 "+contourFmt(d.length)+" mm · 拖动旋转",W/2,H-14);
+  if(!dragging){
+    ctx.fillStyle="#6E6E73";ctx.font="12px -apple-system,sans-serif";ctx.textAlign="center";
+    ctx.fillText((sec==="full"?"完整":sec==="half"?"半剖":"剖面")+" · φ"+contourFmt(d.maxDia)+" × 长 "+contourFmt(d.length)+" mm · 拖动旋转",W/2,H-14);
+  }
 }
 /* 3D 拖动旋转 + 双指缩放。轮廓卡片 HTML 在 body 末尾、主脚本之后，
    旧版立即执行时画布尚不存在导致事件从未绑定（真机无法拖动）。
@@ -7168,18 +7272,19 @@ function bindContourTouch(){
     if(!pointers.has(id)||contourState.view!=="3d")return;
     const prev=pointers.get(id);
     pointers.set(id,{x:x,y:y});
+    contourDragging=true;
     if(pointers.size===1){
       contourState.yaw+=(x-prev.x)*0.01;
       contourState.pitch=clamp(contourState.pitch+(y-prev.y)*0.008,-1.2,1.2);
-      renderContour();
+      scheduleContourDrag();
     }else if(pointers.size===2){
       const pts=Array.from(pointers.values());
       const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
       if(lastDist>0)contourState.zoom=clamp(contourState.zoom*dist/lastDist,0.4,4);
-      lastDist=dist;renderContour();
+      lastDist=dist;scheduleContourDrag();
     }
   }
-  function upId(id){pointers.delete(id);if(pointers.size<2)lastDist=0;}
+  function upId(id){pointers.delete(id);if(pointers.size<2)lastDist=0;if(pointers.size===0)endContourDrag();}
   cv.addEventListener("pointerdown",e=>{
     pointerSeen=true;
     if(contourState.view!=="3d")return;
@@ -7207,10 +7312,12 @@ function bindContourTouch(){
   const tup=e=>{for(const t of e.changedTouches)upId("t"+t.identifier);};
   cv.addEventListener("touchend",tup);cv.addEventListener("touchcancel",tup);
   cv.addEventListener("wheel",e=>{if(contourState.view!=="3d")return;e.preventDefault();
-    contourState.zoom=clamp(contourState.zoom*(e.deltaY<0?1.1:0.9),0.4,4);renderContour();},{passive:false});
+    contourState.zoom=clamp(contourState.zoom*(e.deltaY<0?1.1:0.9),0.4,4);
+    contourDragging=true;scheduleContourDrag();
+    clearTimeout(cv._wheelT);cv._wheelT=setTimeout(endContourDrag,180);},{passive:false});
 }
 
-restoreSimPanelState();renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
+restoreSimPanelState();applyPerfTier(false);renderMachineModelUI();renderTools();loadProg();renderRec();calc();updatePlayBtn();initProgramEditor();renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);initSet();go("home");
 </script>
 <style>
 body.filament-on{background:transparent}
@@ -7337,11 +7444,10 @@ body.filament-on #cv3d{opacity:0}
   };
   window.onFilamentPick=function(id){if(id)selectComponent(id,false);};
   window.onFilamentQualityDropped=function(){
-    simOptions.quality=false;
-    const qb=$("toggleQuality");
-    if(qb){qb.textContent="流畅画质";qb.classList.remove("on");}
-    const hint=$("viewHint");
-    if(hint)hint.textContent="Filament 已自动切流畅画质保流畅 · 可在实时数据面板切回高画质";
+    if(typeof perfTierSel!=="undefined"&&perfTierSel==="auto"&&perfTierEff!=="low"){
+      perfTierEff=perfTierEff==="high"?"medium":"low";
+      applyPerfTier(true);
+    }
     saveSimPanelState(false);
   };
   function updateRendererBtn(){
@@ -7573,7 +7679,8 @@ else{
     var last=0,start=performance.now();
     function frame(now){requestAnimationFrame(frame);
       if(document.hidden||document.body.classList.contains("filament-on"))return;
-      if(now-last<40)return;last=now;
+      var bgMs=document.body.classList.contains("perf-low")?120:document.body.classList.contains("perf-medium")?66:40;
+      if(now-last<bgMs)return;last=now;
       gl.uniform1f(uT,(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,3);}
     if(reduced){gl.uniform1f(uT,8);gl.drawArrays(gl.TRIANGLES,0,3);}
     else requestAnimationFrame(frame);
@@ -8334,5 +8441,16 @@ window.__native={canvas:"#F6F6F4",tint:"#B4791F",glow:"#F2C97A"};
   <div class="contour-dims" id="contourDims"></div>
   <p class="contour-note" id="contourNote"></p>
 </section>
+<style>
+/* 性能分档：均衡/流畅减少毛玻璃大面积模糊（真机卡顿主因之一） */
+body.perf-medium .card,body.perf-medium nav,body.perf-medium .hud-card,
+body.perf-medium .seg,body.perf-medium .stage-tools button{
+  -webkit-backdrop-filter:blur(10px) saturate(140%)!important;
+  backdrop-filter:blur(10px) saturate(140%)!important;}
+body.perf-low .card,body.perf-low nav,body.perf-low .hud-card,
+body.perf-low .seg,body.perf-low .stage-tools button,body.perf-low .contour-stage{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+body.perf-low *{transition-duration:.08s!important}
+</style>
 </body>
 </html>
