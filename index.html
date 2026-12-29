@@ -521,10 +521,6 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .tool-recognition .confidence{font-size:28px;font-weight:850;letter-spacing:-.03em;color:#8a5a12}
 .tool-recognition .confidence small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
 .tool-lib-item.recognized{outline:2px solid rgba(180,121,31,.78);background:rgba(242,201,122,.30)}
-.admin-banner{margin:10px 14px 0;padding:12px 14px;border-radius:16px;background:#FFF7E6;border:1.5px solid #B4791F;color:#111113;font-size:14.5px;line-height:1.55;display:flex;gap:10px;align-items:center}
-.admin-banner.force{background:#FDECEC;border-color:#C62828}
-.admin-banner[hidden]{display:none!important}
-.admin-banner span{flex:1}
 .stats-toggle-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px;font-weight:700}
 .stats-toggle-row input{width:24px;height:24px;accent-color:#B4791F}
 </style>
@@ -540,7 +536,6 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
   </div>
 </header>
 <main>
-<div id="adminBanner" class="admin-banner" hidden role="alert"><span id="adminBannerText"></span><button class="act" id="adminBannerBtn" onclick="go('set');checkUpdate(false)">立即更新</button><button class="ghost" id="adminBannerClose" onclick="dismissAdminNotice()" aria-label="关闭公告">✕</button></div>
 <section class="page on" id="p-home">
   <div class="grid home-grid">
     <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><b>模拟</b></button>
@@ -1083,14 +1078,12 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <p id="otaDlDetail" style="margin:0;font-size:14px;line-height:1.6;color:#111113">准备下载…</p>
     </div>
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
-    <p id="otaMsg" role="status" style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55;min-height:24px">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
+    <p id="otaMsg" role="status" style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55;min-height:24px">正常维护升级，修复bug</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
-    <p id="adminNotice" hidden style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55"></p>
-    <p class="muted" id="adminConfigStatus" style="white-space:pre-line;word-break:break-word"></p>
   </div>
   <div class="card" id="statsCard">
     <h2>使用统计（匿名计数）</h2>
-    <p class="muted">默认开启，可随时关闭。只上报<b>匿名计数字段的聚合增量</b>：App 版本、当前机型、安卓大版本、日期，每天/每版本/本机各字段只报一次，用于统计使用人数、版本与机型分布。<b>不上传</b>设备标识、IMEI、手机号、位置、程序或刀具数据；本机随机匿名编号只存在本机，用于去重和灰度分桶，绝不上传。注：计数请求经过第三方统计服务（Abacus），该服务可能记录常规网络访问 IP 与客户端 UA 日志，不含个人身份信息。</p>
+    <p class="muted">匿名计数，可随时关闭。</p>
     <label class="stats-toggle-row"><input type="checkbox" id="statsToggle" onchange="toggleStatsOptOut(this.checked)"> 开启匿名使用统计</label>
     <p class="muted" id="statsStatus" style="white-space:pre-line;word-break:break-word">正在读取上报状态…</p>
     <button class="ghost" type="button" style="width:100%" onclick="clearAnonId()">清除匿名编号</button>
@@ -6748,12 +6741,12 @@ function clearResourcePack(){
 /* ===== 后台管理 v1.9.5：匿名使用统计 / 远程配置 / 离线解锁 =====
    隐私边界：只上报匿名计数字段的聚合增量（版本/机型/安卓大版本/日期），
    本地随机编号只在本机做去重与灰度分桶，绝不上传设备标识/IMEI/位置/程序。 */
-const APP_VERSION_NAME="1.9.5",APP_VERSION_CODE=52;
+const APP_VERSION_NAME="1.9.6",APP_VERSION_CODE=53;
 const STATS_NS="cnc-workbench-zliu67973-v1";
 const ADMIN_MIRRORS=["gh-proxy.com","edgeone.gh-proxy.org","hk.gh-proxy.org","gh-proxy.org","fastgit.cc","cdn.gh-proxy.org","tvv.tw","xsadwsd.kdns.fr"];
 const ADMIN_DEFAULT_CONFIG={configVersion:1,
-  ota:{targetVersion:"1.9.5",targetVersionCode:52,grayPercent:100,forceUpdate:false,minSupportedVersionCode:0,
-    notice:"旧版本没有统计与远程管理功能，无法被后台管理，请更新到1.9.5或更新版本。"},
+  ota:{targetVersion:"1.9.6",targetVersionCode:53,grayPercent:100,forceUpdate:false,minSupportedVersionCode:0,
+    notice:""},
   features:{enforceUnlock:false,free:{sim:true,query:true,singleRecognize:true},
     unlock:{batchRecognize:true,contour3d:true}}};
 const UNLOCK_PUB_JWK={kty:"EC",crv:"P-256",x:"Zyvk3r6SdwzPrBQT-VN1Lg5fo49tP8xF-Gpp2zxNkbc",y:"3zKCON1qrjNou5zQ7x1o9Fxj1fLJMXffo2lcqBKAKKM"};
@@ -6894,39 +6887,7 @@ function otaGateDecision(){
       " 尚未轮到，暂不推送；轮到后会自动提示。本地功能不受影响。"};
   return {blocked:false,force:force,bucket:bucket,reason:""};
 }
-function refreshAdminUI(){
-  const o=(adminConfig&&adminConfig.ota)||{},v=currentVersionInfo();
-  const gate=otaGateDecision();
-  const st=$("adminConfigStatus");
-  if(st)st.textContent="远程配置："+adminConfigSource+" · 目标版本 "+(o.targetVersion||"—")+
-    "（"+(o.targetVersionCode||"—")+"）· 灰度 "+(o.grayPercent===undefined?100:o.grayPercent)+
-    "% · 本机分桶 "+gate.bucket+" · 强制更新 "+(o.forceUpdate?"开":"关")+
-    " · 最低支持 "+(o.minSupportedVersionCode||0)+
-    " · 功能解锁强制 "+((adminConfig.features||{}).enforceUnlock?"开":"关（机主版默认已解锁）")+
-    "。拉取失败时用缓存/内置默认，不锁死本地功能。";
-  const notice=String(o.notice||"").trim();
-  const nEl=$("adminNotice");
-  if(nEl){nEl.hidden=!notice;nEl.textContent=notice?("📢 "+notice):"";}
-  const banner=$("adminBanner"),bText=$("adminBannerText"),bBtn=$("adminBannerBtn"),bClose=$("adminBannerClose");
-  if(!banner)return;
-  const needForce=gate.force&&(+o.targetVersionCode||0)>v.code;
-  const showNotice=notice&&store.get("adminNoticeDismissedV1","")!==notice;
-  if(needForce){
-    banner.hidden=false;banner.className="admin-banner force";
-    bText.textContent="⚠ 请更新到 "+(o.targetVersion||"新版本")+"："+(notice||"当前版本已低于后台最低支持版本。")+
-      " 本地程序仍可使用，但请尽快更新。";
-    bBtn.hidden=false;bClose.hidden=true;
-  }else if(showNotice){
-    banner.hidden=false;banner.className="admin-banner";
-    bText.textContent="📢 "+notice;
-    bBtn.hidden=!(+o.targetVersionCode>v.code);bClose.hidden=false;
-  }else banner.hidden=true;
-  refreshUnlockCard();
-}
-function dismissAdminNotice(){
-  const notice=String(((adminConfig||{}).ota||{}).notice||"").trim();
-  store.set("adminNoticeDismissedV1",notice);refreshAdminUI();
-}
+function refreshAdminUI(){refreshUnlockCard();}
 function scheduleAutoUpdateCheck(){
   let fired=false;
   const fire=function(){if(fired)return;fired=true;checkUpdate(true);};
