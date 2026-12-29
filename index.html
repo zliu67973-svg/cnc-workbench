@@ -728,12 +728,13 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 </section>
 
 <section class="page" id="p-prog">
-  <div class="page-head"><div><h2>程序</h2><p>导入本地程序，选主轴/背轴通道，导入后可编辑并模拟。</p></div></div>
+  <div class="page-head"><div><h2>程序</h2><p>自动生成程序：选机型、导套、材质、尺寸后本地规则生成，模拟验证后导出。原程序档案与导入在下方子入口。</p></div></div>
   <div class="subnav" id="progSubnav" aria-label="程序二级界面">
-    <button class="on" data-secondary="archive" onclick="setSecondary('prog','archive',this)">程序档案</button>
+    <button class="on" data-secondary="gen" onclick="setSecondary('prog','gen',this)">自动生成</button>
+    <button data-secondary="archive" onclick="setSecondary('prog','archive',this)">程序档案</button>
     <button onclick="importProgramFromProgPage()">导入程序</button>
   </div>
-  <div class="card secondary-panel" id="progPanelArchive">
+  <div class="card secondary-panel" id="progPanelArchive" hidden>
     <h2>程序档案</h2>
     <label>选择程序</label>
     <select id="progSel" onchange="loadProg()"></select>
@@ -753,6 +754,83 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <button class="ghost" onclick="goSimPanel('program')">打开程序编辑器</button>
     </div>
     <p class="muted">编辑内容自动保存在本机；模拟不能保证实机不撞刀，上机前单段确认。</p>
+  </div>
+  <div class="card secondary-panel" id="progPanelGen">
+    <div class="panel-head"><div><h2>自动生成程序</h2><p>本地规则生成，离线确定性，不调用大模型。先选机型、导套、材质和尺寸，生成后直接模拟验证。</p></div><span class="pill">本地规则</span></div>
+    <div class="warn">生成程序为草稿：零点、刀补、刀长、对接位置和宏参数未实机确认前标示意，上机前必须单段核对，不能直接连续切削。</div>
+    <h3 style="margin:14px 0 6px">① 机型与棒材</h3>
+    <div class="model-grid">
+      <div><label>机型</label><select class="machine-model-select" onchange="setMachineModel(this.value);renderGenPanel()"></select></div>
+      <div><label>导套（有 / 无）</label><select class="guide-mode-select" onchange="setGuideMode(this.value);renderGenPanel()"></select></div>
+      <div><label>棒材材质</label><select id="genMat" onchange="genSetMaterial(this.value)">
+        <optgroup label="不锈钢"><option value="SUS304">SUS304 不锈钢</option><option value="SUS316L">SUS316L 不锈钢</option></optgroup>
+        <optgroup label="铜"><option value="C1100">C1100 紫铜</option><option value="C3604">C3604 黄铜</option><option value="C5191">C5191 磷青铜</option></optgroup>
+        <optgroup label="铝"><option value="AL6061">AL6061 铝合金</option><option value="AL7075">AL7075 铝合金</option><option value="A1050">A1050 纯铝</option></optgroup>
+        <optgroup label="铁 / 钢"><option value="S45C">S45C 碳钢</option><option value="PURE_IRON">纯铁</option><option value="FC250">FC250 铸铁</option><option value="SKD11">SKD11 模具钢</option></optgroup>
+      </select></div>
+      <div><label>棒材直径 φ mm</label><input id="genBarDia" type="number" min="1" max="60" step="0.5" onchange="genSetBar('dia',this.value)"></div>
+      <div><label>棒材长度 mm</label><input id="genBarLen" type="number" min="100" max="6000" step="100" onchange="genSetBar('len',this.value)"></div>
+      <div><label>零件总长 mm</label><input id="genPartLen" type="number" min="1" max="300" step="0.1" value="30"></div>
+    </div>
+    <p class="muted" id="genContextMsg" role="alert"></p>
+    <h3 style="margin:14px 0 6px">② 零件轮廓尺寸（Z0 在前端面，向后为负）</h3>
+    <div class="model-grid">
+      <div><label>台阶1 直径 φ mm（前端）</label><input id="genD1" type="number" step="0.01" value="12"></div>
+      <div><label>台阶1 长度 mm</label><input id="genL1" type="number" step="0.1" value="12"></div>
+      <div><label>台阶2 直径 φ mm（后端）</label><input id="genD2" type="number" step="0.01" value="16"></div>
+      <div><label>台阶2 长度 mm</label><input id="genL2" type="number" step="0.1" value="18"></div>
+      <div><label>槽宽 mm（0=无槽）</label><input id="genGrooveW" type="number" step="0.1" value="2"></div>
+      <div><label>槽底直径 φ mm</label><input id="genGrooveD" type="number" step="0.01" value="13.5"></div>
+      <div><label>槽前沿位置 mm（距前端面）</label><input id="genGroovePos" type="number" step="0.1" value="20"></div>
+      <div><label>内孔直径 φ mm（0=无孔）</label><input id="genBoreD" type="number" step="0.01" value="6"></div>
+      <div><label>内孔深度 mm</label><input id="genBoreDepth" type="number" step="0.1" value="15"></div>
+      <div><label>外螺纹（台阶1上）</label><select id="genThread" onchange="genThreadPreset()">
+        <option value="">无螺纹</option><option value="6,1">M6×1</option><option value="8,1.25">M8×1.25</option>
+        <option value="10,1.5">M10×1.5</option><option value="12,1.75">M12×1.75</option><option value="custom">自定义</option>
+      </select></div>
+      <div><label>螺纹大径 φ mm</label><input id="genThreadD" type="number" step="0.01" value="10"></div>
+      <div><label>螺距 mm</label><input id="genThreadPitch" type="number" step="0.01" value="1.5"></div>
+      <div><label>螺纹长度 mm</label><input id="genThreadLen" type="number" step="0.1" value="10"></div>
+      <div><label>切断刀宽 mm</label><input id="genCutW" type="number" step="0.1" value="2"></div>
+    </div>
+    <h3 style="margin:14px 0 6px">③ 刀具（按当前程序刀位）</h3>
+    <div class="model-grid">
+      <div><label>外圆车刀</label><select id="genToolOd"></select></div>
+      <div><label>切断刀</label><select id="genToolCut"></select></div>
+      <div><label>槽刀</label><select id="genToolGroove"></select></div>
+      <div><label>钻头 / 镗刀</label><select id="genToolDrill"></select></div>
+      <div><label>螺纹刀</label><select id="genToolThread"></select></div>
+      <div><label>背轴刀</label><select id="genToolBack"></select></div>
+    </div>
+    <h3 style="margin:14px 0 6px">④ 转速进给（按材质推荐，可改）</h3>
+    <div class="model-grid">
+      <div><label>粗车 S rpm</label><input id="genSRough" type="number" step="50"></div>
+      <div><label>粗车 F mm/rev</label><input id="genFRough" type="number" step="0.01"></div>
+      <div><label>精车 S rpm</label><input id="genSFinish" type="number" step="50"></div>
+      <div><label>精车 F mm/rev</label><input id="genFFinish" type="number" step="0.01"></div>
+      <div><label>钻孔 S rpm</label><input id="genSDrill" type="number" step="50"></div>
+      <div><label>钻孔 F mm/rev</label><input id="genFDrill" type="number" step="0.01"></div>
+    </div>
+    <p class="muted" id="genRecommendMsg"></p>
+    <button class="act" style="width:100%;margin-top:10px" onclick="generateProgramLocal()">生成 MAIN / SUB 程序</button>
+    <p class="muted" id="genMsg" role="status" style="white-space:pre-line"></p>
+    <div id="genResult" hidden>
+      <div class="seg" id="genChanSeg" style="margin-top:11px">
+        <button class="on" data-genchan="main" onclick="setGenChannel('main',this)">主轴 MAIN</button>
+        <button data-genchan="sub" onclick="setGenChannel('sub',this)">背轴 SUB</button>
+      </div>
+      <textarea id="genCode" spellcheck="false" style="min-height:300px" aria-label="生成程序预览"></textarea>
+      <p class="muted" id="genLintMsg" style="white-space:pre-line"></p>
+      <div class="row" style="margin-top:9px">
+        <button class="act" onclick="genLoadSim(true)">载入模拟验证</button>
+        <button class="ghost" onclick="genLoadSim(false);openFinishedContour(false)">成品轮廓</button>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button class="ghost" onclick="genExport('main')">导出 MAIN</button>
+        <button class="ghost" onclick="genExport('sub')">导出 SUB</button>
+      </div>
+      <button class="ghost" style="width:100%;margin-top:9px" onclick="genSaveArchive()">存入程序档案</button>
+    </div>
   </div>
 </section>
 
@@ -1186,20 +1264,22 @@ function go(id){
   requestAnimationFrame(()=>moveNavPill(primary));
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="tools"){const tp=document.getElementById("toolPickerCard");if(tp)tp.hidden=true;try{pickerCtx=null;}catch(e){}}
+  if(id==="prog")setSecondary("prog","gen",document.querySelector('#progSubnav button[data-secondary="gen"]'));
   if(id==="sim"){resizeSim();startSimLoop();}else{stopSimLoop();}
   if(id==="set"&&window.__adminReady){refreshStatsCard();refreshUnlockCard();refreshAdminUI();}
 }
 const SECONDARY_PANELS={
   tools:{main:"toolsPanelMain",sub:"toolsPanelSub",config:"toolsPanelConfig"},
-  prog:{archive:"progPanelArchive",edit:"progPanelEdit"},
+  prog:{archive:"progPanelArchive",edit:"progPanelEdit",gen:"progPanelGen"},
   sim:{data:"simPanelData",component:"simPanelComponent",jog:"simPanelJog",collision:"simPanelCollision",program:"simPanelProgram",model:"simPanelModel"}
 };
-let secondaryState={tools:"main",prog:"archive",sim:"data"};
+let secondaryState={tools:"main",prog:"gen",sim:"data"};
 function setSecondary(page,tab,btn){
   const panels=SECONDARY_PANELS[page];if(!panels||!panels[tab])return;
   secondaryState[page]=tab;
   Object.keys(panels).forEach(k=>{const el=$(panels[k]);if(el)el.hidden=k!==tab;});
   document.querySelectorAll("#"+page+"Subnav button").forEach(b=>b.classList.toggle("on",b.dataset.secondary===tab));
+  if(page==="prog"&&tab==="gen"&&typeof renderGenPanel==="function")renderGenPanel();
   if(page==="sim"){
     if(tab==="component")renderComponentPanel(true);
     if(tab==="jog")updateJogUI();
@@ -8714,5 +8794,244 @@ body.perf-low .seg,body.perf-low .stage-tools button,body.perf-low .contour-stag
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 body.perf-low *{transition-duration:.08s!important}
 </style>
+
+<script>
+/* ===== 自动生成程序：本地规则引擎（离线确定性，不调用大模型） =====
+   生成前选择机型/导套/材质/棒材/轮廓/刀具/S·F；按机主习惯格式：
+   M8 下一行 /GOTO101、M68/M69 只落料段、M91/M92/M93 宏呼叫。
+   未实机确认参数（零点/刀补/对接/宏参数）在程序注释标示意。 */
+const GEN_MATERIAL={
+  SUS304:{vc:110,vcDrill:35,fRough:.08,fFinish:.04,fDrill:.05,ap:1.0},
+  SUS316L:{vc:90,vcDrill:30,fRough:.07,fFinish:.035,fDrill:.045,ap:.9},
+  C1100:{vc:180,vcDrill:70,fRough:.10,fFinish:.05,fDrill:.08,ap:1.2},
+  C3604:{vc:220,vcDrill:80,fRough:.12,fFinish:.05,fDrill:.09,ap:1.5},
+  C5191:{vc:160,vcDrill:60,fRough:.09,fFinish:.045,fDrill:.07,ap:1.1},
+  AL6061:{vc:350,vcDrill:120,fRough:.15,fFinish:.06,fDrill:.12,ap:1.8},
+  AL7075:{vc:300,vcDrill:100,fRough:.13,fFinish:.055,fDrill:.10,ap:1.6},
+  A1050:{vc:400,vcDrill:140,fRough:.16,fFinish:.06,fDrill:.13,ap:2.0},
+  S45C:{vc:160,vcDrill:60,fRough:.10,fFinish:.045,fDrill:.07,ap:1.3},
+  PURE_IRON:{vc:140,vcDrill:50,fRough:.09,fFinish:.04,fDrill:.06,ap:1.2},
+  FC250:{vc:120,vcDrill:50,fRough:.12,fFinish:.05,fDrill:.08,ap:1.5},
+  SKD11:{vc:80,vcDrill:28,fRough:.06,fFinish:.03,fDrill:.04,ap:.7}
+};
+let genPrograms={main:"",sub:""},genChannel="main";
+function genNum(id,def){const v=parseFloat(($(id)||{}).value);return Number.isFinite(v)?v:def;}
+function genFmt(v){return String(Math.round(v*1000)/1000);}
+function genToolOptions(channel){
+  return productTools(prod).filter(t=>t.channel===channel&&t.enabled!==false&&t.station!==null&&t.station!==undefined)
+    .map(t=>({code:t.code||("T"+String(t.station).padStart(2,"0")+String(t.station).padStart(2,"0")),name:t.name||"",station:+t.station}));
+}
+function genFillToolSelect(id,channel,pattern,fallback){
+  const el=$(id);if(!el)return;
+  const opts=genToolOptions(channel);
+  const prev=el.value;
+  const matched=opts.find(o=>pattern.test(o.name));
+  const list=matched?opts:[{code:fallback,name:"示意刀位（当前程序未装此刀，请核对）",station:0}].concat(opts);
+  el.innerHTML=list.map(o=>`<option value="${o.code}">${o.code} ${escapeHtml(o.name)}</option>`).join("");
+  const pick=list.find(o=>o.code===prev&&o.code!==fallback)||matched||list[0];
+  el.value=pick?pick.code:fallback;
+}
+function genRecommend(){
+  const m=GEN_MATERIAL[barStock.material]||GEN_MATERIAL.SUS304;
+  const cap=modelPhys().mainRpm||6000;
+  const rpm=(vc,d)=>Math.max(200,Math.min(cap,Math.round(vc*1000/(Math.PI*Math.max(2,d))/50)*50));
+  const bore=genNum("genBoreD",6);
+  $("genSRough").value=rpm(m.vc,barStock.dia);
+  $("genSFinish").value=rpm(m.vc*1.25,Math.max(4,genNum("genD1",12)));
+  $("genSDrill").value=rpm(m.vcDrill,bore>0?bore:6);
+  $("genFRough").value=m.fRough;$("genFFinish").value=m.fFinish;$("genFDrill").value=m.fDrill;
+  $("genRecommendMsg").textContent="按 "+barMaterial().label+" 推荐：线速度 Vc "+m.vc+" m/min、钻孔 Vc "+m.vcDrill+
+    " m/min、每刀径向切深约 "+m.ap+"mm（示意，按刀具厂商与实机工况调整）；转速已按 "+currentMachineModel().short+" 上限钳制。";
+}
+function renderGenPanel(){
+  if(!$("progPanelGen"))return;
+  $("genMat").value=barStock.material;
+  $("genBarDia").value=barStock.dia;$("genBarLen").value=barStock.len;
+  genFillToolSelect("genToolOd","main",/外径车|车刀 55|车刀 35/,"T0202");
+  genFillToolSelect("genToolCut","main",/切断/,"T0101");
+  genFillToolSelect("genToolGroove","main",/槽/,"T0303");
+  genFillToolSelect("genToolDrill","main",/钻|镗/,"T2121");
+  genFillToolSelect("genToolThread","main",/螺纹/,"T0505");
+  genFillToolSelect("genToolBack","sub",/背轴|镗|车/,"T3131");
+  const cap=currentMachineModel().bar;
+  const msg=$("genContextMsg");
+  msg.textContent="当前："+currentMachineModel().name+" · "+guideLabel()+" · 棒材 "+barStockText()+
+    " · 机型最大棒径 φ"+cap+(barStock.dia>cap?"。⚠ 棒材超机型容量，不能生成，请换小棒材或换机型。":"。");
+  msg.style.color=barStock.dia>cap?"#b91c1c":"";
+  if(!$("genSRough").value)genRecommend();
+}
+function genSetMaterial(v){setBarStock("material",v);renderGenPanel();genRecommend();}
+function genSetBar(key,v){setBarStock(key,v);renderGenPanel();genRecommend();}
+function genThreadPreset(){
+  const v=$("genThread").value;
+  if(v&&v!=="custom"){const p=v.split(",");$("genThreadD").value=p[0];$("genThreadPitch").value=p[1];}
+}
+function genValidate(c){
+  const errs=[],warns=[],cap=currentMachineModel().bar;
+  if(c.barDia>cap)errs.push("棒材 φ"+c.barDia+" 超 "+currentMachineModel().short+" 最大棒径 φ"+cap);
+  if(c.d1<=0||c.d2<=0||c.partLen<=0)errs.push("台阶直径和总长必须大于 0");
+  if(c.d1>c.barDia||c.d2>c.barDia)errs.push("台阶直径不能大于棒材直径 φ"+c.barDia);
+  if(Math.abs(c.l1+c.l2-c.partLen)>0.05)warns.push("台阶1+台阶2 长度 "+genFmt(c.l1+c.l2)+" 与总长 "+c.partLen+" 不一致，生成按台阶长度、切断位在总长处，请核对");
+  if(c.grooveW>0){
+    const local=c.groovePos<=c.l1?c.d1:c.d2;
+    if(c.grooveD>=local)errs.push("槽底 φ"+c.grooveD+" 必须小于槽所在台阶 φ"+local);
+    if(c.groovePos<=0||c.groovePos>=c.partLen)errs.push("槽位置必须在零件总长以内");
+  }
+  if(c.boreD>0&&c.boreD>=Math.min(c.d1,c.d2))errs.push("内孔 φ"+c.boreD+" 必须小于最小台阶直径");
+  if(c.boreD>0&&c.boreDepth>c.partLen)warns.push("内孔深度超过总长，按通孔示意生成，请核对");
+  if(c.threadD>0&&c.threadPitch>0&&$("genThread").value){
+    if(c.threadD>c.d1+0.2)errs.push("螺纹大径 φ"+c.threadD+" 大于台阶1 φ"+c.d1+"，请先把台阶1车到螺纹大径");
+    if(c.threadLen>c.l1)warns.push("螺纹长度超过台阶1长度，请核对");
+  }
+  if(currentGuideMode()==="none"&&c.partLen>c.barDia*3)
+    warns.push("无导套且总长/棒径比 "+(c.partLen/c.barDia).toFixed(1)+" 偏大，细长件易让刀（示意提醒）");
+  if(currentGuideMode()!=="none"&&c.partLen>mainTravelMm())
+    warns.push("零件总长超过有导套主轴行程 "+mainTravelMm()+"mm（官网参数），请核对送料方式");
+  return {errs:errs,warns:warns};
+}
+function generateProgramLocal(){
+  const c={
+    barDia:barStock.dia,barLen:barStock.len,partLen:genNum("genPartLen",30),
+    d1:genNum("genD1",12),l1:genNum("genL1",12),d2:genNum("genD2",16),l2:genNum("genL2",18),
+    grooveW:genNum("genGrooveW",0),grooveD:genNum("genGrooveD",0),groovePos:genNum("genGroovePos",0),
+    boreD:genNum("genBoreD",0),boreDepth:genNum("genBoreDepth",0),
+    threadD:$("genThread").value?genNum("genThreadD",0):0,
+    threadPitch:$("genThread").value?genNum("genThreadPitch",0):0,
+    threadLen:genNum("genThreadLen",10),cutW:genNum("genCutW",2),
+    sRough:genNum("genSRough",1500),fRough:genNum("genFRough",.08),
+    sFinish:genNum("genSFinish",2000),fFinish:genNum("genFFinish",.04),
+    sDrill:genNum("genSDrill",1500),fDrill:genNum("genFDrill",.05),
+    tOd:$("genToolOd").value,tCut:$("genToolCut").value,tGroove:$("genToolGroove").value,
+    tDrill:$("genToolDrill").value,tThread:$("genToolThread").value,tBack:$("genToolBack").value
+  };
+  const v=genValidate(c);
+  if(v.errs.length){$("genMsg").textContent="不能生成：\n"+v.errs.join("\n");$("genMsg").style.color="#b91c1c";return;}
+  const m=GEN_MATERIAL[barStock.material]||GEN_MATERIAL.SUS304;
+  const model=currentMachineModel(),safeX=c.barDia+4;
+  const head=(chan)=>[
+    "%","O"+(chan==="main"?"9001":"9002")+" ;",
+    "(AUTO GENERATED LOCAL RULES - "+chan.toUpperCase()+" DRAFT)",
+    "("+model.short+" "+guideLabel()+" "+barStock.material+" BAR D"+c.barDia+" L"+c.barLen+")",
+    "(PART LEN"+c.partLen+" STEP1 D"+c.d1+" L"+c.l1+" STEP2 D"+c.d2+" L"+c.l2+
+      (c.grooveW>0?" GROOVE W"+c.grooveW+" D"+c.grooveD+" AT"+c.groovePos:"")+
+      (c.boreD>0?" BORE D"+c.boreD+" DEEP"+c.boreDepth:"")+
+      (c.threadD>0?" THREAD D"+c.threadD+" P"+c.threadPitch:"")+")",
+    "(Z0 FRONT FACE ASSUMED - VERIFY ZERO TOOL COMP DOCKING MACRO ON MACHINE)",
+    "M8 ;","/GOTO101 ;","G40 G21 G18 G99 G80 ;"];
+  const main=head("main").concat(["M93 ; (BAR CHECK MACRO)","M92 ; (BAR CHANGE MACRO)"]);
+  /* 粗车：端面 + 两台阶分层，每层径向切深按材质 ap，留 0.3 直径精车余量 */
+  main.push("","(N1 FACE + ROUGH OD "+c.tOd+")",c.tOd+" ;","M03 S"+c.sRough+" ;","G99 G97 G18 ;",
+    "G00 X"+genFmt(safeX)+" Z0.5 ;","G01 Z0. F"+c.fRough+" ;",
+    "G01 X"+(c.boreD>0?c.boreD:"0.5")+" F"+c.fFinish+" ; (FACE)",
+    "G01 X"+genFmt(safeX)+" F"+genFmt(c.fRough*2)+" ; (RETRACT ALONG FACE)",
+    "G00 Z2. ;");
+  [[c.d1,c.l1],[c.d2,c.l1+c.l2]].forEach(function(step){
+    const target=step[0]+0.3,zEnd=-step[1];
+    for(let x=c.barDia-2*m.ap;x>target;x-=2*m.ap){
+      main.push("G00 X"+genFmt(x)+" Z1. ;","G01 Z"+genFmt(zEnd)+" F"+c.fRough+" ;","G00 X"+genFmt(safeX)+" ;","G00 Z1. ;");
+    }
+    if(c.barDia>target)main.push("G00 X"+genFmt(target)+" Z1. ;","G01 Z"+genFmt(zEnd)+" F"+c.fRough+" ;","G00 X"+genFmt(safeX)+" ;","G00 Z1. ;");
+  });
+  main.push("G00 X"+genFmt(safeX)+" Z2. ;","M01 ;","","(N2 FINISH OD "+c.tOd+")",c.tOd+" ;","M03 S"+c.sFinish+" ;","G99 G97 G18 ;",
+    "G00 X"+genFmt(c.d1+1)+" Z1. ;",
+    "G01 X"+genFmt(c.d1-0.6)+" Z0. F"+c.fFinish+" ; (FRONT CHAMFER C0.3)",
+    "G01 X"+c.d1+" Z-0.3 ;","G01 Z"+genFmt(-c.l1)+" ;",
+    "G01 X"+c.d2+" ;","G01 Z"+genFmt(-(c.l1+c.l2))+" ;",
+    "G00 X"+genFmt(safeX)+" ;","G00 Z2. ;","M01 ;");
+  if(c.grooveW>0){
+    const local=c.groovePos<=c.l1?c.d1:c.d2;
+    main.push("","(N3 GROOVE W"+c.grooveW+" D"+c.grooveD+" "+c.tGroove+")",c.tGroove+" ;",
+      "M03 S"+c.sFinish+" ;","G99 G97 G18 ;",
+      "G00 X"+genFmt(local+2)+" Z"+genFmt(-c.groovePos)+" ;",
+      "G01 X"+c.grooveD+" F"+genFmt(c.fFinish*0.75)+" ;","G04 U0.2 ;",
+      "G01 Z"+genFmt(-(c.groovePos+c.grooveW))+" F"+genFmt(c.fFinish*0.75)+" ; (GROOVE WIDTH)",
+      "G01 X"+genFmt(local+2)+" F"+genFmt(c.fRough)+" ;",
+      "G00 X"+genFmt(safeX)+" ;","G00 Z2. ;","M01 ;");
+  }
+  if(c.boreD>0){
+    main.push("","(N4 DRILL D"+c.boreD+" DEEP"+c.boreDepth+" "+c.tDrill+" - BORE SIZE BY DRILL, VERIFY)",
+      c.tDrill+" ;","M03 S"+c.sDrill+" ;","G99 G97 G18 ;",
+      "G00 X"+genFmt(safeX)+" Z1. ;","G00 X0. ;");
+    const step=Math.min(4,Math.max(2,c.boreD));
+    for(let d=step;d<c.boreDepth;d+=step)
+      main.push("G01 Z"+genFmt(-d)+" F"+c.fDrill+" ;","G01 Z1. F"+genFmt(c.fDrill*4)+" ; (PECK RETRACT)");
+    main.push("G01 Z"+genFmt(-c.boreDepth)+" F"+c.fDrill+" ;",
+      "G01 Z1. F"+genFmt(c.fDrill*4)+" ; (RETRACT)","G00 X"+genFmt(safeX)+" ;","M01 ;");
+  }
+  if(c.threadD>0&&c.threadPitch>0){
+    const minor=c.threadD-1.08*c.threadPitch,height=Math.round(0.541*c.threadPitch*1000);
+    main.push("","(N5 THREAD D"+c.threadD+" P"+c.threadPitch+" "+c.tThread+" - VERIFY THREAD FORM)",
+      c.tThread+" ;","M03 S600 ;","G99 G97 G18 ;",
+      "G00 X"+genFmt(safeX)+" Z2. ; (CYCLE START CLEAR OF PART)",
+      "G76 P010060 Q80 R0.03 ;",
+      "G76 X"+genFmt(minor)+" Z"+genFmt(-c.threadLen)+" P"+height+" Q250 F"+c.threadPitch+" ;",
+      "G00 X"+genFmt(safeX)+" ;","M01 ;");
+  }
+  main.push("","(N101 DOCKING + CUTOFF - VERIFY DOCKING POSITION)","M511 ;","G18 G99 ;",
+    c.tCut+" ;","M03 S"+c.sFinish+" ;",
+    "G00 X"+genFmt(safeX)+" Z"+genFmt(-c.partLen)+" ; (CUTOFF AT PART LENGTH, TOOL WIDTH "+c.cutW+" VERIFY)",
+    "M512 ;","M513 ;","M91 ; (CUTOFF MACRO)",
+    "G01 X-1. F"+genFmt(c.fFinish*0.75)+" ; (CUTOFF)",
+    "G00 X"+genFmt(safeX)+" ;","M514 ;","M55 ;","M57 ;","M05 ;","M09 ;","T00 ;","M515 ;","M30 ;","%");
+  const sub=head("sub").concat(["",
+    "(N13 BACK FACE"+(c.boreD>0?" + BORE CHAMFER":"")+" "+c.tBack+" - PREVIOUS PART, VERIFY GRIP)",
+    c.tBack+" ;","M103 S"+c.sFinish+" ;","G99 G97 G18 ;",
+    "G00 X"+genFmt(safeX)+" Z1. ;","G01 Z0. F"+c.fFinish+" ;",
+    "G01 X"+(c.boreD>0?genFmt(c.boreD+0.6):"0.5")+" F"+c.fFinish+" ; (BACK FACE)",
+    "G01 X"+genFmt(safeX)+" F"+genFmt(c.fRough*2)+" ; (RETRACT ALONG FACE)",
+    "G00 Z1. ;","M01 ;","T00 ;","",
+    "(UNLOADING - M68 M69 ONLY HERE)","M117 ; (PARTS CATCHER FORWARD)","M68 ; (OPEN - UNLOADING ONLY)",
+    "G04 U0.5 ;","M104 S80 ;","M26 ;","M69 ; (CLOSE)","M118 ; (PARTS CATCHER BACK)","M105 ;","M01 ;","",
+    "(N101 SUB DOCKING - NO M68 M69 HERE)","M511 ;","M512 ;","M513 ;","M514 ;","M515 ;","M30 ;","%"]);
+  genPrograms={main:main.join("\n")+"\n",sub:sub.join("\n")+"\n"};
+  $("genResult").hidden=false;
+  setGenChannel(genChannel,document.querySelector('#genChanSeg button[data-genchan="'+genChannel+'"]'));
+  /* 直接载入编辑器编译，红黄灯即时反馈 */
+  editorPrograms.main=genPrograms.main;editorPrograms.sub=genPrograms.sub;
+  store.set(editorKey("main"),genPrograms.main);store.set(editorKey("sub"),genPrograms.sub);
+  if($("simCode")){$("simCode").value=editorPrograms[editorChannel];updateCodeLines();}
+  programTime=0;compileProgramSim(false);
+  const red=programSim.lint.filter(x=>x.level==="red"),yel=programSim.lint.filter(x=>x.level==="yellow");
+  $("genLintMsg").textContent="模拟编译检查：红灯 "+red.length+" · 黄灯 "+yel.length+
+    (red.length?"\n红灯："+red.slice(0,4).map(x=>x.text).join("；"):"")+
+    (yel.length?"\n黄灯："+yel.slice(0,4).map(x=>x.text).join("；"):"")+
+    "\n已载入模拟编辑器，点「载入模拟验证」播放，或看成品轮廓核对尺寸。";
+  $("genLintMsg").style.color=red.length?"#b91c1c":"";
+  $("genMsg").textContent="已生成 MAIN "+main.length+" 行 / SUB "+sub.length+" 行（本地规则，离线）。"+
+    (v.warns.length?"\n提醒："+v.warns.join("；"):"");
+  $("genMsg").style.color="";
+  $("genResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setGenChannel(ch,btn){
+  genChannel=ch;
+  document.querySelectorAll("#genChanSeg button").forEach(b=>b.classList.toggle("on",b===btn||b.dataset.genchan===ch));
+  if($("genCode"))$("genCode").value=genPrograms[ch]||"";
+}
+function genLoadSim(play){
+  if(!genPrograms.main)return;
+  editorPrograms.main=genPrograms.main;editorPrograms.sub=genPrograms.sub;
+  store.set(editorKey("main"),genPrograms.main);store.set(editorKey("sub"),genPrograms.sub);
+  goSimPanel("program");
+  setEditorChannel("main",document.querySelector('#editorChannelSeg button[data-editor="main"]'));
+  programTime=0;compileProgramSim(true);
+  if(play)runEditedProgram();
+}
+function genExport(ch){
+  if(genPrograms[ch])exportProgramFile("AUTO-"+ch.toUpperCase()+".nc",genPrograms[ch]);
+}
+function genSaveArchive(){
+  if(!genPrograms.main)return;
+  const names=store.get("importedProgNames",[]);
+  [["生成程序 MAIN",genPrograms.main],["生成程序 SUB",genPrograms.sub]].forEach(function(pair){
+    store.set("prog:"+pair[0],pair[1]);
+    if(!names.includes(pair[0]))names.push(pair[0]);
+  });
+  store.set("importedProgNames",names);
+  if(typeof refreshProgSel==="function")refreshProgSel("生成程序 MAIN");
+  $("genMsg").textContent="已存入程序档案：生成程序 MAIN / 生成程序 SUB。";
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderGenPanel);
+else renderGenPanel();
+</script>
 </body>
 </html>
