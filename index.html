@@ -521,6 +521,12 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .tool-recognition .confidence{font-size:28px;font-weight:850;letter-spacing:-.03em;color:#8a5a12}
 .tool-recognition .confidence small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
 .tool-lib-item.recognized{outline:2px solid rgba(180,121,31,.78);background:rgba(242,201,122,.30)}
+.admin-banner{margin:10px 14px 0;padding:12px 14px;border-radius:16px;background:#FFF7E6;border:1.5px solid #B4791F;color:#111113;font-size:14.5px;line-height:1.55;display:flex;gap:10px;align-items:center}
+.admin-banner.force{background:#FDECEC;border-color:#C62828}
+.admin-banner[hidden]{display:none!important}
+.admin-banner span{flex:1}
+.stats-toggle-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px;font-weight:700}
+.stats-toggle-row input{width:24px;height:24px;accent-color:#B4791F}
 </style>
 </head>
 <body>
@@ -534,6 +540,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
   </div>
 </header>
 <main>
+<div id="adminBanner" class="admin-banner" hidden role="alert"><span id="adminBannerText"></span><button class="act" id="adminBannerBtn" onclick="go('set');checkUpdate(false)">立即更新</button><button class="ghost" id="adminBannerClose" onclick="dismissAdminNotice()" aria-label="关闭公告">✕</button></div>
 <section class="page on" id="p-home">
   <div class="grid home-grid">
     <button class="entry" onclick="go('sim')"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><b>模拟</b></button>
@@ -1078,6 +1085,24 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     <p class="muted" id="otaSourceStatus" style="white-space:pre-line;word-break:break-word"></p>
     <p id="otaMsg" role="status" style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55;min-height:24px">最新稳定更新源已内置（GH Proxy 默认、GitHub API、jsDelivr Fastly/Gcore/TestingCF 等多源并行检查取最高版本，旧缓存不掩盖新版），打开应用会自动检查更新；也可手动点检查更新。</p>
     <button class="ghost" onclick="rollback()">恢复内置版界面</button>
+    <p id="adminNotice" hidden style="white-space:pre-line;word-break:break-word;background:#FFF7E6;border:1.5px solid #B4791F;border-radius:14px;padding:12px 14px;color:#111113;font-size:15px;line-height:1.55"></p>
+    <p class="muted" id="adminConfigStatus" style="white-space:pre-line;word-break:break-word"></p>
+  </div>
+  <div class="card" id="statsCard">
+    <h2>使用统计（匿名计数）</h2>
+    <p class="muted">默认开启，可随时关闭。只上报<b>匿名计数字段的聚合增量</b>：App 版本、当前机型、安卓大版本、日期，每天/每版本/本机各字段只报一次，用于统计使用人数、版本与机型分布。<b>不上传</b>设备标识、IMEI、手机号、位置、程序或刀具数据；本机随机匿名编号只存在本机，用于去重和灰度分桶，绝不上传。注：计数请求经过第三方统计服务（Abacus），该服务可能记录常规网络访问 IP 与客户端 UA 日志，不含个人身份信息。</p>
+    <label class="stats-toggle-row"><input type="checkbox" id="statsToggle" onchange="toggleStatsOptOut(this.checked)"> 开启匿名使用统计</label>
+    <p class="muted" id="statsStatus" style="white-space:pre-line;word-break:break-word">正在读取上报状态…</p>
+    <button class="ghost" type="button" style="width:100%" onclick="clearAnonId()">清除匿名编号</button>
+    <p class="muted">清除后会生成新编号，统计可能把本机重新计数一次。</p>
+  </div>
+  <div class="card" id="unlockCard">
+    <h2>解锁状态</h2>
+    <p class="muted" id="unlockStatus" style="white-space:pre-line;word-break:break-word">正在读取解锁状态…</p>
+    <label>解锁码（离线验签，断网可用）</label>
+    <input id="unlockCodeInput" placeholder="粘贴解锁码 payload.签名" autocomplete="off">
+    <button class="act" type="button" style="width:100%;margin-top:10px" onclick="applyUnlockCode()">验签并解锁</button>
+    <p class="muted" id="unlockMsg" role="status" style="white-space:pre-line;word-break:break-word"></p>
   </div>
   <div class="card">
     <h2>画质与流畅度</h2>
@@ -1169,6 +1194,7 @@ function go(id){
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="tools"){const tp=document.getElementById("toolPickerCard");if(tp)tp.hidden=true;try{pickerCtx=null;}catch(e){}}
   if(id==="sim"){resizeSim();startSimLoop();}else{stopSimLoop();}
+  if(id==="set"&&window.__adminReady){refreshStatsCard();refreshUnlockCard();refreshAdminUI();}
 }
 const SECONDARY_PANELS={
   tools:{main:"toolsPanelMain",sub:"toolsPanelSub",config:"toolsPanelConfig"},
@@ -2059,6 +2085,7 @@ function batchStationList(){
   return out;
 }
 function openBatchToolPhoto(){
+  if(!guardUnlock("batchRecognize","识别刀单"))return;
   toolPhotoContext="batch";
   const c=$("batchToolCard");
   if(c.parentNode!==document.body)document.body.appendChild(c);
@@ -2336,6 +2363,7 @@ function setMachineModel(id){
   if(typeof WEBGL_SIM!=="undefined")WEBGL_SIM.modelKey="";
   renderMachineModelUI();renderTools();compileProgramSim(false);
   renderComponentPanel(true);renderCollisionPanel(true);updateSimUI(true);drawSimFrame(performance.now());
+  if(window.__adminReady)statsReportSoon();
 }
 function setGuideMode(mode){
   const m=currentMachineModel();
@@ -6717,6 +6745,274 @@ function clearResourcePack(){
   drawSimFrame(performance.now());
 }
 
+/* ===== 后台管理 v1.9.5：匿名使用统计 / 远程配置 / 离线解锁 =====
+   隐私边界：只上报匿名计数字段的聚合增量（版本/机型/安卓大版本/日期），
+   本地随机编号只在本机做去重与灰度分桶，绝不上传设备标识/IMEI/位置/程序。 */
+const APP_VERSION_NAME="1.9.5",APP_VERSION_CODE=52;
+const STATS_NS="cnc-workbench-zliu67973-v1";
+const ADMIN_MIRRORS=["gh-proxy.com","edgeone.gh-proxy.org","hk.gh-proxy.org","gh-proxy.org","fastgit.cc","cdn.gh-proxy.org","tvv.tw","xsadwsd.kdns.fr"];
+const ADMIN_DEFAULT_CONFIG={configVersion:1,
+  ota:{targetVersion:"1.9.5",targetVersionCode:52,grayPercent:100,forceUpdate:false,minSupportedVersionCode:0,
+    notice:"旧版本没有统计与远程管理功能，无法被后台管理，请更新到1.9.5或更新版本。"},
+  features:{enforceUnlock:false,free:{sim:true,query:true,singleRecognize:true},
+    unlock:{batchRecognize:true,contour3d:true}}};
+const UNLOCK_PUB_JWK={kty:"EC",crv:"P-256",x:"Zyvk3r6SdwzPrBQT-VN1Lg5fo49tP8xF-Gpp2zxNkbc",y:"3zKCON1qrjNou5zQ7x1o9Fxj1fLJMXffo2lcqBKAKKM"};
+let adminConfig=(function(){const c=store.get("adminConfigCacheV1",null);
+  return (c&&c.config&&c.config.configVersion)?c.config:JSON.parse(JSON.stringify(ADMIN_DEFAULT_CONFIG));})();
+let adminConfigSource=(function(){const c=store.get("adminConfigCacheV1",null);
+  return (c&&c.source)?("缓存 · "+c.source):"内置默认";})();
+let adminConfigSettled=false,adminConfigWaiters=[];
+function adminConfigReady(cb){if(adminConfigSettled)cb();else adminConfigWaiters.push(cb);}
+function settleAdminConfig(){if(adminConfigSettled)return;adminConfigSettled=true;
+  adminConfigWaiters.splice(0).forEach(function(f){try{f();}catch(e){}});}
+function currentVersionInfo(){const b=bridge();
+  if(b&&b.getVersion){const m=String(b.getVersion()).match(/([\d.]+)\s*\((\d+)\)/);
+    if(m)return {name:m[1],code:+m[2]};}
+  return {name:APP_VERSION_NAME,code:APP_VERSION_CODE};}
+function anonDeviceId(){let id=store.get("anonDeviceIdV1","");
+  if(!id||typeof id!=="string"||id.length<8){
+    id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+      "anon-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+    store.set("anonDeviceIdV1",id);}
+  return id;}
+function anonBucket(){const id=anonDeviceId();let h=2166136261;
+  for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0)%100;}
+function statsOptedOut(){return !!store.get("statsOptOutV1",false);}
+function androidMajor(){const b=bridge();
+  if(b&&b.getAndroidMajor){const v=String(b.getAndroidMajor()||"").replace(/[^0-9]/g,"");
+    if(v)return v;}
+  const m=String(navigator.userAgent||"").match(/Android\s+(\d+)/);return m?m[1]:"";}
+function statsKeysWanted(){const v=currentVersionInfo(),d=new Date();
+  const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const keys=["total","d-"+ymd,"v-"+v.name.replace(/\./g,"-"),
+    "m-"+String(machineModelId||"sz325f1").toLowerCase()];
+  const am=androidMajor();if(am)keys.push("a-"+am);
+  return keys;}
+let statsInFlight={};
+function statsReportSoon(){setTimeout(statsReport,600);}
+function statsReport(){
+  refreshStatsCard();
+  if(statsOptedOut()){store.set("statsLastStatusV1","已关闭使用统计，未上报");refreshStatsCard();return;}
+  const reported=store.get("statsReportedV1",{})||{};
+  const pending=statsKeysWanted().filter(function(k){return !reported[k]&&!statsInFlight[k];});
+  if(!pending.length){refreshStatsCard();return;}
+  pending.forEach(function(k){statsInFlight[k]=true;});
+  store.set("statsLastStatusV1","正在上报匿名计数："+pending.join("、"));
+  refreshStatsCard();
+  const b=bridge();
+  if(b&&b.statsPing){try{b.statsPing(JSON.stringify(pending));return;}catch(e){}}
+  /* JS fallback（网页预览/旧原生层）：no-cors 只发增量，不带任何标识 */
+  pending.forEach(function(k){
+    fetch("https://abacus.jasoncameron.dev/hit/"+STATS_NS+"/"+encodeURIComponent(k),
+      {mode:"no-cors",cache:"no-store"})
+      .then(function(){window.__statsDone(k,true);})
+      .catch(function(){window.__statsDone(k,false);});});
+}
+window.__statsDone=function(key,ok){
+  delete statsInFlight[key];
+  const reported=store.get("statsReportedV1",{})||{};
+  if(ok)reported[key]=new Date().toISOString();
+  store.set("statsReportedV1",reported);
+  const left=statsKeysWanted().filter(function(k){return !reported[k];});
+  store.set("statsLastStatusV1",(ok?"已上报 ":"上报失败（下次打开重试）")+key+
+    " · "+new Date().toLocaleString()+(left.length?" · 待上报："+left.join("、"):" · 本机计数已全部上报"));
+  refreshStatsCard();
+};
+function refreshStatsCard(){
+  const t=$("statsToggle"),s=$("statsStatus");if(!t||!s)return;
+  t.checked=!statsOptedOut();
+  const reported=store.get("statsReportedV1",{})||{};
+  const done=Object.keys(reported).length;
+  s.textContent=(statsOptedOut()?"使用统计已关闭，不会再上报。":
+    "使用统计已开启（默认开启，可随时关闭）。")+
+    "\n上报状态："+(store.get("statsLastStatusV1","尚未上报")||"尚未上报")+
+    "\n本机已上报计数字段 "+done+" 个（每个字段只报一次）；灰度分桶 "+anonBucket()+"/100（本地计算，不上传编号）。";
+}
+function toggleStatsOptOut(checked){
+  store.set("statsOptOutV1",!checked);
+  if(checked){store.set("statsLastStatusV1","已重新开启，准备上报");statsReportSoon();}
+  else store.set("statsLastStatusV1","已关闭使用统计，未上报");
+  refreshStatsCard();
+}
+function clearAnonId(){
+  if(!confirm("清除本机匿名编号？清除后会生成新编号，统计可能把本机重新计数一次（total 等字段会再报一次）。"))return;
+  try{localStorage.removeItem("anonDeviceIdV1");localStorage.removeItem("statsReportedV1");}catch(e){}
+  anonDeviceId();
+  store.set("statsLastStatusV1","匿名编号已清除并重新生成，可能重新计数");
+  refreshStatsCard();statsReportSoon();
+}
+/* ---- 远程配置 admin-config.json ---- */
+function validAdminConfig(c){return !!(c&&typeof c==="object"&&+c.configVersion>=1&&
+  c.ota&&typeof c.ota==="object"&&c.features&&typeof c.features==="object");}
+function applyAdminConfig(cfg,source){
+  if(!validAdminConfig(cfg))return false;
+  adminConfig=cfg;adminConfigSource=source||"远程";
+  store.set("adminConfigCacheV1",{config:cfg,source:adminConfigSource,fetchedAt:new Date().toISOString()});
+  refreshAdminUI();return true;
+}
+window.__adminConfigDone=function(jsonText,source){
+  let ok=false;
+  try{if(jsonText)ok=applyAdminConfig(JSON.parse(jsonText),source||"原生多源");}catch(e){}
+  if(!ok)fetchAdminConfigJs();else settleAdminConfig();
+};
+function fetchAdminConfigJs(){
+  const stamp=Date.now();
+  const raw="https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/admin-config.json";
+  const urls=ADMIN_MIRRORS.map(function(h){return {u:"https://"+h+"/"+raw+"?t="+stamp,s:h};});
+  urls.push({u:"https://api.github.com/repos/zliu67973-svg/cnc-workbench/contents/admin-config.json?ref=main&t="+stamp,s:"GitHub API"});
+  let done=false,left=urls.length;
+  const timer=setTimeout(function(){if(!done){done=true;refreshAdminUI();settleAdminConfig();}},12000);
+  urls.forEach(function(it){
+    const ctl=(window.AbortController)?new AbortController():null;
+    const to=ctl?setTimeout(function(){ctl.abort();},10000):null;
+    fetch(it.u,{cache:"no-store",signal:ctl?ctl.signal:undefined,
+      headers:it.s==="GitHub API"?{Accept:"application/vnd.github.raw+json"}:{}})
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+      .then(function(cfg){if(to)clearTimeout(to);
+        if(!done&&applyAdminConfig(cfg,it.s)){done=true;clearTimeout(timer);settleAdminConfig();}})
+      .catch(function(){if(to)clearTimeout(to);
+        if(--left<=0&&!done){done=true;clearTimeout(timer);refreshAdminUI();settleAdminConfig();}});
+  });
+}
+function fetchAdminConfig(){
+  const b=bridge();
+  if(b&&b.fetchAdminConfig){try{b.fetchAdminConfig();
+    setTimeout(function(){if(!adminConfigSettled){refreshAdminUI();settleAdminConfig();}},16000);
+    return;}catch(e){}}
+  fetchAdminConfigJs();
+}
+function otaGateDecision(){
+  const v=currentVersionInfo(),o=(adminConfig&&adminConfig.ota)||{};
+  const target=+o.targetVersionCode||0,gray=(o.grayPercent===undefined?100:+o.grayPercent);
+  const force=!!o.forceUpdate||(+o.minSupportedVersionCode>0&&v.code<+o.minSupportedVersionCode);
+  const bucket=anonBucket();
+  if(force&&target>v.code)return {blocked:false,force:true,bucket:bucket,
+    reason:"后台要求强制更新到 "+(o.targetVersion||target)+"，更新提示不可忽略（本地程序仍可正常使用）。"};
+  if(target>v.code&&gray<100&&bucket>=gray)return {blocked:true,force:false,bucket:bucket,
+    reason:"新版 "+(o.targetVersion||target)+" 正在灰度发布（"+gray+"%），本机分桶 "+bucket+
+      " 尚未轮到，暂不推送；轮到后会自动提示。本地功能不受影响。"};
+  return {blocked:false,force:force,bucket:bucket,reason:""};
+}
+function refreshAdminUI(){
+  const o=(adminConfig&&adminConfig.ota)||{},v=currentVersionInfo();
+  const gate=otaGateDecision();
+  const st=$("adminConfigStatus");
+  if(st)st.textContent="远程配置："+adminConfigSource+" · 目标版本 "+(o.targetVersion||"—")+
+    "（"+(o.targetVersionCode||"—")+"）· 灰度 "+(o.grayPercent===undefined?100:o.grayPercent)+
+    "% · 本机分桶 "+gate.bucket+" · 强制更新 "+(o.forceUpdate?"开":"关")+
+    " · 最低支持 "+(o.minSupportedVersionCode||0)+
+    " · 功能解锁强制 "+((adminConfig.features||{}).enforceUnlock?"开":"关（机主版默认已解锁）")+
+    "。拉取失败时用缓存/内置默认，不锁死本地功能。";
+  const notice=String(o.notice||"").trim();
+  const nEl=$("adminNotice");
+  if(nEl){nEl.hidden=!notice;nEl.textContent=notice?("📢 "+notice):"";}
+  const banner=$("adminBanner"),bText=$("adminBannerText"),bBtn=$("adminBannerBtn"),bClose=$("adminBannerClose");
+  if(!banner)return;
+  const needForce=gate.force&&(+o.targetVersionCode||0)>v.code;
+  const showNotice=notice&&store.get("adminNoticeDismissedV1","")!==notice;
+  if(needForce){
+    banner.hidden=false;banner.className="admin-banner force";
+    bText.textContent="⚠ 请更新到 "+(o.targetVersion||"新版本")+"："+(notice||"当前版本已低于后台最低支持版本。")+
+      " 本地程序仍可使用，但请尽快更新。";
+    bBtn.hidden=false;bClose.hidden=true;
+  }else if(showNotice){
+    banner.hidden=false;banner.className="admin-banner";
+    bText.textContent="📢 "+notice;
+    bBtn.hidden=!(+o.targetVersionCode>v.code);bClose.hidden=false;
+  }else banner.hidden=true;
+  refreshUnlockCard();
+}
+function dismissAdminNotice(){
+  const notice=String(((adminConfig||{}).ota||{}).notice||"").trim();
+  store.set("adminNoticeDismissedV1",notice);refreshAdminUI();
+}
+function scheduleAutoUpdateCheck(){
+  let fired=false;
+  const fire=function(){if(fired)return;fired=true;checkUpdate(true);};
+  adminConfigReady(function(){setTimeout(fire,400);});
+  setTimeout(fire,7000); /* 配置拉取慢也不无限等，失败用缓存/默认 */
+}
+/* ---- 离线解锁码（ECDSA P-256 / SHA-256，WebCrypto 验签） ---- */
+function unlockState(){
+  let s=store.get("unlockStateV1",null);
+  if(!s||typeof s!=="object"){s={type:"owner",features:["batchRecognize","contour3d"],exp:0};
+    store.set("unlockStateV1",s);}
+  return s;
+}
+function isFeatureUnlocked(feature){
+  const s=unlockState();
+  if(s.type==="owner")return true;
+  if(s.exp&&s.exp<Date.now())return false;
+  return Array.isArray(s.features)&&s.features.indexOf(feature)>=0;
+}
+function guardUnlock(feature,label){
+  const enforce=!!((adminConfig.features||{}).enforceUnlock);
+  if(!enforce||isFeatureUnlocked(feature))return true;
+  go("set");
+  const msg=$("unlockMsg");
+  if(msg)msg.textContent="🔒「"+label+"」为解锁功能（免费功能：模拟 / 查询 / 单刀识别）。请在下方输入解锁码验签后使用。";
+  setTimeout(function(){const c=$("unlockCard");if(c)c.scrollIntoView({block:"center",behavior:"smooth"});
+    const i=$("unlockCodeInput");if(i)i.focus();},350);
+  return false;
+}
+function refreshUnlockCard(){
+  const el=$("unlockStatus");if(!el)return;
+  const s=unlockState(),enforce=!!((adminConfig.features||{}).enforceUnlock);
+  el.textContent=(s.type==="owner"?"已解锁（机主版）：识别刀单、成品轮廓全部可用。":
+    (s.exp&&s.exp<Date.now()?"解锁码已过期（"+new Date(s.exp).toLocaleString()+"），请重新输入解锁码。":
+     "已解锁（解锁码）："+(s.features||[]).join("、")+
+     (s.exp?" · 到期 "+new Date(s.exp).toLocaleString():" · 长期有效")))+
+    "\n免费功能：模拟 / 查询 / 单刀识别；解锁功能：识别刀单 / 成品轮廓。"+
+    "\n后台功能强制开关："+(enforce?"已开启（未解锁时拦截解锁功能）":"未开启（当前不拦截）")+"。";
+}
+function b64urlToBytes(s){
+  s=String(s||"").replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  const bin=atob(s),out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+async function verifyUnlockCode(code,pubJwk){
+  const parts=String(code||"").trim().split(".");
+  if(parts.length!==2)throw new Error("解锁码格式不对（应为 payload.签名）");
+  const payloadBytes=b64urlToBytes(parts[0]),sig=b64urlToBytes(parts[1]);
+  const payload=JSON.parse(new TextDecoder().decode(payloadBytes));
+  if(!window.crypto||!crypto.subtle)throw new Error("当前环境不支持 WebCrypto 验签");
+  const key=await crypto.subtle.importKey("jwk",pubJwk||UNLOCK_PUB_JWK,
+    {name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  /* 签名对象是第一段 base64url 字符串本身的 UTF-8 字节（后台签发约定），不是解码后的 JSON */
+  const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,sig,
+    new TextEncoder().encode(parts[0]));
+  if(!ok)throw new Error("签名校验失败，解锁码无效");
+  if(payload.exp&&+payload.exp<Date.now())throw new Error("解锁码已过期");
+  if(!Array.isArray(payload.features)||!payload.features.length)
+    throw new Error("解锁码没有包含功能列表");
+  return payload;
+}
+async function applyUnlockCode(){
+  const input=$("unlockCodeInput"),msg=$("unlockMsg");
+  const code=input?input.value.trim():"";
+  if(!code){if(msg)msg.textContent="请先粘贴解锁码。";return;}
+  if(msg)msg.textContent="正在验签…";
+  try{
+    const payload=await verifyUnlockCode(code);
+    store.set("unlockStateV1",{type:"code",features:payload.features,
+      exp:+payload.exp||0,verifiedAt:new Date().toISOString()});
+    if(msg)msg.textContent="✅ 解锁成功："+payload.features.join("、")+
+      (payload.exp?"，到期 "+new Date(+payload.exp).toLocaleString():"（长期有效）");
+    if(input)input.value="";
+    refreshUnlockCard();
+  }catch(e){if(msg)msg.textContent="❌ "+(e&&e.message?e.message:e);}
+}
+function initAdmin(){
+  window.__adminReady=true;
+  anonDeviceId();unlockState();
+  refreshStatsCard();refreshUnlockCard();refreshAdminUI();
+  fetchAdminConfig();
+  setTimeout(statsReport,1500);
+}
+
 /* ===== OTA ===== */
 const DEFAULT_OTA_URL="https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/update.json";
 const KNOWN_OTA_RE=/^https:\/\/(raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|(?:cdn|fastly|gcore|testingcf)\.jsdelivr\.net\/gh\/zliu67973-svg\/cnc-workbench@|api\.github\.com\/repos\/zliu67973-svg\/cnc-workbench\/contents\/|raw\.githack\.com\/zliu67973-svg\/cnc-workbench\/|gh-proxy\.com\/https:\/\/raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|ghproxy\.net\/https:\/\/raw\.githubusercontent\.com\/zliu67973-svg\/cnc-workbench\/|cdn\.statically\.io\/gh\/zliu67973-svg\/cnc-workbench\/).*update\.json/;
@@ -6739,7 +7035,8 @@ function initSet(){
   $("lastCheck").textContent=store.get("lastCheck","从未");
   refreshLocalModelStatus();
   refreshResPackStatus();
-  if(b&&$("otaUrl").value)setTimeout(function(){checkUpdate(true);},2500);
+  initAdmin();
+  if(b&&$("otaUrl").value)setTimeout(scheduleAutoUpdateCheck,1200);
 }
 function saveOta(){
   let url=$("otaUrl").value.trim();
@@ -6798,6 +7095,9 @@ function checkUpdate(auto){
   if(otaCheckInFlight){if(!auto)otaSetStatus("⏳ 正在检查更新中…已等待 "+Math.round((Date.now()-otaStartedAt)/1000)+" 秒，请稍候（最多约30秒）","wait");return;}
   if(!url){$("otaMsg").textContent="未配置更新源：填入 update.json 的 HTTPS 地址后即可检查更新。";return;}
   if(!b){if(!auto)$("otaMsg").textContent="网页预览无法执行更新，请在安卓应用内操作。";return;}
+  const gate=otaGateDecision();
+  if(gate.blocked){otaSetStatus("ℹ️ "+gate.reason,"wait");return;}
+  if(gate.force&&gate.reason)refreshAdminUI();
   store.set("otaUrl",url);otaDlReset();otaCheckInFlight=true;$("otaCheckBtn").disabled=true;
   otaStartedAt=Date.now();otaStopTimers();
   otaSetStatus("⏳ "+(auto?"自动检查更新":"正在检查更新")+"中…已等待 0 秒（多源并行取最高版本，最多约30秒，请勿关页面）","wait");
@@ -6992,6 +7292,7 @@ function finishedProfile(channel){
     maxBore:Math.max.apply(null,bor.concat([0]))};
 }
 function openFinishedContour(auto){
+  if(!guardUnlock("contour3d","成品轮廓"))return;
   contourState.auto=!!auto;
   const card=$("contourCard");if(!card)return;
   card.hidden=false;
