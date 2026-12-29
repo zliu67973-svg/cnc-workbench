@@ -1,0 +1,1 @@
+{"configVersion":1,"features":{"enforceUnlock":false,"free":{"query":true,"sim":true,"singleRecognize":true},"unlock":{"batchRecognize":true,"contour3d":true}},"ota":{"forceUpdate":false,"grayPercent":100,"minSupportedVersionCode":0,"notice":"旧版本没有统计与远程管理功能，无法被后台管理，请更新到1.9.5或更新版本。","targetVersion":"1.9.5","targetVersionCode":52}}
