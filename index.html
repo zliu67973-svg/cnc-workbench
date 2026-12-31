@@ -6846,7 +6846,7 @@ const ADMIN_DEFAULT_CONFIG={configVersion:1,
     notice:""},
   features:{enforceUnlock:false,free:{sim:true,query:true,singleRecognize:true},
     unlock:{batchRecognize:true,contour3d:true}}};
-const UNLOCK_PUB_JWK={kty:"EC",crv:"P-256",x:"Zyvk3r6SdwzPrBQT-VN1Lg5fo49tP8xF-Gpp2zxNkbc",y:"3zKCON1qrjNou5zQ7x1o9Fxj1fLJMXffo2lcqBKAKKM"};
+const UNLOCK_PUB_JWK={kty:"EC",crv:"P-256",x:"BV57Vk1ZVD5yhna4LgFQdPolvnUgN_436pvTZzARJlk",y:"dFaVK3TmUAmmgZxFeGSQPLO00mU7wUOapiAM_hp1tBo"};
 let adminConfig=(function(){const c=store.get("adminConfigCacheV1",null);
   return (c&&c.config&&c.config.configVersion)?c.config:JSON.parse(JSON.stringify(ADMIN_DEFAULT_CONFIG));})();
 let adminConfigSource=(function(){const c=store.get("adminConfigCacheV1",null);
