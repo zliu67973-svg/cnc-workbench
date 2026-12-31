@@ -1,6 +1,6 @@
 {
-  "version": "1.9.9",
-  "versionCode": 56,
+  "version": "1.9.10",
+  "versionCode": 57,
   "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/fd3a7a1ad245b9f1144039e686415fb93df1374b/CNC-Workbench.apk",
   "apkUrls": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/fd3a7a1ad245b9f1144039e686415fb93df1374b/CNC-Workbench.apk",
@@ -14,8 +14,8 @@
   ],
   "apkSha256": "614e03555e3182eb2d755f2f888dec614e4ec6d0e861cb77d2943a376ae01674",
   "apkSize": 36416915,
-  "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba70a485ce323577d6745f2ac243a82da77b3fd0/index.html",
-  "htmlSha256": "9090545c2a933f103e6a9c20f1b2c0e717b65fc6734bab309f3e2dbec6fc2ccb",
+  "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/686f5d14672e83462418b136d43792446540a0d5/index.html",
+  "htmlSha256": "133e7904ef94d6f08ad452292cda4a10e94bed343bd5ab6881465fec7bcb1e1b",
   "notes": "优化体验，修复 Bug",
   "mandatory": false
 }
