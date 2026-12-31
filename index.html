@@ -869,6 +869,7 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
     </div>
     <div class="stage" id="simStage">
       <canvas id="cv3d" aria-label="3D 机床模拟"></canvas>
+      <canvas id="cv3dOverlay" aria-hidden="true" hidden></canvas>
       <canvas id="cv2d" aria-label="2D 机床模拟" hidden></canvas>
       <div class="hud">
         <div class="hud-card"><div class="chan">MAIN 主轴</div><div class="op" id="hudMainOp">—</div><div class="sf" id="hudMainSf">—</div></div>
@@ -3641,7 +3642,7 @@ function toggleSimAutoRotate(btn){
 }
 function webglTexture(kind){
   const G=WEBGL_SIM;
-  const cacheKey=kind==="nameplate"?kind+":"+machineModelId+":"+currentGuideMode():kind;
+  const cacheKey=(kind==="nameplate"||kind==="modelbadge")?kind+":"+machineModelId+":"+currentGuideMode():kind;
   if(G.textureCache[cacheKey])return G.textureCache[cacheKey];
   const resTex=window.__resTextures&&window.__resTextures[kind];
   if(resTex){
@@ -3649,7 +3650,9 @@ function webglTexture(kind){
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;
     G.textureCache[cacheKey]=tex;return tex;
   }
-  const c=document.createElement("canvas");c.width=256;c.height=256;
+  const c=document.createElement("canvas");
+  const texSize={panel:[512,672],modelbadge:[1024,256],nameplate:[512,256]}[kind]||[256,256];
+  c.width=texSize[0];c.height=texSize[1];
   const x=c.getContext("2d");
   if(kind==="brushed"){
     x.fillStyle="#c7d3df";x.fillRect(0,0,256,256);
@@ -3692,18 +3695,88 @@ function webglTexture(kind){
     x.fillStyle="#f7f7f5";x.beginPath();x.arc(190,106,13,0,7);x.fill();
     x.fillStyle="#555";for(let i=0;i<4;i++)x.fillRect(28,182+i*17,200,7);
   }else if(kind==="nameplate"){
-    x.fillStyle="#1d2b39";x.fillRect(0,0,256,256);
-    x.strokeStyle="#f5a400";x.lineWidth=6;x.strokeRect(10,10,236,236);
-    x.fillStyle="#fff";x.textAlign="center";x.font="800 31px sans-serif";
-    x.fillText("SOWIN",128,88);x.font="700 25px sans-serif";x.fillText(currentMachineModel().short,128,132);
-    x.fillStyle="#bcd2e6";x.font="600 19px sans-serif";
-    x.fillText(currentMachineModel().official?"OFFICIAL MODEL":"MY 325 · FANUC",128,178);
-    x.fillText({none:"NO GUIDE BUSHING",rotating:"ROTATING GUIDE",electric:"ELECTRIC GUIDE",mechanical:"MECHANICAL GUIDE"}[currentGuideMode()],128,212);
+    const m=currentMachineModel();
+    x.fillStyle="#1d2b39";x.fillRect(0,0,512,256);
+    x.strokeStyle="#f5a400";x.lineWidth=5;x.strokeRect(8,8,496,240);
+    x.fillStyle="#f5a400";x.fillRect(8,8,496,54);
+    x.fillStyle="#16222e";x.textAlign="left";x.font="900 34px sans-serif";
+    x.fillText("SOWIN 硕方",26,47);
+    x.textAlign="right";x.fillText(m.short,486,47);x.textAlign="left";
+    x.fillStyle="#d7e6f5";x.font="600 21px sans-serif";
+    const rows=["外形尺寸  "+(m.dimensions||"—"),"整机重量  "+(m.weight||"—")+"    电源  "+(m.power||"—"),
+      "主轴转速  "+(m.spindle||"—"),
+      {none:"无导套 NO GUIDE BUSHING",rotating:"旋转导套 ROTATING GUIDE",electric:"电导套 ELECTRIC GUIDE",mechanical:"机械导套 MECHANICAL GUIDE"}[currentGuideMode()]+"    最大棒径 φ"+m.bar];
+    rows.forEach(function(r,i){x.fillText(r,26,102+i*38);});
+    x.fillStyle="#7e97ad";x.font="600 16px sans-serif";x.fillText("SOWIN CNC · MADE IN CHINA",26,240);
+  }else if(kind==="modelbadge"){
+    const m=currentMachineModel();
+    x.fillStyle="#22262a";x.fillRect(0,0,1024,256);
+    x.fillStyle="#f5a400";x.fillRect(0,0,26,256);x.fillRect(0,226,1024,30);
+    x.fillStyle="#fff";x.textAlign="left";x.font="900 92px sans-serif";
+    x.fillText("SOWIN",70,118);
+    x.font="700 54px sans-serif";x.fillStyle="#f5c04e";x.fillText("硕方数控",470,112);
+    x.fillStyle="#d7e6f5";x.font="800 74px sans-serif";x.fillText(m.short,70,205);
+    x.fillStyle="#93a9bd";x.font="600 38px sans-serif";
+    x.fillText("双主轴走心机 · φ"+m.bar+" · "+m.axes+"轴",470,198);
+  }else if(kind==="rotatewarn"){
+    x.fillStyle="#f7c948";x.fillRect(0,0,256,256);
+    x.strokeStyle="#17181a";x.lineWidth=14;x.strokeRect(7,7,242,242);
+    x.strokeStyle="#17181a";x.lineWidth=17;x.lineCap="round";
+    x.beginPath();x.arc(128,104,52,Math.PI*0.25,Math.PI*1.85);x.stroke();
+    x.fillStyle="#17181a";x.beginPath();
+    x.moveTo(196,52);x.lineTo(158,44);x.lineTo(178,84);x.closePath();x.fill();
+    x.beginPath();x.arc(128,104,13,0,7);x.fill();
+    x.textAlign="center";x.font="900 40px sans-serif";x.fillText("旋转危险",128,212);
+  }else if(kind==="panel"){
+    x.fillStyle="#2b2f33";x.fillRect(0,0,512,672);
+    x.strokeStyle="#454b51";x.lineWidth=4;x.strokeRect(6,6,500,660);
+    x.fillStyle="#f5a400";x.fillRect(6,6,500,10);
+    /* LCD 屏幕 */
+    x.fillStyle="#10181f";x.fillRect(28,34,300,228);
+    x.strokeStyle="#5b6670";x.lineWidth=3;x.strokeRect(28,34,300,228);
+    x.fillStyle="#0e2a33";x.fillRect(40,46,276,150);
+    x.fillStyle="#7fe7d2";x.textAlign="left";x.font="700 25px monospace";
+    x.fillText("O0001  "+currentMachineModel().short,52,82);
+    x.font="600 22px monospace";x.fillStyle="#bfe9ff";
+    x.fillText("X  12.340",52,120);x.fillText("Z -45.678",52,152);x.fillText("S 6000  F0.08",52,184);
+    x.fillStyle="#f5c04e";x.font="700 19px monospace";x.fillText("AUTO  ▶ RUN",52,220);
+    for(let i=0;i<6;i++){x.fillStyle="#3a4046";x.fillRect(40+i*47,238,40,18);}
+    /* 右侧功能键列 */
+    const fk=["POS","PROG","OFFSET","SYSTEM","GRAPH","CUSTOM"];
+    fk.forEach(function(t,i){x.fillStyle="#3a4046";x.fillRect(344,34+i*40,140,32);
+      x.fillStyle="#d7e6f5";x.font="700 19px sans-serif";x.textAlign="center";x.fillText(t,414,57+i*40);});
+    x.textAlign="left";x.fillStyle="#d7e6f5";x.font="800 24px sans-serif";
+    x.fillText("FANUC Series 0i-TF Plus",28,300);
+    /* 字母数字键盘 */
+    const keys="ABCDEFGH IJKLMNOP QRSTUVWX YZ012345 6789.,/-".split(" ");
+    keys.forEach(function(row,r){row.split("").forEach(function(ch,ci){
+      x.fillStyle="#3a4046";x.fillRect(28+ci*40,322+r*44,34,36);
+      x.fillStyle="#e8f1f8";x.font="700 20px sans-serif";x.textAlign="center";
+      x.fillText(ch,45+ci*40,347+r*44);});});
+    /* 模式旋钮 + 进给倍率 */
+    function dial(cx,cy,r,label){x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle="#17181a";x.fill();
+      x.strokeStyle="#8b98a5";x.lineWidth=3;x.stroke();
+      for(let i=0;i<11;i++){const a=Math.PI*0.75+i*Math.PI*1.5/10;
+        x.beginPath();x.moveTo(cx+Math.cos(a)*(r-4),cy+Math.sin(a)*(r-4));
+        x.lineTo(cx+Math.cos(a)*(r+7),cy+Math.sin(a)*(r+7));x.stroke();}
+      x.strokeStyle="#f5a400";x.lineWidth=5;x.beginPath();
+      x.moveTo(cx,cy);x.lineTo(cx+r*0.62,cy-r*0.62);x.stroke();
+      x.fillStyle="#d7e6f5";x.font="700 19px sans-serif";x.textAlign="center";x.fillText(label,cx,cy+r+30);}
+    dial(105,612,42,"MODE");dial(255,612,42,"FEED %");
+    /* 急停 */
+    x.beginPath();x.arc(430,600,52,0,7);x.fillStyle="#f7c948";x.fill();
+    x.beginPath();x.arc(430,600,38,0,7);x.fillStyle="#d8232a";x.fill();
+    x.beginPath();x.arc(418,588,12,0,7);x.fillStyle="rgba(255,255,255,.5)";x.fill();
+    x.fillStyle="#fff";x.font="900 20px sans-serif";x.textAlign="center";x.fillText("急停",430,608);
+    x.fillStyle="#93a9bd";x.font="600 17px sans-serif";x.fillText("EMERGENCY STOP",430,668-6);
   }else{
     x.fillStyle="#dbe5ee";x.fillRect(0,0,256,256);
   }
   const tex=new THREE.CanvasTexture(c);
-  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;
+  if(kind==="panel"||kind==="modelbadge"||kind==="nameplate"||kind==="warning"||kind==="rotatewarn"){
+    tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+  }else tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  tex.anisotropy=8;
   tex.encoding=THREE.sRGBEncoding;
   G.textureCache[cacheKey]=tex;return tex;
 }
@@ -3713,7 +3786,7 @@ function webglMaterial(color,rough,metal,mapKind,opacity){
   if(G.materialCache[key])return G.materialCache[key];
   const mat=new THREE.MeshStandardMaterial({color:color,roughness:rough===undefined?0.42:rough,
     metalness:metal===undefined?0.45:metal,map:mapKind?webglTexture(mapKind):null,
-    transparent:opacity!==undefined&&opacity<1,opacity:opacity===undefined?1:opacity});
+    transparent:opacity!==undefined&&opacity<1,opacity:opacity===undefined?1:opacity,envMapIntensity:0.5});
   mat.userData.shared=true;G.materialCache[key]=mat;return mat;
 }
 function webglGeometry(key,creator){
@@ -3792,6 +3865,84 @@ function addScrew(parent,id,x,y,z,r,axis){
   const slot=addBox(g,id,0,0,axis==="x"?0:0.021,r*1.35,r*0.24,0.012,webglMaterial(0x43576c,0.4,0.7));
   if(axis==="x"){slot.position.x=0.021;slot.rotation.x=Math.PI/2;}
   return g;
+}
+function addDecal(parent,id,kind,x,y,z,w,h,basic){
+  /* 贴花薄面片：polygonOffset 防 z-fighting，不投影 */
+  const mat=basic?new THREE.MeshBasicMaterial({map:webglTexture(kind),toneMapped:false})
+    :new THREE.MeshStandardMaterial({map:webglTexture(kind),roughness:0.55,metalness:0.05,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,envMapIntensity:0.35});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+  mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=false;
+  mesh.renderOrder=5;mesh.userData.decalKind=kind;
+  if(id)mesh.userData.componentId=id;
+  parent.add(mesh);return mesh;
+}
+function addScrewArray(parent,id,positions,r,axis){
+  /* 螺丝阵列：InstancedMesh 两 draw call（一圈螺丝头+十字槽） */
+  if(!positions.length)return null;
+  const g=new THREE.Group();parent.add(g);
+  const headGeo=new THREE.CylinderGeometry(r,r,0.035,14);
+  const slotGeo=new THREE.BoxGeometry(r*1.35,r*0.26,0.014);
+  const heads=new THREE.InstancedMesh(headGeo,webglMaterial(0xd9e4ee,0.25,0.85),positions.length);
+  const slots=new THREE.InstancedMesh(slotGeo,webglMaterial(0x43576c,0.4,0.7),positions.length);
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+    v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+  if(axis==="x")e.set(0,0,Math.PI/2);else if(axis==="y")e.set(0,0,0);else e.set(Math.PI/2,0,0);
+  q.setFromEuler(e);
+  const off=axis==="x"?[0.021,0,0]:(axis==="y"?[0,0.021,0]:[0,0,0.021]);
+  const slotQ=new THREE.Quaternion();
+  if(axis==="x")slotQ.setFromEuler(new THREE.Euler(0,Math.PI/2,0));
+  positions.forEach(function(p,i){
+    v.set(p[0],p[1],p[2]);m4.compose(v,q,one);heads.setMatrixAt(i,m4);
+    v.set(p[0]+off[0],p[1]+off[1],p[2]+off[2]);m4.compose(v,slotQ,one);slots.setMatrixAt(i,m4);
+  });
+  heads.castShadow=false;slots.castShadow=false;
+  heads.receiveShadow=true;
+  if(id){heads.userData.componentId=id;slots.userData.componentId=id;}
+  g.add(heads);g.add(slots);return g;
+}
+function addCorrugatedTube(parent,id,points,r,material){
+  /* 波纹冷却管：主管 + 沿曲线螺旋凸纹 */
+  const curve=new THREE.CatmullRomCurve3(points.map(function(p){
+    return new THREE.Vector3(p[0],p[1],p[2]);}));
+  const main=addMesh(parent,new THREE.TubeGeometry(curve,48,r,12,false),material,0,0,0,id);
+  const frames=curve.computeFrenetFrames(72,false),helix=[];
+  for(let i=0;i<=72;i++){
+    const t=i/72,pt=curve.getPointAt(t),a=t*Math.PI*2*16;
+    const n=frames.normals[Math.min(72,i)],b=frames.binormals[Math.min(72,i)];
+    helix.push([pt.x+(n.x*Math.cos(a)+b.x*Math.sin(a))*r*1.02,
+      pt.y+(n.y*Math.cos(a)+b.y*Math.sin(a))*r*1.02,
+      pt.z+(n.z*Math.cos(a)+b.z*Math.sin(a))*r*1.02]);
+  }
+  addTube(parent,id,helix,r*0.3,material,160);
+  return main;
+}
+function stationStripTexture(layout,gangSlots,liveSlots){
+  const G=WEBGL_SIM;
+  const key="stationstrip:"+machineModelId+":"+
+    gangSlots.map(function(s){return s.station;}).join(",")+":"+
+    liveSlots.map(function(s){return s.station;}).join(",");
+  if(G.textureCache[key])return G.textureCache[key];
+  const c=document.createElement("canvas");c.width=1024;c.height=72;
+  const x=c.getContext("2d");
+  x.fillStyle="#17181a";x.fillRect(0,0,1024,72);
+  x.fillStyle="#f5a400";x.fillRect(0,0,1024,5);x.fillRect(0,67,1024,5);
+  const span=layout.beamZOuter-layout.beamZInner;
+  function cell(z,n,live){
+    /* 横梁正面(+X)看过去 z 轴反向，u 需镜像 */
+    const u=(layout.beamZOuter-z)/span*1024;
+    x.fillStyle=live?"#8a5200":"#263746";
+    x.beginPath();x.arc(u,36,27,0,7);x.fill();
+    x.strokeStyle=live?"#f5c04e":"#7e97ad";x.lineWidth=3;x.stroke();
+    x.fillStyle="#fff";x.font="900 "+(String(n).length>1?30:34)+"px sans-serif";
+    x.textAlign="center";x.textBaseline="middle";x.fillText(String(n),u,38);
+  }
+  gangSlots.forEach(function(s,i){if(s.station!==null)cell(layout.gangZ[i],s.station,false);});
+  liveSlots.forEach(function(s,i){if(s.station!==null)cell(layout.liveZ[i],s.station,true);});
+  const tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;tex.anisotropy=8;
+  tex.encoding=THREE.sRGBEncoding;
+  G.textureCache[key]=tex;return tex;
 }
 function makeTextSprite(text,options){
   options=options||{};
@@ -3939,9 +4090,10 @@ function buildMainAssembly(root){
   for(let i=0;i<6;i++)addBox(boxGroup,"main-box",-4.42+i*0.23,-0.72,0.88,0.1,0.5,0.025,dark);
   addBox(boxGroup,"main-box",-2.98,0,0.55,0.035,2.2,0.035,webglMaterial(0x647f96,0.4,0.65));
   addBox(boxGroup,"main-box",-3.85,1.18,0.45,1.65,0.035,0.035,webglMaterial(0x647f96,0.4,0.65));
-  const plate=addBox(boxGroup,"main-box",-3.85,0.78,0.885,1.18,0.5,0.018,
-    webglMaterial(0xffffff,0.32,0.25,"nameplate"));
-  plate.castShadow=false;
+  addDecal(boxGroup,"main-box","nameplate",-3.85,0.78,0.875,1.34,0.67);
+  addScrewArray(boxGroup,"main-box",
+    [[-4.62,1.22,0.84],[-3.85,1.22,0.84],[-3.08,1.22,0.84],
+     [-4.62,-1.22,0.84],[-3.85,-1.22,0.84],[-3.08,-1.22,0.84]],0.04,"z");
   [[-4.55,1.08],[-3.15,1.08],[-4.55,-1.08],[-3.15,-1.08]].forEach(function(p){
     addScrew(boxGroup,"main-box",p[0],p[1],0.84,0.045,"z");
   });
@@ -4058,6 +4210,19 @@ function buildGangAndLive(root){
     addScrew(gang,"gang",bx+0.42,layout.beamY-0.18,layout.beamZInner+0.2+i*((beamLen-0.4)/13),0.026,"x");
   addBox(gang,"live",bx,layout.liveBeamY,layout.beamZOuter+0.03,0.7,0.56,0.07,beamEdge);
   addBox(gang,"gang",bx,layout.gangBeamY+0.02,layout.beamZInner-0.03,0.7,0.6,0.07,beamEdge);
+  /* 刀位编号贴纸条（横梁正面，sprite 标注保留） */
+  const strip=new THREE.Mesh(new THREE.PlaneGeometry(beamLen*0.94,0.34),
+    new THREE.MeshStandardMaterial({map:stationStripTexture(layout,gangSlots,liveSlots),
+      roughness:0.5,metalness:0.2,polygonOffset:true,polygonOffsetFactor:-2,
+      polygonOffsetUnits:-2,envMapIntensity:0.35}));
+  strip.position.set(bx+0.338,1.45,beamMidZ);strip.rotation.y=Math.PI/2;
+  strip.castShadow=false;strip.receiveShadow=false;strip.renderOrder=5;
+  strip.userData.componentId="gang";gang.add(strip);
+  addScrewArray(gang,"gang",
+    [[bx-0.26,layout.liveBeamY+0.2,layout.beamZOuter+0.075],
+     [bx+0.26,layout.liveBeamY+0.2,layout.beamZOuter+0.075],
+     [bx-0.26,layout.liveBeamY-0.2,layout.beamZOuter+0.075],
+     [bx+0.26,layout.liveBeamY-0.2,layout.beamZOuter+0.075]],0.032,"z");
   markPickable(gang,"gang");G.componentObjects.gang=gang;
 
   gangSlots.forEach(function(slot,i){
@@ -4456,16 +4621,33 @@ function buildEnclosure(root){
     webglMaterial(0xd9dee2,0.24,0.85,"brushed"),24);
   addBox(door,"enclosure",dx-dw/2+0.42,1.72,Z+0.16,0.12,0.16,0.3,darkTrim);
   addBox(door,"enclosure",dx-dw/2+0.42,-0.02,Z+0.16,0.12,0.16,0.3,darkTrim);
-  /* 警告贴纸（门左下） */
-  const sticker=addBox(door,"enclosure",dx-dw/2+0.95,-0.62,Z+0.09,0.62,0.62,0.02,
-    webglMaterial(0xffffff,0.5,0.05,"warning"));
-  sticker.castShadow=false;
+  /* 门贴花：警告（左下）+ 型号大字（中）+ 旋转危险（右），挂 door 跟随三态 */
+  addDecal(door,"enclosure","warning",dx-dw/2+0.95,-0.62,Z+0.085,0.62,0.62);
+  addDecal(door,"enclosure","modelbadge",0.85,-0.52,Z+0.085,3.3,0.825);
+  addDecal(door,"enclosure","rotatewarn",2.85,-0.62,Z+0.085,0.62,0.62);
+  addScrewArray(door,"enclosure",
+    [[dx-dw/2+0.18,dy+dh/2-0.18,Z+0.08],[dx+dw/2-0.18,dy+dh/2-0.18,Z+0.08],
+     [dx-dw/2+0.18,dy-dh/2+0.18,Z+0.08],[dx+dw/2-0.18,dy-dh/2+0.18,Z+0.08]],0.04,"z");
   /* 白色中带 + 浅灰下部柜门 */
   addBox(shell,"enclosure",0,-1.62,Z,11.5,0.62,0.18,white);
   addBox(shell,"enclosure",-2.88,-2.42,Z,5.7,1.0,0.16,cabGray);
   addBox(shell,"enclosure",2.88,-2.42,Z,5.7,1.0,0.16,cabGray);
   [[-5.3,-2.1],[-0.45,-2.1],[0.45,-2.1],[5.3,-2.1]].forEach(function(pt){
     addCyl(shell,"enclosure",pt[0],pt[1],Z+0.1,0.035,0.03,"z",darkTrim,12);});
+  /* 外壳贴花组：顶部型号大字 + 右面板操作面板/警告 + 左面板型号/旋转危险 + 柜门贴纸 */
+  addDecal(shell,"enclosure","modelbadge",0,3.02,Z+0.105,3.6,0.45);
+  addDecal(shell,"enclosure","panel",4.52,1.32,Z+0.105,1.72,2.26);
+  addDecal(shell,"enclosure","warning",4.52,-0.78,Z+0.105,0.72,0.72);
+  addDecal(shell,"enclosure","modelbadge",-4.42,2.32,Z+0.14,1.9,0.475);
+  addDecal(shell,"enclosure","rotatewarn",-4.42,-0.72,Z+0.14,0.78,0.78);
+  addDecal(shell,"enclosure","warning",-4.95,-2.42,Z+0.095,0.55,0.55);
+  addDecal(shell,"enclosure","rotatewarn",4.95,-2.42,Z+0.095,0.55,0.55);
+  addScrewArray(shell,"enclosure",
+    [[-5.55,2.6,Z+0.1],[-3.3,2.6,Z+0.1],[-5.55,-1.15,Z+0.1],[-3.3,-1.15,Z+0.1],
+     [3.55,2.6,Z+0.1],[5.5,2.6,Z+0.1],[3.55,-1.15,Z+0.1],[5.5,-1.15,Z+0.1],
+     [-5.55,3.02,Z+0.1],[5.55,3.02,Z+0.1],
+     [-5.55,-2.0,Z+0.09],[-0.2,-2.0,Z+0.09],[0.2,-2.0,Z+0.09],[5.55,-2.0,Z+0.09],
+     [-5.55,-2.85,Z+0.09],[-0.2,-2.85,Z+0.09],[0.2,-2.85,Z+0.09],[5.55,-2.85,Z+0.09]],0.038,"z");
   shell.visible=simEnclosure!=="hidden";
   door.position.x=simEnclosure==="open"?5.25:0;
   markPickable(shell,"enclosure");
@@ -4539,6 +4721,67 @@ function buildModelExtras(root){
     markPickable(g,"back-spindle");
   }
   addLabel(extras,m.name+" · φ"+m.bar+(m.official?" · 最大"+m.toolsTotal+"把刀":""),0,3.55,0.65,0.2,"bed");
+}
+
+
+function buildModelDetails(root){
+  /* 模型细节：铜油管 / 波纹冷却管 / 线缆束（竞品借鉴，纯程序化几何） */
+  const G=WEBGL_SIM;
+  const det=new THREE.Group();root.add(det);G.groups.details=det;
+  const copper=webglMaterial(0xb87333,0.32,0.92);
+  const brass=webglMaterial(0xc9a227,0.3,0.9);
+  const hoseMat=webglMaterial(0x2e4a5e,0.55,0.25);
+  const gangSlots=stationSlots(prod,"main","排刀");
+  const liveSlots=stationSlots(prod,"main","动力头");
+  const layout=upperToolLayout(gangSlots,liveSlots),bx=layout.beamX;
+  function fitting(x,y,z,axis){
+    addCyl(det,"bed",x,y,z,0.055,0.12,axis,brass,14);
+    addCyl(det,"bed",x,y,z,0.075,0.05,axis,brass,6);
+  }
+  /* 铜油管：主轴箱 -> 导套（双管平行） */
+  addTube(det,"main-box",[[-4.3,1.42,0.35],[-3.5,1.68,0.62],[-2.6,1.45,0.78],[-1.95,0.85,0.62],[-1.66,0.48,0.42]],0.028,copper,48);
+  addTube(det,"main-box",[[-4.15,1.42,0.5],[-3.4,1.6,0.76],[-2.55,1.32,0.9],[-1.9,0.72,0.74],[-1.6,0.38,0.55]],0.024,copper,48);
+  fitting(-4.3,1.42,0.35,"y");fitting(-1.66,0.48,0.42,"y");
+  /* 铜油管：沿刀架横梁背面走线 */
+  addTube(det,"gang",[[bx-0.44,1.98,layout.beamZInner+0.15],[bx-0.5,2.08,-0.7],
+    [bx-0.46,1.95,0.5],[bx-0.42,1.8,layout.beamZOuter-0.25]],0.026,copper,48);
+  addTube(det,"gang",[[bx-0.36,1.9,layout.beamZInner+0.15],[bx-0.42,2.0,-0.7],
+    [bx-0.38,1.87,0.5],[bx-0.34,1.72,layout.beamZOuter-0.25]],0.022,copper,48);
+  fitting(bx-0.44,1.98,layout.beamZInner+0.15,"z");
+  fitting(bx-0.42,1.8,layout.beamZOuter-0.25,"z");
+  /* 铜油管：背轴箱 -> 背轴夹头旁 */
+  addTube(det,"back-spindle",[[4.35,1.35,0.4],[3.7,1.6,0.68],[3.0,1.25,0.72],[2.62,0.62,0.5]],0.026,copper,40);
+  fitting(4.35,1.35,0.4,"y");
+  /* 波纹冷却管：横梁下方 -> 切削区喷嘴 */
+  addCorrugatedTube(det,"gang",[[bx+0.38,1.22,0.95],[bx+0.62,0.85,0.85],[-0.28,0.58,0.55]],0.055,hoseMat);
+  const noz=addCone(det,"gang",-0.42,0.42,0.42,0.075,0.24,"y-",brass,18);
+  noz.rotation.z=0.5;noz.rotation.x=-0.35;
+  addCorrugatedTube(det,"back-spindle",[[2.35,1.15,-0.75],[2.15,0.8,-0.45],[1.95,0.5,-0.18]],0.05,hoseMat);
+  const noz2=addCone(det,"back-spindle",1.88,0.36,-0.1,0.07,0.22,"y-",brass,18);
+  noz2.rotation.z=-0.45;
+  /* 线缆束：主轴箱后 / 背轴电机 / 控制柜侧垂落 + 扎带 */
+  const cableCols=[0x17181a,0x3a4046,0x2456a6,0x7a2e2e];
+  function cableBundle(basePts,offsets){
+    offsets.forEach(function(off,i){
+      const pts=basePts.map(function(p){return [p[0]+off[0],p[1],p[2]+off[1]];});
+      addTube(det,"bed",pts,0.032,webglMaterial(cableCols[i%4],0.6,0.2),40);
+    });
+    [0.35,0.7].forEach(function(t){
+      const seg=Math.min(basePts.length-2,Math.floor(t*(basePts.length-1)));
+      const f=t*(basePts.length-1)-seg;
+      const px=lerp(basePts[seg][0],basePts[seg+1][0],f);
+      const py=lerp(basePts[seg][1],basePts[seg+1][1],f);
+      const pz=lerp(basePts[seg][2],basePts[seg+1][2],f);
+      addTorus(det,"bed",px,py,pz,0.085,0.02,"y",webglMaterial(0xd7dde2,0.5,0.3));
+    });
+  }
+  cableBundle([[-4.65,1.35,-0.85],[-5.05,0.55,-1.35],[-4.95,-0.55,-1.45],[-4.7,-1.55,-1.15]],
+    [[0,0],[0.09,0.05],[-0.08,0.06],[0.02,-0.09]]);
+  cableBundle([[4.65,1.25,-0.8],[5.05,0.4,-1.25],[4.9,-0.7,-1.35],[4.65,-1.6,-1.05]],
+    [[0,0],[0.09,0.04],[-0.08,0.05]]);
+  cableBundle([[5.35,2.3,-1.55],[5.5,1.2,-1.75],[5.4,0.1,-1.8],[5.25,-1.1,-1.6]],
+    [[0,0],[-0.09,0.03],[0.03,-0.08]]);
+  markPickable(det,"bed");
 }
 
 function buildAxesAndEffects(root){
@@ -4787,6 +5030,7 @@ function buildWebglModel(){
   buildCatcher(G.root);
   buildModelExtras(G.root);
   buildEnclosure(G.root);
+  buildModelDetails(G.root);
   buildAxesAndEffects(G.root);
   const ms=currentMachineModel().scale||[1,1,1];
   G.root.scale.set(ms[0],ms[1],ms[2]);
@@ -4813,15 +5057,32 @@ function initWebglSim(canvas){
     G.scene.background=new THREE.Color(0xe8f0f7);
     G.scene.fog=new THREE.Fog(0xe8f0f7,18,34);
     G.camera=new THREE.PerspectiveCamera(44,1,0.1,60);
-    const hemi=new THREE.HemisphereLight(0xffffff,0x7d95ab,0.82);G.scene.add(hemi);G.hemiLight=hemi;
-    const key=new THREE.DirectionalLight(0xffffff,1.72);
+    /* 程序化影棚环境贴图 IBL：渐变天空 + 柔光箱，金属反射靠它 */
+    try{
+      const ec=document.createElement("canvas");ec.width=512;ec.height=256;
+      const ex=ec.getContext("2d");
+      const grad=ex.createLinearGradient(0,0,0,256);
+      grad.addColorStop(0,"#f7fbff");grad.addColorStop(0.42,"#c3d4e4");
+      grad.addColorStop(0.55,"#93a9bd");grad.addColorStop(1,"#4c5a66");
+      ex.fillStyle=grad;ex.fillRect(0,0,512,256);
+      ex.fillStyle="rgba(255,255,255,.95)";ex.fillRect(60,26,150,58);ex.fillRect(330,20,110,46);
+      ex.fillStyle="rgba(255,240,214,.85)";ex.fillRect(215,34,70,40);
+      ex.fillStyle="rgba(255,255,255,.55)";ex.fillRect(0,118,512,10);
+      const etex=new THREE.CanvasTexture(ec);
+      etex.mapping=THREE.EquirectangularReflectionMapping;etex.encoding=THREE.sRGBEncoding;
+      const pmrem=new THREE.PMREMGenerator(renderer);
+      G.scene.environment=pmrem.fromEquirectangular(etex).texture;
+      etex.dispose();pmrem.dispose();
+    }catch(e){/* IBL 失败不影响主渲染 */}
+    const hemi=new THREE.HemisphereLight(0xffffff,0x7d95ab,0.5);G.scene.add(hemi);G.hemiLight=hemi;
+    const key=new THREE.DirectionalLight(0xffffff,1.35);
     key.position.set(-4,8,7);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
     key.shadow.camera.left=-8;key.shadow.camera.right=8;
     key.shadow.camera.top=7;key.shadow.camera.bottom=-5;
     key.shadow.camera.near=1;key.shadow.camera.far=24;key.shadow.bias=-0.0004;
     G.scene.add(key);G.keyLight=key;
-    const fill=new THREE.DirectionalLight(0xbcd7f5,0.55);fill.position.set(7,3,5);G.scene.add(fill);G.fillLight=fill;
+    const fill=new THREE.DirectionalLight(0xbcd7f5,0.4);fill.position.set(7,3,5);G.scene.add(fill);G.fillLight=fill;
     if(window.__resEnv)applyResEnv();
     const rim=new THREE.PointLight(0x9fd4ec,0.75,18);rim.position.set(0,3.4,-2.5);G.scene.add(rim);
     const work=new THREE.SpotLight(0xfff2cc,0.9,16,0.72,0.45,1.2);
@@ -5104,6 +5365,72 @@ function drawWebglSim(now){
   canvas.dataset.objects=String(G.pickables.length);
   return true;
 }
+
+/* ===== Filament 叠层：透明 WebGL 只渲染外壳贴花（操作面板/贴纸/型号大字） =====
+   同 simCamera 同步；仅正面半球显示，避免背面透视穿帮；内部件（铭牌/管线）
+   不进叠层。坐标与 buildEnclosure 一致，cnb 模型由同一场景烘焙。 */
+const DECAL_OVERLAY={renderer:null,scene:null,camera:null,root:null,door:null,
+  key:"",doorX:0,lastNow:0,failed:false};
+function buildDecalOverlay(){
+  const O=DECAL_OVERLAY,Z=2.5;
+  if(O.root){O.scene.remove(O.root);disposeWebglObject(O.root);}
+  O.root=new THREE.Group();O.scene.add(O.root);
+  const shell=new THREE.Group();O.root.add(shell);
+  addDecal(shell,"enclosure","modelbadge",0,3.02,Z+0.105,3.6,0.45,true);
+  addDecal(shell,"enclosure","panel",4.52,1.32,Z+0.105,1.72,2.26,true);
+  addDecal(shell,"enclosure","warning",4.52,-0.78,Z+0.105,0.72,0.72,true);
+  addDecal(shell,"enclosure","modelbadge",-4.42,2.32,Z+0.14,1.9,0.475,true);
+  addDecal(shell,"enclosure","rotatewarn",-4.42,-0.72,Z+0.14,0.78,0.78,true);
+  addDecal(shell,"enclosure","warning",-4.95,-2.42,Z+0.095,0.55,0.55,true);
+  addDecal(shell,"enclosure","rotatewarn",4.95,-2.42,Z+0.095,0.55,0.55,true);
+  const door=new THREE.Group();O.root.add(door);O.door=door;
+  const dx=0.1,dw=6.5;
+  addDecal(door,"enclosure","warning",dx-dw/2+0.95,-0.62,Z+0.085,0.62,0.62,true);
+  addDecal(door,"enclosure","modelbadge",0.85,-0.52,Z+0.085,3.3,0.825,true);
+  addDecal(door,"enclosure","rotatewarn",2.85,-0.62,Z+0.085,0.62,0.62,true);
+  const ms=currentMachineModel().scale||[1,1,1];
+  O.root.scale.set(ms[0],ms[1],ms[2]);
+  O.key=machineModelId+"|"+simEnclosure+"|"+(simFollow?"follow":"");
+}
+window.__hideDecalOverlay=function(){
+  const cv=$("cv3dOverlay");if(cv)cv.hidden=true;
+};
+window.__drawDecalOverlay=function(now){
+  const O=DECAL_OVERLAY,cv=$("cv3dOverlay"),stage=$("simStage");
+  if(!cv||!stage||O.failed||typeof THREE==="undefined")return;
+  /* 外壳隐藏/跟随/背面视角时不叠，避免贴花悬空透视 */
+  const yaw=((simCamera.yaw%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  if(simEnclosure==="hidden"||simFollow||Math.cos(yaw)<0.22){cv.hidden=true;return;}
+  try{
+    if(!O.renderer){
+      O.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,
+        powerPreference:"low-power"});
+      O.renderer.setClearColor(0x000000,0);
+      O.renderer.outputEncoding=THREE.sRGBEncoding;
+      O.scene=new THREE.Scene();
+      O.camera=new THREE.PerspectiveCamera(44,1,0.1,60);
+    }
+    const key=machineModelId+"|"+simEnclosure+"|"+(simFollow?"follow":"");
+    if(key!==O.key||!O.root)buildDecalOverlay();
+    const r=stage.getBoundingClientRect();
+    const metrics=simViewportMetrics(r.width,r.height,window.devicePixelRatio||1,
+      !!(typeof simOptions!=="undefined"&&simOptions.quality));
+    O.renderer.setPixelRatio(metrics.pixelRatio);
+    O.renderer.setSize(metrics.cssW,metrics.cssH,false);
+    O.camera.aspect=metrics.aspect;O.camera.fov=metrics.fov;
+    O.camera.updateProjectionMatrix();
+    const dt=O.lastNow?clamp((now-O.lastNow)/1000,0,0.08):0.016;O.lastNow=now;
+    const doorTarget=simEnclosure==="open"?5.25:0;
+    O.doorX+=(doorTarget-O.doorX)*Math.min(1,dt*6+0.08);
+    if(O.door)O.door.position.x=O.doorX;
+    const pos=simCameraPosition(simCamera);
+    O.camera.position.set(pos.x,pos.y,pos.z);
+    O.camera.lookAt(simCamera.tx,simCamera.ty,simCamera.tz);
+    cv.hidden=false;
+    O.renderer.render(O.scene,O.camera);
+  }catch(e){O.failed=true;cv.hidden=true;}
+};
+
 function raycastWebglComponent(canvas,clientX,clientY){
   const G=WEBGL_SIM;
   if(!G.ready||!G.camera||!G.root)return null;
@@ -7714,6 +8041,7 @@ restoreSimPanelState();applyPerfTier(false);renderMachineModelUI();renderTools()
 body.filament-on{background:transparent}
 body.filament-on .stage{background:transparent}
 body.filament-on #cv3d{opacity:0}
+#cv3dOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 </style>
 <script>
 /* ===== Filament native renderer layer (Android only; Three.js fallback) =====
@@ -7783,9 +8111,11 @@ body.filament-on #cv3d{opacity:0}
       FIL.lastTs=now;
       reportRect();
       b.filamentFrame(JSON.stringify(frameState()));
+      if(window.__drawDecalOverlay)window.__drawDecalOverlay(now);
       return;
     }
     FIL.lastTs=now;
+    if(window.__hideDecalOverlay)window.__hideDecalOverlay();
     origDraw3D(now);
   };
   const origGo=go;
