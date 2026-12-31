@@ -1109,7 +1109,39 @@ nav{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
       <div><h2>G/M 代码与报警查询</h2><p class="muted">查询代码 · 计算工具 · 程序工具 · 术语对照 · 面板图解，离线可用。</p></div>
       <button class="ghost" onclick="go('home')">返回首页</button>
     </div>
-    <iframe class="query-frame" id="queryFrame" title="G/M 代码与报警查询工具" src="file:///android_asset/query.html"></iframe>
+    <iframe class="query-frame" id="queryFrame" title="G/M 代码与报警查询工具"></iframe>
+    <script>
+    (function(){
+      var frame=document.getElementById('queryFrame'); if(!frame||frame.dataset.qLoaded)return; frame.dataset.qLoaded='1';
+      var REMOTE=[
+        'https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/query.html',
+        'https://cdn.jsdelivr.net/gh/zliu67973-svg/cnc-workbench@main/query.html',
+        'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/query.html',
+        'https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/main/query.html'
+      ];
+      var urls=(location.protocol==='http:'||location.protocol==='https:')?['query.html'].concat(REMOTE):REMOTE;
+      function valid(txt){return txt&&txt.length>100000&&txt.indexOf('G/M 代码与报警查询')>=0;}
+      function show(txt){frame.removeAttribute('src');frame.srcdoc=txt;}
+      function fallback(){
+        try{var c=localStorage.getItem('cncQueryHtmlV1');if(valid(c)){show(c);return;}}catch(e){}
+        frame.removeAttribute('srcdoc');frame.src='file:///android_asset/query.html';
+      }
+      function tryNext(i){
+        if(i>=urls.length){fallback();return;}
+        var ctl=('AbortController' in window)?new AbortController():null;
+        var timer=ctl?setTimeout(function(){ctl.abort();},12000):null;
+        fetch(urls[i],ctl?{signal:ctl.signal}:undefined).then(function(r){
+          if(!r.ok)throw new Error(r.status);return r.text();
+        }).then(function(txt){
+          if(timer)clearTimeout(timer);
+          if(!valid(txt))throw new Error('bad query.html');
+          show(txt);
+          try{localStorage.setItem('cncQueryHtmlV1',txt);}catch(e){}
+        }).catch(function(){if(timer)clearTimeout(timer);tryNext(i+1);});
+      }
+      tryNext(0);
+    })();
+    </script>
   </div>
 </section>
 
