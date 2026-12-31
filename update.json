@@ -16,6 +16,6 @@
   "apkSize": 36416915,
   "htmlUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/zliu67973-svg/cnc-workbench/ba70a485ce323577d6745f2ac243a82da77b3fd0/index.html",
   "htmlSha256": "9090545c2a933f103e6a9c20f1b2c0e717b65fc6734bab309f3e2dbec6fc2ccb",
-  "notes": "解锁密钥更新，旧解锁码作废，请联系机主重新获取",
+  "notes": "优化体验，修复 Bug",
   "mandatory": false
 }
